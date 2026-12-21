@@ -405,3 +405,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Removes zero-length wall segments before serialization and preserves door markers and grid-coordinate scaling.
 - Added regression tests for each preflight condition.
 - Server-side validation remains authoritative; a real Foundry v14 import is still required to verify scene schema and image-path behavior.
+
+
+## Patch batch — Foundry scene pre-export report
+- Added a structured validation report before scene submission, including canvas dimensions, Foundry grid dimensions, wall totals, door-marker totals, duplicate wall segments, and wall endpoints outside the canvas.
+- Export success notifications now include wall/door totals and identify any warnings for review.
+- Added regression tests for clean reports, missing walls/doors, duplicate walls, and out-of-bounds walls.
+- This is a client-side geometry sanity check, not a substitute for importing the exported scene into Foundry VTT v14. Foundry schema/path compatibility remains an open verification task.
