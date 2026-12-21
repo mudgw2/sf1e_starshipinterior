@@ -438,3 +438,54 @@ test('layout generation rejects missing pipeline dependencies', () => {
     vm.runInContext(generationSource + '\n;globalThis.__LayoutGeneration = LayoutGeneration;', generationContext);
     assert.throws(() => generationContext.__LayoutGeneration.generate({}), /requires buildLayoutData/);
 });
+
+
+test('frame configuration resolves frame metadata and grid overrides', () => {
+    const source = fs.readFileSync(path.join(root, 'js/FrameConfiguration.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\n;globalThis.__FrameConfiguration = FrameConfiguration;', context);
+    const config = context.__FrameConfiguration.getFrameConfig('Atlas', {
+        baseFrames: [{
+            name: 'Atlas', size: 'Huge', expansionBays: 5, minCrew: 10, maxCrew: 80,
+            mounts: { forward: ['heavy'] }, special: ''
+        }],
+        componentFrames: { atlas: { grid_width: 22, grid_length: 38 } },
+        normalizeKey: value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
+        getFrameFamily: () => 'explorer'
+    });
+    assert.equal(config.grid_width, 22);
+    assert.equal(config.grid_length, 38);
+    assert.equal(config.maxBays, 5);
+    assert.equal(config.multiDeck, true);
+    assert.equal(config.maxCrew, 80);
+    assert.equal(config.isDrone, false);
+    assert.deepEqual(config.mounts.forward, ['heavy']);
+});
+
+test('frame configuration applies safe defaults and unlimited bay capacity', () => {
+    const source = fs.readFileSync(path.join(root, 'js/FrameConfiguration.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\n;globalThis.__FrameConfiguration = FrameConfiguration;', context);
+    const config = context.__FrameConfiguration.getFrameConfig('Tiny Drone', {
+        baseFrames: [{ name: 'Tiny Drone', size: 'Tiny', minCrew: 0, maxCrew: 0, special: 'Unlimited expansion bays; no life support' }],
+        componentFrames: {},
+        normalizeKey: () => 'tiny_drone',
+        getFrameFamily: () => 'drone'
+    });
+    assert.equal(config.grid_width, 8);
+    assert.equal(config.grid_length, 12);
+    assert.equal(config.maxBays, 999);
+    assert.equal(config.isDrone, true);
+});
+
+test('crew quarters sizing preserves tier and crew thresholds', () => {
+    const source = fs.readFileSync(path.join(root, 'js/FrameConfiguration.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\n;globalThis.__FrameConfiguration = FrameConfiguration;', context);
+    const sizing = context.__FrameConfiguration.crewQuartersGrid;
+    const options = { normalizeKey: value => String(value || '').toLowerCase() };
+    assert.deepEqual(sizing(2, 'Small', 'common', options), [2, 2]);
+    assert.deepEqual(sizing(20, 'Medium', 'good', options), [4, 3]);
+    assert.deepEqual(sizing(80, 'Large', 'luxurious', options), [6, 4]);
+    assert.equal(sizing(0, 'Large', 'good', options), null);
+});
