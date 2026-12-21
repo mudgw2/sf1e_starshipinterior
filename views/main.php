@@ -213,7 +213,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/StatBlockParser.js?v=20261221-stat-block-parser"></script>
 <script src="js/BayCatalog.js?v=20261221-bay-filters"></script>
 <script src="js/MapGeometry.js?v=20261221-polygon-containment"></script>
-<script src="js/MapPacker.js?v=20261221-spatial-index"></script>
+<script src="js/MapPacker.js?v=20261221-corridor-normalization"></script>
 <script src="js/MapRenderer.js?v=20261221-map-display-options"></script>
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
