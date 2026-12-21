@@ -169,6 +169,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/ConfigValidator.js?v=20261221-config-validation"></script>
 <script src="js/ConfigDataLoader.js?v=20261221-config-loader"></script>
 <script src="js/GenerationConstraints.js?v=20261221-geometry-preflight"></script>
+<script src="js/StatBlockParser.js?v=20261221-stat-block-parser"></script>
 <script src="js/MapGeometry.js?v=20261221-polygon-containment"></script>
 <script src="js/MapPacker.js?v=20261221-spatial-index"></script>
 <script src="js/MapRenderer.js?v=20261221-expansion-bays-fix"></script>
