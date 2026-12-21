@@ -13,6 +13,8 @@ for (const dependency of ['CorridorGeometry.js', 'SpatialIndex.js', 'RoomPlaceme
 const source = fs.readFileSync(path.join(root, 'js/MapPacker.js'), 'utf8');
 vm.runInContext(source + '\n;globalThis.__MapPacker = MapPacker;', context);
 const MapPacker = context.__MapPacker;
+vm.runInContext('globalThis.__RoomPlacement = RoomPlacement;', context);
+const RoomPlacement = context.__RoomPlacement;
 
 test('ship frame baseline data is structurally valid', () => {
     const frames = JSON.parse(fs.readFileSync(path.join(root, 'data/starship_base_frames.json'), 'utf8'));
