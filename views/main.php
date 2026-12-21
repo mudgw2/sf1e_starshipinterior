@@ -217,8 +217,8 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script>
     window.baseFramesData = <?= json_encode($starshipBaseFrames, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
-<script src="js/ConfigValidator.js?v=20261221-config-validation"></script>
-<script src="js/ConfigDataLoader.js?v=20261221-config-loader"></script>
+<script src="js/ConfigValidator.js?v=20261221-config-validation-toast-fix"></script>
+<script src="js/ConfigDataLoader.js?v=20261221-config-loader-toast-fix"></script>
 <script src="js/GenerationConstraints.js?v=20261221-geometry-preflight"></script>
 <script src="js/StatBlockParser.js?v=20261221-stat-block-parser"></script>
 <script src="js/BayCatalog.js?v=20261221-bay-filters"></script>
