@@ -358,3 +358,5 @@ Not yet verified in a live PHP/Apache browser session:
 - Optional rooms appear on Deck 1 of multi-deck ships. Existing Expansion Bay definitions and capacity accounting remain unchanged.
 - Recolored auxiliary storage closets from yellow to neutral gray.
 - Browser generation and visual verification remain pending.
+
+- Follow-up correction: excluded Meeting Room, Guest Quarters, and Lounge from the ordinary-room menu because the Expansion Bay catalog already provides Conference & Meeting Rooms, Guest Quarters, and Recreation Suite (Lounge). The ordinary-room menu therefore avoids duplicating those bay facilities.
