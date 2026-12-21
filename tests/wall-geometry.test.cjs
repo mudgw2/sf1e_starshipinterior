@@ -9,6 +9,27 @@ const context = vm.createContext({ Math, Number, Array, Object });
 vm.runInContext(source + '\n;globalThis.__WallGeometry = WallGeometry;', context);
 const WallGeometry = context.__WallGeometry;
 
+test('a room can expose multiple doorways on all four sides', () => {
+    const room = {
+        key: 'radial_hub', x: 100, y: 100, w: 160, h: 160,
+        doors: [
+            { x: 168, y: 94, w: 24, h: 12 },
+            { x: 168, y: 254, w: 24, h: 12 },
+            { x: 94, y: 168, w: 12, h: 24 },
+            { x: 254, y: 168, w: 12, h: 24 }
+        ]
+    };
+    const walls = WallGeometry.buildWalls([room], [], 6);
+    const blocked = [
+        walls.some(w => w.y1 === 100 && w.y2 === 100 && w.x1 < 192 && w.x2 > 168),
+        walls.some(w => w.y1 === 260 && w.y2 === 260 && w.x1 < 192 && w.x2 > 168),
+        walls.some(w => w.x1 === 100 && w.x2 === 100 && w.y1 < 192 && w.y2 > 168),
+        walls.some(w => w.x1 === 260 && w.x2 === 260 && w.y1 < 192 && w.y2 > 168)
+    ];
+    assert.deepEqual(blocked, [false, false, false, false],
+        'all four doorway openings must remain clear of room wall segments');
+});
+
 test('branch corridor junction cuts an opening through the primary corridor side wall', () => {
     const corridors = [
         { x: 80, y: 0, w: 20, h: 120 },
