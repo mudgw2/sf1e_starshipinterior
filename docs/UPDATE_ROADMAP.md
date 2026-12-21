@@ -220,3 +220,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Kept all bay quantity inputs in the DOM while filtering visibility, so selected quantities are retained when users change filters.
 - Added isolated category and search regression tests.
 - Browser interaction and full automated test execution remain pending.
+
+
+## Patch batch — keyboard focus visibility
+- Added a high-contrast cyan focus ring for keyboard-focused links, buttons, form controls, and other focusable elements.
+- Kept the borderless interface styling; focus visibility uses an outline and soft halo rather than restoring control borders.
+- Mouse-only focus does not receive the keyboard indicator.
+- Keyboard navigation and screen-reader behavior still require browser verification.
