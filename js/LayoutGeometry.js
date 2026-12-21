@@ -243,6 +243,8 @@ const LayoutGeometry = {
             );
             const placementFailures = packed.unplacedRooms || [];
             packed.forEach(r => rooms.push(r));
+            const connectorCorridors = packed.corridors || [];
+            corridors = options.MapPacker.normalizeCorridors(corridors.concat(connectorCorridors));
 
             const frame = { x: fX, y: fY, w: frameW, h: frameH };
             const walls = options.MapGeometry.buildWalls(rooms, corridors, wallT);
