@@ -369,7 +369,7 @@ const MapController = {
                 corridorH = Math.max(gridScale, coreY - corridorY);
             }
 
-            const corridors = [{ x: corridorX, y: corridorY, w: corridorW, h: corridorH }];
+            let corridors = [{ x: corridorX, y: corridorY, w: corridorW, h: corridorH }];
 
             if (archetype === 'compact') {
                 const crossY = corridorY + Math.floor(corridorH / 2) - gridScale;
@@ -392,6 +392,8 @@ const MapController = {
                     w: sideW, h: corridorH - 4 * gridScale
                 });
             }
+
+            corridors = MapPacker.normalizeCorridors(corridors);
 
             const rooms = [];
 
@@ -531,7 +533,7 @@ const MapController = {
             const { airlocks, airlockChambers, spurs } = MapGeometry.buildAirlocks(
                 frame, mainCorridor, px, py, frameConfig.size, frameConfig.family, archetype
             );
-            const allCorridors = corridors.concat(spurs);
+            const allCorridors = MapPacker.normalizeCorridors(corridors.concat(spurs));
             const storageClosets = MapGeometry.buildStorageClosets(
                 rooms, allCorridors, gridScale, this.layoutSeed, this.layoutRevision
             );
