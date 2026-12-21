@@ -13,5 +13,15 @@
     "name": "Compact Linear",
     "description": "Streamlined single aisle layout suited for small hulls.",
     "hallway_style": "spine_narrow"
+  },
+  "freighter_zoning": {
+    "name": "Functional Freighter",
+    "description": "Central spine with bridge and habitation forward, specialist support amidships, and cargo and industrial spaces aft.",
+    "hallway_style": "spine"
+  },
+  "radial_hub": {
+    "name": "Radial Hub",
+    "description": "A broad communal hub at midship connects the central spine to lateral circulation and surrounding room wings.",
+    "hallway_style": "hub"
   }
 }
