@@ -11,7 +11,7 @@ const MapPacker = {
         return SpatialIndex.rectsOverlap(a, b, gap);
     },
 
-    packRooms: function(rooms, corridor, bounds, gap, seed, revision) {
+    packRooms: function(rooms, corridor, bounds, gap, seed, revision, archetype = 'linear') {
         let randomState = ((seed >>> 0) ^ Math.imul(revision || 0, 0x9E3779B1)) || 1;
         const random = () => {
             randomState = (randomState + 0x6D2B79F5) >>> 0;
@@ -129,7 +129,8 @@ const MapPacker = {
             preferredYs = RoomPlacement.rankCandidates(room, preferredYs, {
                 placedRooms: placed,
                 powerCore: placed.find(r => (r.key || '').toLowerCase() === 'power_core') || powerCoreRoom,
-                bounds
+                bounds,
+                archetype
             });
 
             for (const side of trySides) {
