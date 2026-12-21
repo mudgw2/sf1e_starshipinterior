@@ -147,6 +147,9 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                         <button id="btnRegenerateLayout" class="btn btn-outline-info btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Generate a different room arrangement for the current ship configuration">
                             <i class="bi bi-shuffle"></i> Regenerate Layout
                         </button>
+                        <button id="btnExportFoundry" class="btn btn-outline-success btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Create Foundry scene JSON and map image">
+                            <i class="bi bi-box-arrow-up-right"></i> Export to Foundry
+                        </button>
                         <button id="btnExportPNG" class="btn btn-success btn-sm d-flex align-items-center gap-1 fw-bold" type="button">
                             <i class="bi bi-download"></i> Download PNG
                         </button>
@@ -175,7 +178,8 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapRenderer.js?v=20261221-expansion-bays-fix"></script>
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
-<script src="js/MapController.js?v=20261221-map-export"></script>
+<script src="js/MapFoundryExport.js?v=20261221-foundry-export"></script>
+<script src="js/MapController.js?v=20261221-foundry-export"></script>
 <script src="js/app.js?v=20261221-init-retry"></script>
 </body>
 </html>
