@@ -605,3 +605,34 @@ test('wall geometry clips corridor intersections and omits spur boundary walls',
     ], null);
     assert.deepEqual(clipped.map(segment => [segment.x1, segment.x2]), [[0, 30], [50, 100]]);
 });
+
+
+test('door geometry creates, normalizes, and validates room doors', () => {
+    const source = fs.readFileSync(path.join(root, 'js/DoorGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\\n;globalThis.__DoorGeometry = DoorGeometry;', context);
+    const doors = context.__DoorGeometry;
+    const room = { x: 20, y: 30, w: 80, h: 60 };
+    const door = doors.createRoomDoor(room, { x: 100, y: 0, w: 20, h: 200 }, 'right');
+    assert.deepEqual(door, { x: 117, y: 50, w: 6, h: 20, orientation: 'vertical' });
+    doors.normalizeRoomDoor(room, door, (v, min, max) => Math.max(min, Math.min(v, max)));
+    assert.equal(door.x, 97);
+    assert.equal(door.y, 50);
+    const corridors = [{ x: 100, y: 0, w: 20, h: 200 }, { x: 120, y: 80, w: 30, h: 20 }];
+    const reachable = doors.getReachableCorridorIndices(corridors, r =>
+        r && [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0
+    );
+    assert.deepEqual([...reachable], [0, 1]);
+    assert.deepEqual(doors.validateRoomDoor(room, corridors, reachable), {});
+    assert.match(doors.validateRoomDoor(room, [], new Set()).warning, /primary corridor network/);
+});
+
+test('door geometry reports invalid and detached door markers', () => {
+    const source = fs.readFileSync(path.join(root, 'js/DoorGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\\n;globalThis.__DoorGeometry = DoorGeometry;', context);
+    const doors = context.__DoorGeometry;
+    const room = { x: 0, y: 0, w: 50, h: 50 };
+    assert.match(doors.validateRoomDoor({ ...room, door: { x: 0, y: 0, w: 0, h: 4 } }, [], new Set()).error, /invalid/);
+    assert.match(doors.validateRoomDoor({ ...room, door: { x: 100, y: 100, w: 4, h: 4 } }, [], new Set()).warning, /does not touch/);
+});
