@@ -114,7 +114,7 @@ const LayoutGeometry = {
                     key: 'power_core', label: 'POWER CORE',
                     x: coreX, y: coreY, w: coreW, h: coreH,
                     door: {
-                        x: options.LayoutStrategies.getCoreDoorX(strategyGeometry),
+                        x: LayoutStrategies.getCoreDoorX(strategyGeometry),
                         y: coreY - 6,
                         w: 24, h: 12, orientation: 'horizontal'
                     }
