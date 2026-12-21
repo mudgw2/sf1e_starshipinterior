@@ -9,7 +9,7 @@ const context = vm.createContext({ module: { exports: {} } });
 vm.runInContext(source, context);
 const LayoutGeometry = context.module.exports;
 
-test('optional ordinary room catalog includes the eleven menu selections', () => {
+test('optional ordinary room catalog includes the eight non-bay menu selections', () => {
     assert.deepEqual(
         Object.keys(LayoutGeometry.optionalRoomDefinitions).sort(),
         [
