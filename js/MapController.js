@@ -274,7 +274,7 @@ const MapController = {
         $container.off('change.roomQty').on('change.roomQty', 'input.room-qty', () => this.renderMap());
     },
 
-    buildLayoutData: function(frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier) {
+    buildLayoutData: function(frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier, optionalRoomKeys = []) {
         return LayoutGeometry.buildLayoutData(
             frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier,
             {
@@ -367,7 +367,8 @@ const MapController = {
 
         const mapData = LayoutGeneration.generate({
             buildLayoutData: (...args) => this.buildLayoutData(...args),
-            buildArgs: [selectedFrame, selectedBays, canvasWidth, archetype, this.activeDeck, crewQuartersTier],
+            buildArgs: [selectedFrame, selectedBays, canvasWidth, archetype, this.activeDeck, crewQuartersTier,
+                $('#optionalRoomsContainer input[type="checkbox"]:checked').map(function() { return this.value; }).get()],
             repairLayout: data => MapPacker.repairLayout(data, MapGeometry.buildWalls.bind(MapGeometry)),
             validateLayout: data => MapPacker.validateLayout(data),
             now
