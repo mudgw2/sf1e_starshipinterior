@@ -43,12 +43,62 @@ const MapFoundryExport = {
             };
         }).filter(wall => wall.x1 !== wall.x2 || wall.y1 !== wall.y2);
 
+        const report = this.validateScene({
+            width: gridWidth * 32,
+            height: gridHeight * 32,
+            walls
+        });
+
         return {
             ship_name: mapData.shipName || 'starship',
             image_data: imageData,
-            grid_width: Math.max(1, gridWidth),
-            grid_height: Math.max(1, gridHeight),
-            walls_data: JSON.stringify(walls)
+            grid_width: gridWidth,
+            grid_height: gridHeight,
+            walls_data: JSON.stringify(walls),
+            validation_report: report
+        };
+    },
+
+    validateScene: function(scene) {
+        const walls = Array.isArray(scene.walls) ? scene.walls : [];
+        const width = scene.width;
+        const height = scene.height;
+        const seen = new Set();
+        let duplicateCount = 0;
+        let outOfBoundsCount = 0;
+        let doorCount = 0;
+
+        walls.forEach(wall => {
+            if (wall.isDoor) doorCount++;
+            const forward = [wall.x1, wall.y1, wall.x2, wall.y2].join(',');
+            const reverse = [wall.x2, wall.y2, wall.x1, wall.y1].join(',');
+            if (seen.has(forward) || seen.has(reverse)) duplicateCount++;
+            else { seen.add(forward); seen.add(reverse); }
+
+            if ([wall.x1, wall.y1, wall.x2, wall.y2].some(value =>
+                value < 0 || value > width && (value === wall.x1 || value === wall.x2) ||
+                value > height && (value === wall.y1 || value === wall.y2))) {
+                outOfBoundsCount++;
+            }
+        });
+
+        const checks = [
+            { key: 'canvas', label: 'Canvas dimensions', status: 'pass', detail: width + ' × ' + height + ' px' },
+            { key: 'grid', label: 'Foundry grid', status: 'pass', detail: (width / 32) + ' × ' + (height / 32) + ' squares at 32 px' },
+            { key: 'walls', label: 'Wall geometry', status: walls.length ? 'pass' : 'warning', detail: walls.length + ' wall segments' },
+            { key: 'doors', label: 'Door markers', status: doorCount ? 'pass' : 'warning', detail: doorCount + ' door segments' },
+            { key: 'bounds', label: 'Wall bounds', status: outOfBoundsCount ? 'warning' : 'pass', detail: outOfBoundsCount + ' segments outside canvas bounds' },
+            { key: 'duplicates', label: 'Duplicate walls', status: duplicateCount ? 'warning' : 'pass', detail: duplicateCount + ' duplicate segments' }
+        ];
+        const warnings = checks.filter(check => check.status === 'warning');
+        return {
+            valid: true,
+            status: warnings.length ? 'warning' : 'pass',
+            summary: warnings.length ? warnings.length + ' item(s) need review' : 'All pre-export checks passed',
+            wall_count: walls.length,
+            door_count: doorCount,
+            checks,
+            warnings
         };
     },
 
@@ -69,14 +119,24 @@ const MapFoundryExport = {
                 showLabels: controller.isShowRoomLabelsEnabled()
             });
             const payload = this.buildPayload(mapData, canvas.toDataURL('image/png'));
+            const report = payload.validation_report;
             const body = new FormData();
-            Object.entries(payload).forEach(([key, value]) => body.append(key, String(value)));
+            Object.entries(payload).filter(([key]) => key !== 'validation_report')
+                .forEach(([key, value]) => body.append(key, String(value)));
             const response = await fetch('index.php?action=export_scene', { method: 'POST', body, headers: { Accept: 'application/json' } });
             let result;
             try { result = await response.json(); }
             catch (_) { throw new Error('The server returned an invalid response. Check PHP/server logs.'); }
             if (!response.ok || !result.success) throw new Error(result.error || 'Foundry export failed.');
-            controller.showGenerationToast('success', 'Foundry export created: ' + result.json_file + ' and ' + result.image_file + '. Copy both files into your Foundry Data worlds/<world>/scenes directory or configured export location.', 9000);
+
+            result.validation_report = report;
+            const warningText = report.warnings.length
+                ? ' Review: ' + report.warnings.map(item => item.label + ' (' + item.detail + ')').join('; ') + '.'
+                : ' All pre-export checks passed.';
+            controller.showGenerationToast(report.status === 'warning' ? 'warning' : 'success',
+                'Foundry export created: ' + result.json_file + ' and ' + result.image_file +
+                '. ' + report.wall_count + ' walls, ' + report.door_count + ' doors.' + warningText +
+                ' Copy both files into your Foundry Data worlds/<world>/scenes directory or configured export location.', 12000);
             return result;
         } catch (error) {
             console.error('Foundry scene export failed:', error);
