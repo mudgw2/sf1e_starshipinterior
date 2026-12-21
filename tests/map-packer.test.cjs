@@ -249,3 +249,59 @@ test('hull rectangle containment accepts a rectangle fully within a convex hull'
         true
     );
 });
+
+test('geometry preflight accepts bays that fit beside the corridor', () => {
+    const constraints = require('../js/GenerationConstraints.js');
+    const result = constraints.validateBayGeometry(
+        { grid_width: 12, grid_length: 20 },
+        [{ key: 'medical', quantity: 1 }],
+        'linear',
+        { medical: { name: 'Medical Bay', min_grid: [4, 6] } }
+    );
+    assert.equal(result.valid, true);
+    assert.equal(result.sideWidth, 5);
+    assert.equal(result.usableLength, 18);
+});
+
+test('geometry preflight rejects bays wider than the available side of the frame', () => {
+    const constraints = require('../js/GenerationConstraints.js');
+    const result = constraints.validateBayGeometry(
+        { grid_width: 8, grid_length: 12 },
+        [{ key: 'hangar', quantity: 1 }],
+        'linear',
+        { hangar: { name: 'Hangar Bay', min_grid: [4, 4] } }
+    );
+    assert.equal(result.valid, false);
+    assert.match(result.errors[0], /only 3 grids beside the corridor/);
+});
+
+test('geometry preflight rejects bays longer than the usable frame length', () => {
+    const constraints = require('../js/GenerationConstraints.js');
+    const result = constraints.validateBayGeometry(
+        { grid_width: 12, grid_length: 8 },
+        [{ key: 'cargo', quantity: 1 }],
+        'linear_narrow',
+        { cargo: { name: 'Cargo Hold', min_grid: [3, 7] } }
+    );
+    assert.equal(result.valid, false);
+    assert.match(result.errors[0], /only 6 usable grids along its length/);
+});
+
+test('geometry preflight ignores unselected bays and validates malformed dimensions', () => {
+    const constraints = require('../js/GenerationConstraints.js');
+    const ignored = constraints.validateBayGeometry(
+        { grid_width: 8, grid_length: 12 },
+        [{ key: 'missing', quantity: 0 }],
+        'linear',
+        {}
+    );
+    assert.equal(ignored.valid, true);
+    const malformed = constraints.validateBayGeometry(
+        { grid_width: 8, grid_length: 12 },
+        [{ key: 'bad', quantity: 1 }],
+        'linear',
+        { bad: { name: 'Bad Bay', min_grid: [0, -1] } }
+    );
+    assert.equal(malformed.valid, false);
+    assert.match(malformed.errors[0], /must be positive grid values/);
+});
