@@ -196,3 +196,31 @@ select {
 :where(button, a, input, select, textarea, [tabindex]):focus:not(:focus-visible) {
     outline: none;
 }
+
+
+/* Compact live map metrics panel. */
+.map-info-panel {
+    padding: .45rem .65rem;
+    border-radius: .4rem;
+    background: rgba(15, 23, 42, .58);
+    color: #cbd5e1;
+    font-size: .72rem;
+}
+.map-info-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+}
+.map-info-grid > div {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .3rem;
+    white-space: nowrap;
+}
+.map-info-label {
+    color: #7f93aa;
+}
+.map-info-grid [data-map-info] {
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+}
