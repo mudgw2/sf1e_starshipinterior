@@ -275,10 +275,10 @@ const MapPacker = {
 
                 if (isCrewQuarters(room)) {
                     // Crew quarters retain the intended aft/bottom-deck preference.
+                    const xOrder = Array.from({ length: maxX + 1 }, (_, xi) => xi)
+                        .sort((a, b) => Math.abs(a - originX) - Math.abs(b - originX));
                     for (let yi = maxY; yi >= 0 && !found; yi--) {
-                        const order = Array.from({ length: maxX + 1 }, (_, xi) => xi)
-                            .sort((a, b) => Math.abs(a - originX) - Math.abs(b - originX));
-                        for (const xi of order) {
+                        for (const xi of xOrder) {
                             if (testCandidate(xi, yi)) break;
                         }
                     }
