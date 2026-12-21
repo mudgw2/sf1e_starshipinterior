@@ -111,25 +111,89 @@ const WallGeometry = {
             });
         });
 
-        corridors.forEach(c => {
-            if (c.isSpur) return;
-            const leftDoors = [], rightDoors = [];
-            rooms.forEach(r => {
-                if (!r.door) return;
-                if (Math.abs(r.door.x - c.x) < 10) leftDoors.push({ y: r.door.y, h: r.door.h });
-                if (Math.abs(r.door.x - (c.x + c.w)) < 10) rightDoors.push({ y: r.door.y, h: r.door.h });
+        const subtractIntervals = (start, end, cuts) => {
+            const sorted = cuts
+                .map(([a, b]) => [Math.max(start, Math.min(a, b)), Math.min(end, Math.max(a, b))])
+                .filter(([a, b]) => b - a > 1)
+                .sort((a, b) => a[0] - b[0]);
+            const merged = [];
+            sorted.forEach(([a, b]) => {
+                const last = merged[merged.length - 1];
+                if (last && a <= last[1] + 1) last[1] = Math.max(last[1], b);
+                else merged.push([a, b]);
             });
-            const punch = (x, doors) => {
-                const sorted = doors.slice().sort((a, b) => a.y - b.y);
-                let cursor = c.y;
-                sorted.forEach(d => {
-                    if (d.y > cursor + 2) walls.push({ x1: x, y1: cursor, x2: x, y2: d.y, thickness: t });
-                    cursor = d.y + d.h;
+            const segments = [];
+            let cursor = start;
+            merged.forEach(([a, b]) => {
+                if (a > cursor + 2) segments.push([cursor, a]);
+                cursor = Math.max(cursor, b);
+            });
+            if (end > cursor + 2) segments.push([cursor, end]);
+            return segments;
+        };
+
+        // Corridor side walls must have openings not only for room doors, but
+        // also wherever a branch corridor joins the side of another corridor.
+        // Without these junction cuts, the rectangles connect logically while
+        // the rendered wall line still blocks passage.
+        corridors.forEach((c, corridorIndex) => {
+            if (c.isSpur) return;
+            [
+                { axis: 'vertical', value: c.x },
+                { axis: 'vertical', value: c.x + c.w }
+            ].forEach(boundary => {
+                const cuts = [];
+                rooms.forEach(room => {
+                    const door = room.door;
+                    if (!door) return;
+                    const verticalDoor = door.orientation === 'vertical' || door.w <= door.h;
+                    if (!verticalDoor) return;
+                    if (Math.abs((door.x + door.w / 2) - boundary.value) <= 10) {
+                        cuts.push([door.y, door.y + door.h]);
+                    }
                 });
-                if (cursor < c.y + c.h - 2) walls.push({ x1: x, y1: cursor, x2: x, y2: c.y + c.h, thickness: t });
-            };
-            punch(c.x, leftDoors);
-            punch(c.x + c.w, rightDoors);
+                corridors.forEach((other, otherIndex) => {
+                    if (otherIndex === corridorIndex || other.isSpur) return;
+                    const crossesBoundary = other.x < boundary.value + 1 &&
+                        other.x + other.w > boundary.value - 1;
+                    if (crossesBoundary) cuts.push([other.y, other.y + other.h]);
+                });
+                subtractIntervals(c.y, c.y + c.h, cuts).forEach(([a, b]) => {
+                    walls.push({
+                        x1: boundary.value, y1: a,
+                        x2: boundary.value, y2: b,
+                        thickness: t
+                    });
+                });
+            });
+            [
+                { axis: 'horizontal', value: c.y },
+                { axis: 'horizontal', value: c.y + c.h }
+            ].forEach(boundary => {
+                const cuts = [];
+                rooms.forEach(room => {
+                    const door = room.door;
+                    if (!door) return;
+                    const horizontalDoor = door.orientation === 'horizontal' || door.w > door.h;
+                    if (!horizontalDoor) return;
+                    if (Math.abs((door.y + door.h / 2) - boundary.value) <= 10) {
+                        cuts.push([door.x, door.x + door.w]);
+                    }
+                });
+                corridors.forEach((other, otherIndex) => {
+                    if (otherIndex === corridorIndex || other.isSpur) return;
+                    const crossesBoundary = other.y < boundary.value + 1 &&
+                        other.y + other.h > boundary.value - 1;
+                    if (crossesBoundary) cuts.push([other.x, other.x + other.w]);
+                });
+                subtractIntervals(c.x, c.x + c.w, cuts).forEach(([a, b]) => {
+                    walls.push({
+                        x1: a, y1: boundary.value,
+                        x2: b, y2: boundary.value,
+                        thickness: t
+                    });
+                });
+            });
         });
 
         return walls;
