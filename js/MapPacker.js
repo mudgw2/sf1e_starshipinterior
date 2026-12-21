@@ -1,0 +1,368 @@
+const MapPacker = {
+    rectsOverlap: function(a, b, gap) {
+        const g = gap || 0;
+        return !(a.x + a.w + g <= b.x || b.x + b.w + g <= a.x || a.y + a.h + g <= b.y || b.y + b.h + g <= a.y);
+    },
+
+    packRooms: function(rooms, corridor, bounds, gap, seed, revision) {
+        let randomState = ((seed >>> 0) ^ Math.imul(revision || 0, 0x9E3779B1)) || 1;
+        const random = () => {
+            randomState = (randomState + 0x6D2B79F5) >>> 0;
+            let t = randomState;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+
+        const placed = [];
+        const occupied = [];
+        const g = Math.max(gap || 8, 6);
+
+        const isCrewQuarters = r => (r.key || '').toLowerCase() === 'crew_quarters';
+        const isNearBridge = (cand, bridge) => {
+            if (!bridge) return false;
+            const pad = 28;
+            return !(
+                cand.x + cand.w + pad <= bridge.x ||
+                bridge.x + bridge.w + pad <= cand.x ||
+                cand.y + cand.h + pad <= bridge.y ||
+                bridge.y + bridge.h + pad <= cand.y
+            );
+        };
+
+        const bridgeRoom = (rooms || []).find(r => (r.key || '').toLowerCase() === 'bridge') || null;
+        const packableRooms = (rooms || []).filter(r => (r.key || '').toLowerCase() !== 'bridge');
+
+        const sorted = packableRooms.slice().sort((a, b) => {
+            const am = a.mandatory ? 0 : 1;
+            const bm = b.mandatory ? 0 : 1;
+            if (am !== bm) return am - bm;
+            return (b.w * b.h) - (a.w * a.h);
+        });
+
+        const rev = revision || 0;
+        if (rev > 0) {
+            for (let start = 0; start < sorted.length;) {
+                let end = start + 1;
+                while (end < sorted.length
+                    && sorted[end].mandatory === sorted[start].mandatory
+                    && Math.abs((sorted[end].w * sorted[end].h) - (sorted[start].w * sorted[start].h)) < 0.01) {
+                    end++;
+                }
+                const groupLength = end - start;
+                if (groupLength > 1) {
+                    const offset = rev % groupLength;
+                    const group = sorted.splice(start, groupLength);
+                    sorted.splice(start, groupLength, ...group.slice(offset), ...group.slice(0, offset));
+                }
+                start = end;
+            }
+        }
+
+        const usableH = Math.max(bounds.h - 4, 1);
+        const n = Math.max(sorted.length, 1);
+        const slotStep = usableH / n;
+        const placedIndices = new Set();
+
+        const tryPlaceAt = (room, side, y, useGap, allowBridgeAdjacency = false) => {
+            const x = side === 'left' ? corridor.x - room.w : corridor.x + corridor.w;
+            const clampedY = Math.max(bounds.y, Math.min(y, bounds.y + bounds.h - room.h));
+            const candidate = { x, y: clampedY, w: room.w, h: room.h };
+            if (candidate.x < bounds.x || candidate.x + candidate.w > bounds.x + bounds.w) return false;
+            if (candidate.y < bounds.y || candidate.y + candidate.h > bounds.y + bounds.h) return false;
+            if (isCrewQuarters(room) && !allowBridgeAdjacency && isNearBridge(candidate, bridgeRoom)) return false;
+            if (occupied.some(o => this.rectsOverlap(candidate, o, useGap))) return false;
+
+            placed.push({
+                ...room,
+                x: candidate.x,
+                y: candidate.y,
+                door: {
+                    x: side === 'left' ? corridor.x - 3 : corridor.x + corridor.w - 3,
+                    y: candidate.y + room.h / 2 - 10,
+                    w: 6,
+                    h: 20,
+                    orientation: 'vertical'
+                }
+            });
+            occupied.push(candidate);
+            return true;
+        };
+
+        sorted.forEach((room, idx) => {
+            const preferredLeft = room.preferSide === 'left'
+                ? true
+                : room.preferSide === 'right'
+                    ? false
+                    : ((idx + rev) % 2 === 0);
+            const trySides = preferredLeft ? ['left', 'right'] : ['right', 'left'];
+
+            const preferredYs = [];
+            const phase = rev ? (rev % Math.max(n, 1)) : 0;
+            const startRatio = isCrewQuarters(room) ? 0.35 : 0;
+            const baseY = bounds.y + (((idx + phase) % n) + 0.5) * slotStep - room.h / 2;
+            preferredYs.push(baseY);
+            for (let k = 1; k <= n; k++) {
+                preferredYs.push(bounds.y + ((idx + k) % n + 0.5) * slotStep - room.h / 2);
+                preferredYs.push(bounds.y + ((idx - k + n * 10) % n + 0.5) * slotStep - room.h / 2);
+            }
+            for (let y = bounds.y + bounds.h * startRatio; y + room.h <= bounds.y + bounds.h + 4; y += g) {
+                preferredYs.push(y);
+            }
+
+            if (isCrewQuarters(room)) {
+                preferredYs.sort((a, b) => b - a);
+            } else if (preferredYs.length > 1 && rev) {
+                const offset = (rev + idx * 7) % preferredYs.length;
+                preferredYs.push(...preferredYs.splice(0, offset));
+            }
+            for (let i = preferredYs.length - 1; i > 0; i--) {
+                const j = Math.floor(random() * (i + 1));
+                [preferredYs[i], preferredYs[j]] = [preferredYs[j], preferredYs[i]];
+            }
+            if (isCrewQuarters(room)) {
+                preferredYs.sort((a, b) => b - a);
+            }
+
+            for (const side of trySides) {
+                let placedRoom = false;
+                for (let yi = 0; yi < preferredYs.length; yi++) {
+                    if (tryPlaceAt(room, side, preferredYs[yi], g, false)) {
+                        placedIndices.add(idx);
+                        placedRoom = true;
+                        break;
+                    }
+                }
+                if (placedRoom) break;
+            }
+        });
+
+        const scanStep = Math.max(4, Math.floor(g * 0.5));
+        const fallbackGaps = [g, 4, 2, 0];
+        fallbackGaps.forEach(useGap => {
+            sorted.forEach((room, idx) => {
+                if (placedIndices.has(idx)) return;
+                if (room.w > bounds.w || room.h > bounds.h) return;
+
+                const preferredLeft = room.preferSide === 'left'
+                    ? true
+                    : room.preferSide === 'right'
+                        ? false
+                        : ((idx + rev) % 2 === 0);
+                const sides = preferredLeft ? ['left', 'right'] : ['right', 'left'];
+
+                for (const side of sides) {
+                    let placedRoom = false;
+                    const yStart = isCrewQuarters(room) ? bounds.y + room.h : bounds.y;
+                    for (let y = yStart; y + room.h <= bounds.y + bounds.h; y += scanStep) {
+                        if (tryPlaceAt(room, side, y, useGap, false)) {
+                            placedIndices.add(idx);
+                            placedRoom = true;
+                            break;
+                        }
+                    }
+                    if (!placedRoom) {
+                        for (let y = bounds.y; y + room.h <= bounds.y + bounds.h; y += scanStep) {
+                            if (tryPlaceAt(room, side, y, useGap, false)) {
+                                placedIndices.add(idx);
+                                placedRoom = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (placedRoom) break;
+                }
+            });
+        });
+
+        fallbackGaps.forEach(useGap => {
+            sorted.forEach((room, idx) => {
+                if (placedIndices.has(idx)) return;
+                if (room.w > bounds.w || room.h > bounds.h) return;
+                const sides = ['left', 'right'];
+                for (const side of sides) {
+                    let placedRoom = false;
+                    for (let y = bounds.y + bounds.h - room.h; y >= bounds.y; y -= scanStep) {
+                        if (tryPlaceAt(room, side, y, useGap, true)) {
+                            placedIndices.add(idx);
+                            placedRoom = true;
+                            break;
+                        }
+                    }
+                    if (placedRoom) break;
+                }
+            });
+        });
+
+        return placed;
+    },
+
+    repairLayout: function(mapData, buildWallsFn) {
+        const report = { corrected: [], unfixable: [] };
+        const frame = mapData?.frame;
+        if (!frame || ![frame.x, frame.y, frame.w, frame.h].every(Number.isFinite) || frame.w <= 0 || frame.h <= 0) {
+            report.unfixable.push('Invalid hull frame; room placement cannot be repaired.');
+            return report;
+        }
+
+        const rooms = Array.isArray(mapData.rooms) ? mapData.rooms : [];
+        const validRect = r => r && [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0;
+        const intersects = (a, b, gap = 2) =>
+            a.x < b.x + b.w + gap && a.x + a.w + gap > b.x &&
+            a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+        const fixed = [];
+        const step = Math.max(8, Math.round((mapData.gridScale || 32) * 0.25));
+
+        const bridgeRoom = rooms.find(r => (r.key || '').toLowerCase() === 'bridge') || null;
+        const isCrewQuarters = r => (r.key || '').toLowerCase() === 'crew_quarters';
+        const nearBridge = cand => {
+            if (!bridgeRoom) return false;
+            const pad = 28;
+            return !(
+                cand.x + cand.w + pad <= bridgeRoom.x ||
+                bridgeRoom.x + bridgeRoom.w + pad <= cand.x ||
+                cand.y + cand.h + pad <= bridgeRoom.y ||
+                bridgeRoom.y + bridgeRoom.h + pad <= cand.y
+            );
+        };
+
+        const ordered = rooms.slice().sort((a, b) => {
+            const anchor = r => ['bridge', 'power_core'].includes(r.key) ? 0 : 1;
+            return anchor(a) - anchor(b);
+        });
+        ordered.forEach((room, index) => {
+            const label = room.label || room.key || `Room ${index + 1}`;
+            if (!validRect(room)) {
+                report.unfixable.push(`${label}: invalid dimensions cannot be repaired automatically.`);
+                return;
+            }
+            const original = { x: room.x, y: room.y };
+            room.w = Math.min(room.w, frame.w);
+            room.h = Math.min(room.h, frame.h);
+            room.x = clamp(room.x, frame.x, frame.x + frame.w - room.w);
+            room.y = clamp(room.y, frame.y, frame.y + frame.h - room.h);
+
+            const isAnchor = ['bridge', 'power_core'].includes(room.key);
+            const collides = pos => {
+                const candidate = { ...room, ...pos };
+                if (isCrewQuarters(room) && nearBridge(candidate)) return true;
+                return fixed.some(other => intersects(candidate, other, 2));
+            };
+            if (collides({ x: room.x, y: room.y })) {
+                let found = false;
+                const maxX = Math.max(0, Math.floor((frame.w - room.w) / step));
+                const maxY = Math.max(0, Math.floor((frame.h - room.h) / step));
+                const candidates = [];
+                for (let yi = 0; yi <= maxY; yi++) {
+                    for (let xi = 0; xi <= maxX; xi++) {
+                        candidates.push({ x: frame.x + xi * step, y: frame.y + yi * step });
+                    }
+                }
+                candidates.sort((a, b) => {
+                    if (isCrewQuarters(room)) return b.y - a.y;
+                    return (Math.abs(a.x - original.x) + Math.abs(a.y - original.y)) -
+                        (Math.abs(b.x - original.x) + Math.abs(b.y - original.y));
+                });
+                for (const candidate of candidates) {
+                    if (!collides(candidate)) {
+                        room.x = candidate.x;
+                        room.y = candidate.y;
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    if (isAnchor) report.unfixable.push(`${label}: overlaps another anchored room; automatic repair would break the bridge/core placement.`);
+                    else report.unfixable.push(`${label}: no non-overlapping position fits inside the hull frame.`);
+                }
+            }
+
+            if (room.door && [room.door.x, room.door.y, room.door.w, room.door.h].every(Number.isFinite)) {
+                const d = room.door;
+                const horizontal = d.orientation === 'horizontal' || (d.orientation !== 'vertical' && d.w >= d.h);
+                if (horizontal) {
+                    d.x = clamp(d.x, room.x, room.x + room.w - d.w);
+                    const edgeY = Math.abs(d.y - room.y) <= Math.abs(d.y - (room.y + room.h)) ? room.y : room.y + room.h;
+                    d.y = edgeY - d.h / 2;
+                } else {
+                    d.y = clamp(d.y, room.y, room.y + room.h - d.h);
+                    const edgeX = Math.abs(d.x - room.x) <= Math.abs(d.x - (room.x + room.w)) ? room.x : room.x + room.w;
+                    d.x = edgeX - d.w / 2;
+                }
+            }
+            if (Math.abs(room.x - original.x) > 0.01 || Math.abs(room.y - original.y) > 0.01) report.corrected.push(`${label}: repositioned to fit without overlapping.`);
+            fixed.push(room);
+        });
+
+        if (typeof buildWallsFn === 'function') mapData.walls = buildWallsFn(rooms, mapData.corridors || [], mapData.wallT);
+        return report;
+    },
+
+    validateLayout: function(mapData) {
+        const errors = [];
+        const warnings = [];
+        const frame = mapData?.frame;
+        const rooms = Array.isArray(mapData?.rooms) ? mapData.rooms : [];
+        const corridors = Array.isArray(mapData?.corridors) ? mapData.corridors : [];
+        const walls = Array.isArray(mapData?.walls) ? mapData.walls : [];
+        const finiteRect = r => r && [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0;
+        const overlaps = (a, b, tolerance = 1) =>
+            a.x < b.x + b.w - tolerance && a.x + a.w > b.x + tolerance &&
+            a.y < b.y + b.h - tolerance && a.y + a.h > b.y + tolerance;
+
+        if (!finiteRect(frame)) {
+            errors.push('The hull frame has invalid dimensions.');
+            return { errors, warnings, total: 1 };
+        }
+
+        rooms.forEach((room, i) => {
+            const label = room.label || room.key || `Room ${i + 1}`;
+            if (!finiteRect(room)) {
+                errors.push(`${label}: invalid position or dimensions.`);
+                return;
+            }
+            const eps = 1;
+            if (room.x < frame.x - eps || room.y < frame.y - eps ||
+                room.x + room.w > frame.x + frame.w + eps ||
+                room.y + room.h > frame.y + frame.h + eps) {
+                errors.push(`${label}: extends outside the rectangular hull frame.`);
+            }
+            if (room.door) {
+                const d = room.door;
+                if (![d.x, d.y, d.w, d.h].every(Number.isFinite) || d.w <= 0 || d.h <= 0) {
+                    errors.push(`${label}: invalid door geometry.`);
+                } else {
+                    const doorTouchesRoom = d.x <= room.x + room.w + 2 && d.x + d.w >= room.x - 2 &&
+                        d.y <= room.y + room.h + 2 && d.y + d.h >= room.y - 2;
+                    if (!doorTouchesRoom) warnings.push(`${label}: door marker does not touch the room boundary.`);
+                }
+            }
+        });
+
+        for (let i = 0; i < rooms.length; i++) {
+            if (!finiteRect(rooms[i])) continue;
+            for (let j = i + 1; j < rooms.length; j++) {
+                if (!finiteRect(rooms[j])) continue;
+                if (overlaps(rooms[i], rooms[j], 2)) {
+                    errors.push(`${rooms[i].label || rooms[i].key} overlaps ${rooms[j].label || rooms[j].key}.`);
+                }
+            }
+        }
+
+        corridors.forEach((corridor, i) => {
+            if (!finiteRect(corridor)) {
+                errors.push(`Corridor ${i + 1} has invalid dimensions.`);
+            }
+        });
+
+        walls.forEach((wall, i) => {
+            if (![wall.x1, wall.y1, wall.x2, wall.y2].every(Number.isFinite) ||
+                (Math.abs(wall.x1 - wall.x2) < 0.01 && Math.abs(wall.y1 - wall.y2) < 0.01)) {
+                warnings.push(`Wall segment ${i + 1} is invalid or has zero length.`);
+            }
+        });
+
+        return { errors, warnings, total: errors.length + warnings.length };
+    }
+};

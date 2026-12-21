@@ -1,0 +1,195 @@
+<?php
+require_once __DIR__ . '/../controllers/ShipController.php';
+$starshipBaseFrames = ShipController::getFramesData();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starfinder 1e Starship Interior Generator</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            color-scheme: dark;
+            --ship-bg: #0b0f19;
+            --ship-card: #111827;
+            --ship-border: #1f2937;
+        }
+        body { background: var(--ship-bg); color: #fff; }
+        .card-custom { background: var(--ship-card); border: 1px solid var(--ship-border); min-width: 0; }
+        .form-control, .form-select { background: #1f2937; border-color: #374151; color: #fff; }
+        .form-control:focus, .form-select:focus { background: #1f2937; border-color: #3b82f6; color: #fff; box-shadow: 0 0 0 .2rem rgba(59,130,246,.18); }
+        label, span, small, .form-check-label { color: #fff; }
+        .room-scroll-box { background: var(--ship-card); border: 1px solid #374151; max-height: 15rem; overflow-y: auto; }
+        .grid-bg { background-image: radial-gradient(#374151 1px, transparent 1px); background-size: 30px 30px; }
+        .canvas-room { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; text-transform: uppercase; color: #fff; text-align: center; padding: 2px; }
+        .canvas-corridor { position: absolute; background: linear-gradient(180deg, rgba(30,58,138,.55) 0%, rgba(30,64,175,.45) 100%); border-left: 2px solid rgba(59,130,246,.7); border-right: 2px solid rgba(59,130,246,.7); box-shadow: inset 0 0 8px rgba(59,130,246,.15); z-index: 1; }
+        .door-marker { position: absolute; z-index: 4; }
+        .prop-container { display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
+        .prop-marker { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .map-wrapper { background: #0a0e17; }
+        .page-title { font-size: clamp(1rem, 1.4vw, 1.35rem); line-height: 1.3; }
+        .map-toolbar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
+        .configuration-column, .map-column { min-width: 0; }
+        .config-card { min-height: 0; }
+        #expansionBaysContainer { flex: 1 1 0; min-height: 8rem; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+        #expansionBaysContainer > div { min-height: 2rem; }
+        #mapCanvas {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: clamp(22rem, 68vh, 52rem);
+            min-height: 22rem;
+            max-height: 52rem;
+            overflow: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-x pan-y;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            background: var(--ship-bg);
+            border: 1px solid #1e293b;
+            border-radius: .375rem;
+        }
+        #mapCanvas:active { cursor: grabbing; }
+        #mapZoomLevel { min-width: 3.8rem; cursor: pointer; }
+        @media (max-width: 991.98px) {
+            .config-card { min-height: 30rem; }
+            #expansionBaysContainer { min-height: 12rem; max-height: 22rem; flex: 1 1 auto; }
+            #mapCanvas { height: clamp(22rem, 62vh, 42rem); }
+            .map-toolbar { justify-content: flex-start; }
+        }
+        @media (max-width: 575.98px) {
+            body { padding: .5rem !important; }
+            .page-title { align-items: flex-start !important; font-size: 1rem; }
+            .map-toolbar .btn { flex: 1 1 auto; }
+            #mapCanvas { height: 58vh; height: max(20rem, 58vh); min-height: 20rem; border-radius: .25rem; }
+            #deckTabs { max-width: 100%; }
+            #deckTabs .btn { white-space: normal; font-size: .7rem; }
+            .room-scroll-box { max-height: 12rem; }
+        }
+    </style>
+</head>
+<body class="p-3">
+
+<main class="container-fluid px-2 px-md-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-info m-0 d-flex align-items-center gap-2 page-title">
+            <i class="bi bi-rocket-takeoff-fill"></i> Starfinder 1e Starship Interior Generator
+        </h4>
+    </div>
+
+    <div class="row g-3 align-items-stretch">
+        <div class="col-12 col-lg-4 d-flex flex-column configuration-column">
+            <div class="card card-custom p-3 mb-3 flex-shrink-0">
+                <h6 class="text-info d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-box-arrow-in-right"></i> Import Stat Block (Optional)
+                </h6>
+                <textarea id="statBlockInput" class="form-control mb-2" rows="3" placeholder="Paste Starship Stat Block here..."></textarea>
+                <button id="btnParseStatBlock" class="btn btn-outline-info w-100 fw-bold">
+                    <i class="bi bi-lightning-charge-fill"></i> Parse Stat Block
+                </button>
+            </div>
+
+            <div class="card card-custom p-3 d-flex flex-column flex-grow-1 config-card">
+                <h6 class="text-info d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-sliders"></i> Manual Configuration
+                </h6>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ship Name <span class="text-danger">*</span></label>
+                    <input type="text" id="shipName" class="form-control" value="Pegasus Explorer" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ship Frame <span class="text-danger">*</span></label>
+                    <select id="shipFrame" class="form-select" required>
+                        <?php foreach ($starshipBaseFrames as $index => $frame): ?>
+                            <option value="<?= htmlspecialchars(strtolower($frame['name'])) ?>" <?= strtolower($frame['name']) === 'explorer' ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($frame['name']) ?> (<?= htmlspecialchars($frame['size']) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Layout Archetype <span class="text-danger">*</span></label>
+                    <select id="layoutArchetype" class="form-select" required>
+                        <option value="linear">Starship (linear hull)</option>
+                        <option value="compact">Starbase (symmetrical)</option>
+                        <option value="sprawling">Modular (winged / pods)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="crewQuarters" class="form-label fw-bold">Crew Quarters <span class="text-danger">*</span></label>
+                    <select id="crewQuarters" class="form-select" required>
+                        <option value="common">Common Crew Quarters</option>
+                        <option value="good" selected>Good Crew Quarters</option>
+                        <option value="luxurious">Luxurious Crew Quarters</option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label text-light mb-0 fw-bold">Expansion Bay Systems</label>
+                    <small id="bayCapacityStatus" class="text-info fw-semibold">Available Bays: 4</small>
+                </div>
+                <div id="expansionBaysContainer" class="border rounded p-2 bg-dark overflow-auto">
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8 d-flex flex-column map-column">
+            <div class="card card-custom p-3 flex-grow-1 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                    <h6 class="text-info m-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-map-fill"></i> Generated Interior Layout
+                    </h6>
+                    <div class="map-toolbar">
+                        <div id="deckTabs" class="btn-group btn-group-sm d-none" role="group">
+                            <button type="button" class="btn btn-outline-info deck-tab active" data-deck="1">Deck 1 · Command</button>
+                            <button type="button" class="btn btn-outline-info deck-tab" data-deck="2">Deck 2 · Engineering</button>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Map zoom controls">
+                            <button id="btnMapZoomOut" class="btn btn-outline-secondary" type="button" title="Zoom out" aria-label="Zoom out"><i class="bi bi-dash-lg"></i></button>
+                            <button id="mapZoomLevel" class="btn btn-outline-secondary" type="button" title="Reset to 100% zoom">100%</button>
+                            <button id="btnMapZoomIn" class="btn btn-outline-secondary" type="button" title="Zoom in" aria-label="Zoom in"><i class="bi bi-plus-lg"></i></button>
+                        </div>
+                        <button id="btnMapFit" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" type="button" title="Fit the entire map in the viewport">
+                            <i class="bi bi-arrows-angle-contract"></i> Fit
+                        </button>
+                        <div class="form-check form-check-inline m-0 d-flex align-items-center gap-1">
+                            <input class="form-check-input mt-0" type="checkbox" id="chkShowHull" checked>
+                            <label class="form-check-label small" for="chkShowHull">Show Hull</label>
+                        </div>
+                        <button id="btnRegenerateLayout" class="btn btn-outline-info btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Generate a different room arrangement for the current ship configuration">
+                            <i class="bi bi-shuffle"></i> Regenerate Layout
+                        </button>
+                        <button id="btnExportPNG" class="btn btn-success btn-sm d-flex align-items-center gap-1 fw-bold" type="button">
+                            <i class="bi bi-download"></i> Download PNG
+                        </button>
+                    </div>
+                </div>
+
+                <div id="roomLegend" class="d-flex flex-wrap gap-2 mb-2 small text-secondary"></div>
+                <div id="mapCanvas" class="grid-bg rounded flex-grow-1 w-100 position-relative">
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    window.baseFramesData = <?= json_encode($starshipBaseFrames, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+</script>
+<script src="js/MapGeometry.js?v=20261119-fixed1"></script>
+<script src="js/MapPacker.js?v=20261119-fixed1"></script>
+<script src="js/MapRenderer.js?v=20261119-fixed1"></script>
+<script src="js/MapController.js?v=20261119-fixed1"></script>
+<script src="js/app.js?v=20261119-fixed1"></script>
+</body>
+</html>

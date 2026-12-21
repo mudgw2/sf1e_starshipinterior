@@ -1,0 +1,74 @@
+{
+  "frames": {
+    "explorer": { "name": "Explorer", "grid_width": 12, "grid_length": 20 }
+  },
+  "crew_quarters_tiers": {
+    "common": {
+      "name": "Common Crew Quarters",
+      "min_grid": [3, 2],
+      "description": "Standard bunks, compact lockers, and shared sanitary/mess access."
+    },
+    "good": {
+      "name": "Good Crew Quarters",
+      "min_grid": [4, 3],
+      "description": "Dormitory rooms (1-2 small beds, personal closets/drawers), 1-2 shared baths with multiple sinks and shower stalls, and dining space with attached galley."
+    },
+    "luxurious": {
+      "name": "Luxurious Crew Quarters",
+      "min_grid": [4, 4],
+      "description": "Private or suite staterooms with en-suite facilities and upscale lounge/galley amenities."
+    }
+  },
+  "mandatory_rooms": {
+    "bridge": { "name": "Bridge", "min_grid": [4, 3] },
+    "power_core": { "name": "Power Core", "min_grid": [4, 3] },
+    "crew_quarters": { "name": "Crew Quarters", "min_grid": [3, 2] },
+    "engineering": { "name": "Engineering", "min_grid": [3, 2] },
+    "computer_core": { "name": "Computer Core", "min_grid": [2, 2] },
+    "mess_hall": { "name": "Mess Hall", "min_grid": [3, 2] }
+  },
+  "prop_definitions": {
+    "terminal": { "color": "#3b82f6" },
+    "crate_stack": { "color": "#f59e0b" },
+    "med_bed": { "color": "#10b981" },
+    "weapon_rack": { "color": "#ef4444" }
+  },
+  "expansion_bays": {
+    "arcane_laboratory": { "name": "Arcane Laboratory", "min_grid": [2, 2], "bays_required": 1 },
+    "arcane_mortuary": { "name": "Arcane Mortuary", "min_grid": [2, 2], "bays_required": 1 },
+    "armory": { "name": "Armory", "min_grid": [2, 2], "bays_required": 1 },
+    "brig": { "name": "Brig", "min_grid": [2, 2], "bays_required": 1 },
+    "cargo_hold": { "name": "Cargo Hold", "min_grid": [3, 3], "bays_required": 1 },
+    "cloning_pod": { "name": "Cloning Pod", "min_grid": [2, 2], "bays_required": 1 },
+    "conference_rooms": { "name": "Conference & Meeting Rooms", "min_grid": [2, 2], "bays_required": 1 },
+    "dimensional_analyzer": { "name": "Dimensional Analyzer", "min_grid": [2, 2], "bays_required": 1 },
+    "drift_laboratory": { "name": "Drift Laboratory", "min_grid": [2, 2], "bays_required": 1 },
+    "escape_pods": { "name": "Escape Pods", "min_grid": [1, 2], "bays_required": 1 },
+    "guest_quarters": { "name": "Guest Quarters", "min_grid": [2, 2], "bays_required": 1 },
+    "hangar_bay": { "name": "Hangar Bay", "min_grid": [6, 4], "bays_required": 4 },
+    "hydroponic_garden": { "name": "Hydroponic Garden", "min_grid": [2, 2], "bays_required": 1 },
+    "launch_tube": { "name": "Launch Tube", "min_grid": [2, 4], "bays_required": 2 },
+    "life_boats": { "name": "Life Boats", "min_grid": [1, 2], "bays_required": 1 },
+    "line_thrower": { "name": "Line Thrower", "min_grid": [2, 2], "bays_required": 1 },
+    "magic_workshop": { "name": "Magic Workshop", "min_grid": [2, 2], "bays_required": 1 },
+    "medical_bay": { "name": "Medical Bay", "min_grid": [2, 2], "bays_required": 1 },
+    "mining_equipment": { "name": "Mining Equipment", "min_grid": [2, 2], "bays_required": 1 },
+    "passenger_seating": { "name": "Passenger Seating", "min_grid": [2, 2], "bays_required": 1 },
+    "power_core_housing": { "name": "Power Core Housing", "min_grid": [2, 2], "bays_required": 1 },
+    "recreation_suite_gym": { "name": "Recreation Suite (Gym)", "min_grid": [2, 2], "bays_required": 1 },
+    "recreation_suite_lounge": { "name": "Recreation Suite (Lounge)", "min_grid": [2, 2], "bays_required": 1 },
+    "recreation_suite_trivid": { "name": "Recreation Suite (Trivid Den)", "min_grid": [2, 2], "bays_required": 1 },
+    "recycling_system": { "name": "Recycling System", "min_grid": [2, 2], "bays_required": 1 },
+    "science_lab": { "name": "Science Lab", "min_grid": [2, 2], "bays_required": 1 },
+    "sealed_environment": { "name": "Sealed Environment Chamber", "min_grid": [2, 2], "bays_required": 1 },
+    "shuttle_bay": { "name": "Shuttle Bay", "min_grid": [4, 4], "bays_required": 2 },
+    "smuggling_compartment": { "name": "Smuggling Compartment", "min_grid": [2, 2], "bays_required": 1 },
+    "splicing_lab": { "name": "Splicing Lab", "min_grid": [2, 2], "bays_required": 1 },
+    "synthesis_bay": { "name": "Synthesis Bay", "min_grid": [2, 2], "bays_required": 1 },
+    "tech_workshop": { "name": "Tech Workshop", "min_grid": [2, 2], "bays_required": 1 },
+    "teleporter_pad": { "name": "Teleporter Pad", "min_grid": [2, 2], "bays_required": 1 },
+    "thrusters_primer": { "name": "Thrusters Primer", "min_grid": [2, 2], "bays_required": 1 },
+    "vault": { "name": "Vault", "min_grid": [2, 2], "bays_required": 1 },
+    "vehicle_bay": { "name": "Vehicle Bay", "min_grid": [4, 2], "bays_required": 2 }
+  }
+}

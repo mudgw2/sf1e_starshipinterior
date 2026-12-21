@@ -1,0 +1,219 @@
+[
+  {
+    "name": "Interceptor Drone", "size": "Tiny", "maneuverability": "Perfect (+2 Piloting, turn 0)",
+    "hp": 15, "hpIncrement": 5, "dt": null, "ct": 3, "expansionBays": 0,
+    "mounts": { "forward": [], "port": [], "starboard": [], "aft": [], "turret": [] },
+    "minCrew": 0, "maxCrew": 0, "costBP": 3, "source": "Drift Crisis",
+    "special": "Drone frame: no life support, gravity, or crew quarters."
+  },
+  {
+    "name": "Pioneer", "size": "Tiny", "maneuverability": "Perfect (+2 Piloting, turn 0)",
+    "hp": 15, "hpIncrement": 5, "dt": null, "ct": 3, "expansionBays": 0,
+    "mounts": { "forward": ["1 light"], "port": [], "starboard": [], "aft": [], "turret": [] },
+    "minCrew": 0, "maxCrew": 0, "costBP": 3, "source": "Starship Operations Manual",
+    "special": null
+  },
+  {
+    "name": "Probe", "size": "Tiny", "maneuverability": "Perfect (+2 Piloting, turn 0)",
+    "hp": 20, "hpIncrement": 5, "dt": null, "ct": 4, "expansionBays": 0,
+    "mounts": { "forward": ["1 light"], "port": [], "starboard": [], "aft": [], "turret": [] },
+    "minCrew": 0, "maxCrew": 0, "costBP": 4, "source": "Starship Operations Manual",
+    "special": null
+  },
+  {
+    "name": "Interceptor", "size": "Tiny", "maneuverability": "Perfect (+2 Piloting, turn 0)",
+    "hp": 30, "hpIncrement": 5, "dt": null, "ct": 6, "expansionBays": 0,
+    "mounts": { "forward": ["2 light"], "port": [], "starboard": [], "aft": [], "turret": [] },
+    "minCrew": 1, "maxCrew": 1, "costBP": 6, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Racer", "size": "Tiny", "maneuverability": "Perfect (+2 Piloting, turn 0)",
+    "hp": 30, "hpIncrement": 5, "dt": null, "ct": 6, "expansionBays": 0,
+    "mounts": { "forward": ["1 light"], "port": [], "starboard": [], "aft": [], "turret": [] },
+    "minCrew": 1, "maxCrew": 1, "costBP": 6, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Fighter", "size": "Tiny", "maneuverability": "Good (+1 Piloting, turn 1)",
+    "hp": 35, "hpIncrement": 5, "dt": null, "ct": 7, "expansionBays": 0,
+    "mounts": { "forward": ["2 light"], "port": [], "starboard": [], "aft": ["1 light"], "turret": [] },
+    "minCrew": 1, "maxCrew": 2, "costBP": 7, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Heavy Interceptor", "size": "Tiny", "maneuverability": "Good (+1 Piloting, turn 1)",
+    "hp": 40, "hpIncrement": 5, "dt": null, "ct": 8, "expansionBays": 0,
+    "mounts": { "forward": ["2 light (1 tracking)"], "port": [], "starboard": [], "aft": ["1 light"], "turret": [] },
+    "minCrew": 1, "maxCrew": 2, "costBP": 8, "source": "Starship Operations Manual",
+    "special": null
+  },
+  {
+    "name": "Skiff", "size": "Small", "maneuverability": "Good (+1 Piloting, turn 1)",
+    "hp": 35, "hpIncrement": 5, "dt": null, "ct": 7, "expansionBays": 1,
+    "mounts": { "forward": ["2 light"], "port": [], "starboard": [], "aft": ["1 light"], "turret": [] },
+    "minCrew": 1, "maxCrew": 3, "costBP": 2, "source": "Starfinder #42",
+    "special": null
+  },
+  {
+    "name": "Shuttle", "size": "Small", "maneuverability": "Good (+1 Piloting, turn 1)",
+    "hp": 40, "hpIncrement": 5, "dt": null, "ct": 8, "expansionBays": 3,
+    "mounts": { "forward": ["1 light"], "port": [], "starboard": [], "aft": [], "turret": [] },
+    "minCrew": 1, "maxCrew": 4, "costBP": 6, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Courier", "size": "Small", "maneuverability": "Good (+1 Piloting, turn 1)",
+    "hp": 45, "hpIncrement": 5, "dt": null, "ct": 9, "expansionBays": 1,
+    "mounts": { "forward": ["1 light"], "port": [], "starboard": [], "aft": ["1 light"], "turret": [] },
+    "minCrew": 1, "maxCrew": 4, "costBP": 8, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Light Freighter", "size": "Small", "maneuverability": "Good (+1 Piloting, turn 1)",
+    "hp": 40, "hpIncrement": 10, "dt": null, "ct": 8, "expansionBays": 3,
+    "mounts": { "forward": ["2 light"], "port": ["1 light"], "starboard": ["1 light"], "aft": [], "turret": [] },
+    "minCrew": 1, "maxCrew": 6, "costBP": 10, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Light Hauler", "size": "Small", "maneuverability": "Average (+0 Piloting, turn 2)",
+    "hp": 50, "hpIncrement": 10, "dt": null, "ct": 10, "expansionBays": 1,
+    "mounts": { "forward": ["2 light"], "port": ["1 light"], "starboard": ["1 light"], "aft": [], "turret": [] },
+    "minCrew": 1, "maxCrew": 6, "costBP": 10, "source": "Drift Crisis",
+    "special": "Expanded Engine Bay: Accepts Medium-sized engines."
+  },
+  {
+    "name": "Science Vessel", "size": "Medium", "maneuverability": "Average (+0 Piloting, turn 2)",
+    "hp": 50, "hpIncrement": 10, "dt": null, "ct": 10, "expansionBays": 5,
+    "mounts": { "forward": ["1 light"], "port": ["1 light"], "starboard": ["1 light"], "aft": [], "turret": [] },
+    "minCrew": 1, "maxCrew": 6, "costBP": 11, "source": "Starship Operations Manual",
+    "special": null
+  },
+  {
+    "name": "Explorer", "size": "Medium", "maneuverability": "Good (+1 Piloting, turn 1)",
+    "hp": 55, "hpIncrement": 10, "dt": null, "ct": 11, "expansionBays": 4,
+    "mounts": { "forward": ["1 light"], "port": ["1 light"], "starboard": ["1 light"], "aft": [], "turret": ["1 light"] },
+    "minCrew": 1, "maxCrew": 6, "costBP": 12, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Medical Ship", "size": "Medium", "maneuverability": "Average (+0 Piloting, turn 2)",
+    "hp": 60, "hpIncrement": 10, "dt": null, "ct": 12, "expansionBays": 6,
+    "mounts": { "forward": ["1 light"], "port": [], "starboard": [], "aft": ["1 light"], "turret": [] },
+    "minCrew": 2, "maxCrew": 8, "costBP": 13, "source": "Starship Operations Manual",
+    "special": null
+  },
+  {
+    "name": "Transport", "size": "Medium", "maneuverability": "Average (+0 Piloting, turn 2)",
+    "hp": 70, "hpIncrement": 15, "dt": null, "ct": 14, "expansionBays": 5,
+    "mounts": { "forward": ["1 heavy or 2 light"], "port": [], "starboard": [], "aft": [], "turret": ["1 light"] },
+    "minCrew": 1, "maxCrew": 6, "costBP": 15, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Oma", "size": "Medium", "maneuverability": "Average (+0 Piloting, turn 2)",
+    "hp": 85, "hpIncrement": 15, "dt": null, "ct": 17, "expansionBays": 6,
+    "mounts": { "forward": ["1 heavy", "1 light"], "port": ["1 light"], "starboard": ["1 light"], "aft": ["1 light"], "turret": [] },
+    "minCrew": 1, "maxCrew": 6, "costBP": 20, "source": "Alien Archive",
+    "special": "Living Ship Frame"
+  },
+  {
+    "name": "Destroyer", "size": "Large", "maneuverability": "Average (+0 Piloting, turn 2)",
+    "hp": 90, "hpIncrement": 15, "dt": null, "ct": 18, "expansionBays": 4,
+    "mounts": { "forward": ["1 heavy"], "port": ["1 light"], "starboard": ["1 light"], "aft": ["1 light"], "turret": ["1 light"] },
+    "minCrew": 6, "maxCrew": 20, "costBP": 30, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Mining Ship", "size": "Large", "maneuverability": "Clumsy (-1 Piloting, turn 3)",
+    "hp": 100, "hpIncrement": 15, "dt": null, "ct": 20, "expansionBays": 7,
+    "mounts": { "forward": ["1 heavy (mining laser)"], "port": ["1 light"], "starboard": ["1 light"], "aft": [], "turret": [] },
+    "minCrew": 4, "maxCrew": 15, "costBP": 32, "source": "Starship Operations Manual",
+    "special": null
+  },
+  {
+    "name": "Heavy Freighter", "size": "Large", "maneuverability": "Clumsy (-1 Piloting, turn 3)",
+    "hp": 120, "hpIncrement": 20, "dt": null, "ct": 24, "expansionBays": 8,
+    "mounts": { "forward": ["1 heavy", "2 light"], "port": ["1 heavy"], "starboard": ["1 heavy"], "aft": [], "turret": [] },
+    "minCrew": 6, "maxCrew": 20, "costBP": 40, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Heavy Hauler", "size": "Large", "maneuverability": "Poor (-1 Piloting, turn 3)",
+    "hp": 140, "hpIncrement": 20, "dt": null, "ct": 28, "expansionBays": 2,
+    "mounts": { "forward": ["1 heavy", "1 light"], "port": ["1 heavy"], "starboard": ["1 heavy"], "aft": [], "turret": [] },
+    "minCrew": 6, "maxCrew": 20, "costBP": 40, "source": "Drift Crisis",
+    "special": "Extreme Resistance (Ex)"
+  },
+  {
+    "name": "Bulk Freighter", "size": "Huge", "maneuverability": "Clumsy (-1 Piloting, turn 3)",
+    "hp": 160, "hpIncrement": 20, "dt": 5, "ct": 32, "expansionBays": 10,
+    "mounts": { "forward": ["1 heavy"], "port": ["1 light"], "starboard": ["1 light"], "aft": [], "turret": [] },
+    "minCrew": 5, "maxCrew": 20, "costBP": 55, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Cruiser", "size": "Huge", "maneuverability": "Average (+0 Piloting, turn 2)",
+    "hp": 180, "hpIncrement": 25, "dt": 5, "ct": 36, "expansionBays": 6,
+    "mounts": { "forward": ["1 capital"], "port": ["1 light"], "starboard": ["1 light"], "aft": [], "turret": ["1 heavy"] },
+    "minCrew": 20, "maxCrew": 100, "costBP": 60, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Colony Ship", "size": "Huge", "maneuverability": "Clumsy (-1 Piloting, turn 3)",
+    "hp": 200, "hpIncrement": 25, "dt": 5, "ct": 40, "expansionBays": 20,
+    "mounts": { "forward": ["1 heavy"], "port": ["1 light"], "starboard": ["1 light"], "aft": ["1 light"], "turret": [] },
+    "minCrew": 10, "maxCrew": 100, "costBP": 70, "source": "Starship Operations Manual",
+    "special": null
+  },
+  {
+    "name": "Carrier", "size": "Gargantuan", "maneuverability": "Poor (-1 Piloting, turn 3)",
+    "hp": 240, "hpIncrement": 30, "dt": 10, "ct": 48, "expansionBays": 10,
+    "mounts": { "forward": ["1 capital"], "port": ["3 heavy"], "starboard": ["3 heavy"], "aft": [], "turret": ["2 light"] },
+    "minCrew": 75, "maxCrew": 200, "costBP": 120, "source": "Core Rulebook",
+    "special": "Requires at least 1 hangar bay."
+  },
+  {
+    "name": "Battleship", "size": "Gargantuan", "maneuverability": "Clumsy (-1 Piloting, turn 3)",
+    "hp": 280, "hpIncrement": 35, "dt": 10, "ct": 56, "expansionBays": 8,
+    "mounts": { "forward": ["1 capital", "2 heavy"], "port": ["2 heavy"], "starboard": ["2 heavy"], "aft": ["1 heavy"], "turret": ["2 light"] },
+    "minCrew": 100, "maxCrew": 500, "costBP": 150, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Supertanker", "size": "Gargantuan", "maneuverability": "Clumsy (-2 Piloting, turn 4)",
+    "hp": 200, "hpIncrement": 25, "dt": null, "ct": 40, "expansionBays": 4,
+    "mounts": { "forward": ["2 heavy"], "port": ["2 light"], "starboard": ["2 light"], "aft": [], "turret": ["1 heavy", "1 light"] },
+    "minCrew": 10, "maxCrew": 40, "costBP": 100, "source": "Drift Crisis",
+    "special": null
+  },
+  {
+    "name": "Dreadnought", "size": "Colossal", "maneuverability": "Clumsy (-1 Piloting, turn 3)",
+    "hp": 400, "hpIncrement": 50, "dt": 15, "ct": 80, "expansionBays": 20,
+    "mounts": { "forward": ["2 capital", "2 heavy"], "port": ["3 heavy"], "starboard": ["3 heavy"], "aft": ["2 heavy"], "turret": ["4 light"] },
+    "minCrew": 500, "maxCrew": 2000, "costBP": 200, "source": "Core Rulebook",
+    "special": null
+  },
+  {
+    "name": "Supercarrier", "size": "Colossal", "maneuverability": "Clumsy (-1 Piloting, turn 3)",
+    "hp": 480, "hpIncrement": 60, "dt": 15, "ct": 96, "expansionBays": 30,
+    "mounts": { "forward": ["2 capital"], "port": ["4 heavy"], "starboard": ["4 heavy"], "aft": ["2 heavy"], "turret": ["4 light"] },
+    "minCrew": 1000, "maxCrew": 5000, "costBP": 250, "source": "Core Rulebook",
+    "special": "Requires at least 2 hangar bays."
+  },
+  {
+    "name": "Base Ship", "size": "Supercolossal", "maneuverability": "Clumsy (-2 Piloting, turn 4)",
+    "hp": 450, "hpIncrement": 75, "dt": 15, "ct": 90, "expansionBays": 0,
+    "mounts": { "forward": ["4 heavy"], "port": ["4 heavy"], "starboard": ["4 heavy"], "aft": [], "turret": ["2 capital"] },
+    "minCrew": 0, "maxCrew": 0, "costBP": 0, "source": "Starship Operations Manual",
+    "special": "Unlimited expansion bays."
+  },
+  {
+    "name": "Ultranought", "size": "Supercolossal", "maneuverability": "Clumsy (-2 Piloting, turn 4)",
+    "hp": 550, "hpIncrement": 100, "dt": 20, "ct": 110, "expansionBays": 0,
+    "mounts": { "forward": ["2 capital", "2 heavy", "1 spinal mount"], "port": ["2 capital", "3 heavy"], "starboard": ["2 capital", "3 heavy"], "aft": [], "turret": ["1 capital", "2 heavy"] },
+    "minCrew": 0, "maxCrew": 0, "costBP": 0, "source": "Starship Operations Manual",
+    "special": null
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "linear_symmetrical": {
+    "name": "Linear Symmetrical",
+    "description": "Central corridor running front-to-back with rooms attached symmetrically to the sides.",
+    "hallway_style": "spine"
+  },
+  "cross_shaped": {
+    "name": "Cross Shaped",
+    "description": "Central spine corridor intersected by a wide cross-deck hallway.",
+    "hallway_style": "cross"
+  },
+  "linear_narrow": {
+    "name": "Compact Linear",
+    "description": "Streamlined single aisle layout suited for small hulls.",
+    "hallway_style": "spine_narrow"
+  }
+}
