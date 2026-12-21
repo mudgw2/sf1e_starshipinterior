@@ -83,6 +83,21 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                     <label class="form-label text-light mb-0 fw-bold">Expansion Bay Systems</label>
                     <small id="bayCapacityStatus" class="text-info fw-semibold">Available Bays: 4</small>
                 </div>
+                <div class="bay-filter-tools mb-2">
+                    <input id="baySearch" class="form-control form-control-sm mb-2" type="search" placeholder="Search expansion bays..." aria-label="Search expansion bays">
+                    <select id="bayCategory" class="form-select form-select-sm" aria-label="Filter expansion bays by category">
+                        <option value="all">All categories</option>
+                        <option value="crew">Crew &amp; quarters</option>
+                        <option value="medical">Medical</option>
+                        <option value="science">Science &amp; research</option>
+                        <option value="engineering">Engineering &amp; technology</option>
+                        <option value="cargo">Cargo &amp; storage</option>
+                        <option value="defense">Security &amp; defense</option>
+                        <option value="transport">Transport &amp; vehicles</option>
+                        <option value="recreation">Recreation &amp; amenities</option>
+                        <option value="special">Special systems</option>
+                    </select>
+                </div>
                 <div id="expansionBaysContainer" class="border rounded p-2 bg-dark overflow-auto" aria-label="Expansion bay component selections">
                     <?php if (!$expansionBays): ?>
                         <div class="bay-load-error">Expansion bay definitions could not be read from data/components.json.</div>
