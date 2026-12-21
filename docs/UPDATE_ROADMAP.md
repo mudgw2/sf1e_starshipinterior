@@ -16,7 +16,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [ ] Verify export behavior against a real Foundry VTT v14 import; confirm image path and scene schema.
 - [x] Make room placement failures explicit and visible.
 - [x] Validate generated layouts after repair and report errors/warnings to the user.
-- [ ] Add automated PHP/JSON/JavaScript validation and baseline generation fixtures.
+- [x] Add automated PHP/JSON/JavaScript static validation in GitHub Actions.\n- [ ] Add baseline generation fixtures and browser-level regression tests.
 
 ### High
 - [x] Remove redundant controller routing hooks.
@@ -81,3 +81,4 @@ Not yet verified in a live PHP/Apache browser session:
 - Actual Foundry VTT v14 scene import.
 - Browser generation behavior across all frames and layouts.
 - Whether existing consumers rely on a specific export output directory. Configure `STARSHIP_FOUNDRY_DATA_DIR` and `STARSHIP_EXPORTS_DIR` if required.
+\n\n## Patch batch — automated validation\n- Added `.github/workflows/validate.yml` to lint every tracked PHP source file, parse every JSON file under `data/`, and syntax-check each JavaScript file with Node.js.\n- Runs on pushes and pull requests targeting `main` and the refactor branch, and supports manual dispatch.\n- This is static validation only; it does not claim to test browser rendering, map generation behavior, or Foundry import.\n
