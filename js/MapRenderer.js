@@ -18,11 +18,13 @@ const MapRenderer = {
         guest_quarters:  { border: '#e879f9', fill: 'rgba(232,121,249,0.12)', floor: '#701a75', accent: '#f0abfc' },
         recreation:      { border: '#fbbf24', fill: 'rgba(251,191,36,0.12)',  floor: '#78350f', accent: '#fcd34d' },
         brig:            { border: '#94a3b8', fill: 'rgba(148,163,184,0.12)', floor: '#334155', accent: '#cbd5e1' },
+        ordinary:        { border: '#cbd5e1', fill: 'rgba(203,213,225,0.13)', floor: '#475569', accent: '#e2e8f0' },
         default:         { border: '#38bdf8', fill: 'rgba(56,189,248,0.12)',  floor: '#0c4a6e', accent: '#7dd3fc' }
     },
 
     getRoomColor: function(key) {
         const k = MapGeometry.normalizeKey(key);
+        if (k.startsWith('optional_')) return this.roomColors.ordinary;
         if (this.roomColors[k]) return this.roomColors[k];
         if (/recreation|gym|lounge|trivid/.test(k)) return this.roomColors.recreation;
         if (/crew_quarter/.test(k)) return this.roomColors.crew_quarters;
@@ -274,19 +276,19 @@ const MapRenderer = {
 
         (mapData.storageClosets || []).forEach(sc => {
             ctx.save();
-            ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.20)';
             ctx.fillRect(sc.x, sc.y, sc.w, sc.h);
-            ctx.strokeStyle = '#fbbf24';
+            ctx.strokeStyle = '#cbd5e1';
             ctx.lineWidth = 1.2;
             ctx.strokeRect(sc.x, sc.y, sc.w, sc.h);
-            ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
             ctx.lineWidth = 0.9;
             ctx.beginPath();
             ctx.moveTo(sc.x + sc.w * 0.5, sc.y + 2);
             ctx.lineTo(sc.x + sc.w * 0.5, sc.y + sc.h - 2);
             ctx.stroke();
             if (sc.door) {
-                ctx.fillStyle = '#fbbf24';
+                ctx.fillStyle = '#cbd5e1';
                 ctx.fillRect(sc.door.x, sc.door.y, sc.door.w, sc.door.h);
             }
             ctx.restore();
