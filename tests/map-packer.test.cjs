@@ -579,3 +579,29 @@ test('hull geometry computes additional padding for exterior structures', () => 
     assert.ok(result.padX >= 96);
     assert.ok(result.padY >= 100);
 });
+
+
+test('wall geometry preserves room boundaries and clips door openings', () => {
+    const source = fs.readFileSync(path.join(root, 'js/WallGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\\n;globalThis.__WallGeometry = WallGeometry;', context);
+    const walls = context.__WallGeometry.buildWalls([
+        { x: 20, y: 20, w: 100, h: 80, door: { x: 55, y: 97, w: 30, h: 6 } }
+    ], [], 5);
+    assert.ok(walls.some(w => w.x1 === 20 && w.y1 === 20 && w.x2 === 120 && w.y2 === 20));
+    assert.ok(!walls.some(w => w.y1 === 100 && w.x1 < 85 && w.x2 > 55));
+    assert.ok(walls.some(w => w.y1 === 100 && w.x2 === 55));
+    assert.ok(walls.some(w => w.y1 === 100 && w.x1 === 85));
+});
+
+test('wall geometry clips corridor intersections and omits spur boundary walls', () => {
+    const source = fs.readFileSync(path.join(root, 'js/WallGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\\n;globalThis.__WallGeometry = WallGeometry;', context);
+    const wall = { x1: 0, y1: 50, x2: 100, y2: 50, thickness: 5 };
+    const clipped = context.__WallGeometry.clipWallAgainstCorridors(wall, [
+        { x: 30, y: 40, w: 20, h: 20 },
+        { x: 60, y: 40, w: 20, h: 20, isSpur: true }
+    ], null);
+    assert.deepEqual(clipped.map(segment => [segment.x1, segment.x2]), [[0, 30], [50, 100]]);
+});
