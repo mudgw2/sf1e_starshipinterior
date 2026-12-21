@@ -37,7 +37,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 
 ## Phase 3 — Maintainable JavaScript architecture
 - [x] Extract configuration data loading and validation from MapController.
-- [ ] Extract configuration and stat-block parsing.
+- [x] Extract stat-block parsing into a standalone tested module.
 - [ ] Extract map navigation and export.
 - [ ] Separate layout generation from UI state.
 - [ ] Preserve current public interfaces during each extraction.
@@ -185,3 +185,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Reject malformed positive-grid dimensions with a clear Bootstrap toast and capacity status message.
 - Added regression coverage for fitting bays, excessive width, excessive length, unselected bays, and malformed dimensions.
 - Full frame/layout browser verification remains pending.
+
+
+## Patch batch — stat-block parser extraction
+- Added a pure `StatBlockParser` module that extracts ship name, frame, crew-quarters tier, expansion-bay quantities, and complement from pasted stat blocks.
+- Kept DOM updates, frame-option matching, guest-quarter inference, and map regeneration in `MapController`.
+- Added parser regression tests and loaded the parser before the controller.
+- Browser verification with representative live stat blocks remains pending.
