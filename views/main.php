@@ -154,7 +154,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                 </div>
 
                 <div id="roomLegend" class="d-flex flex-wrap gap-2 mb-2 small text-secondary"></div>
-                <div id="generationDiagnostics" class="d-none small mb-2" role="status" aria-live="polite"></div>
+                <div id="generationToastContainer" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true"></div>
                 <div id="mapCanvas" class="grid-bg rounded flex-grow-1 w-100 position-relative">
                 </div>
             </div>
@@ -171,7 +171,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapGeometry.js?v=20261221-expansion-bays-server-render"></script>
 <script src="js/MapPacker.js?v=20261221-phase1-diagnostics"></script>
 <script src="js/MapRenderer.js?v=20261221-expansion-bays-fix"></script>
-<script src="js/MapController.js?v=20261221-phase1-diagnostics"></script>
+<script src="js/MapController.js?v=20261221-bootstrap-toasts"></script>
 <script src="js/app.js?v=20261221-generate-click-fix"></script>
 </body>
 </html>
