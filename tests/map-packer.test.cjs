@@ -401,7 +401,7 @@ test('layout validation accepts rooms connected through a corridor junction', ()
 test('layout generation pipeline runs build, repair, and validation in order', () => {
     const generationSource = fs.readFileSync(path.join(root, 'js/LayoutGeneration.js'), 'utf8');
     const generationContext = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
-    vm.runInContext(generationSource + '\\n;globalThis.__LayoutGeneration = LayoutGeneration;', generationContext);
+    vm.runInContext(generationSource + '\n;globalThis.__LayoutGeneration = LayoutGeneration;', generationContext);
     const generation = generationContext.__LayoutGeneration;
     const calls = [];
     let clock = 100;
@@ -435,6 +435,6 @@ test('layout generation pipeline runs build, repair, and validation in order', (
 test('layout generation rejects missing pipeline dependencies', () => {
     const generationSource = fs.readFileSync(path.join(root, 'js/LayoutGeneration.js'), 'utf8');
     const generationContext = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
-    vm.runInContext(generationSource + '\\n;globalThis.__LayoutGeneration = LayoutGeneration;', generationContext);
+    vm.runInContext(generationSource + '\n;globalThis.__LayoutGeneration = LayoutGeneration;', generationContext);
     assert.throws(() => generationContext.__LayoutGeneration.generate({}), /requires buildLayoutData/);
 });
