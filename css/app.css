@@ -121,3 +121,57 @@ select {
 #mapCanvas {
     border-radius: .5rem;
 }
+
+
+/* Fill the available browser viewport on desktop without forcing page scrolling. */
+@media (min-width: 992px) {
+    html, body {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+    }
+
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body > main.container-fluid {
+        height: calc(100vh - 2rem);
+        height: calc(100dvh - 2rem);
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body > main.container-fluid > .row {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .configuration-column,
+    .map-column {
+        min-height: 0;
+        height: 100%;
+    }
+
+    .configuration-column > .config-card,
+    .map-column > .card-custom {
+        min-height: 0;
+        height: 100%;
+    }
+
+    #expansionBaysContainer {
+        min-height: 0;
+    }
+
+    #mapCanvas {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+    }
+}
