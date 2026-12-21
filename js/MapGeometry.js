@@ -1,4 +1,7 @@
 const MapGeometry = {
+    // Hull definitions are static. Parse each unique path once per page.
+    _hullPointCache: new Map(),
+
     normalizeKey: function(key) {
         if (!key) return '';
         return key.toString().toLowerCase().trim().replace(/[\(\)]/g, '').replace(/[\s\-]+/g, '_');
@@ -80,12 +83,16 @@ const MapGeometry = {
 
     getHullPoints: function(size, family, archetype) {
         const path = this.getHullPath(size, family, archetype);
-        const numbers = (path.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+        if (this._hullPointCache.has(path)) return this._hullPointCache.get(path);
+
+        const numbers = (path.match(/-?\\d+(?:\\.\\d+)?/g) || []).map(Number);
         const points = [];
         for (let i = 0; i + 1 < numbers.length; i += 2) {
-            points.push({ x: numbers[i], y: numbers[i + 1] });
+            points.push(Object.freeze({ x: numbers[i], y: numbers[i + 1] }));
         }
-        return points;
+        const cachedPoints = Object.freeze(points);
+        this._hullPointCache.set(path, cachedPoints);
+        return cachedPoints;
     },
 
     getHullBoundary: function(frame, padX, padY, size, family, archetype) {
