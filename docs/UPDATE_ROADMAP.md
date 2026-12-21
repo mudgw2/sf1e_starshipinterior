@@ -30,7 +30,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [ ] Replace sampled hull containment with robust polygon/rectangle intersection tests.
 - [x] Validate room-to-corridor and door connectivity (door-to-room and door-to-corridor intersection checks).
 - [x] Validate airlock chambers, inner hatches, storage closet doors, and weapon mount geometry/anchors.
-- [ ] Cache hull points and reusable geometry per generation.
+- [x] Cache immutable hull points by unique hull definition for reuse across geometry calculations.
 - [ ] Improve packing with a spatial index while preserving deterministic seeded behavior.
 - [x] Report expansion-bay capacity errors before expensive generation.
 - [ ] Report geometric constraints before expensive generation.
@@ -156,3 +156,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Centralized map initialization behind a shared promise so startup and the Generate Map action cannot launch competing initialization attempts.
 - Clear the cached promise when initialization rejects, allowing a later Generate Map click to retry after transient script/data/network failures instead of awaiting the same permanently rejected promise.
 - Browser retry behavior remains pending deployment verification.
+
+
+## Patch batch — cached hull point geometry
+- Cached parsed hull vertices by their source hull path so repeated boundary, containment, and edge calculations reuse the same point array.
+- Froze cached arrays and their point objects to prevent one geometry operation from corrupting later calculations that share the cache.
+- Added regression coverage for cache reuse, immutability, and separation of different hull definitions.
+- Browser profiling remains pending; this removes repeated path parsing but does not claim a measured frame-time improvement.
