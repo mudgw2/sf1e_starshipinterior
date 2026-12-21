@@ -17,7 +17,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
     <title>Starfinder 1e Starship Interior Generator</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="css/app.css?v=20261221-keyboard-focus">
+    <link rel="stylesheet" href="css/app.css?v=20261221-map-info-dialog">
 </head>
 <body class="p-3">
 
@@ -195,21 +195,28 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                 </div>
 
                 <div id="roomLegend" class="d-flex flex-wrap gap-2 mb-2 small text-secondary"></div>
-                <div id="mapInfoPanel" class="map-info-panel d-none mb-2" aria-live="polite" aria-label="Map information">
-                    <div class="map-info-grid">
-                        <div><span class="map-info-label">Map size</span><span data-map-info="mapPixels">—</span></div>
-                        <div><span class="map-info-label">Grid size</span><span data-map-info="gridSize">—</span></div>
-                        <div><span class="map-info-label">Active deck</span><span data-map-info="activeDeck">—</span></div>
-                        <div><span class="map-info-label">Rooms</span><span data-map-info="roomCount">—</span></div>
-                        <div><span class="map-info-label">Corridors</span><span data-map-info="corridorCount">—</span></div>
-                        <div><span class="map-info-label">Walls</span><span data-map-info="wallCount">—</span></div>
-                        <div><span class="map-info-label">Total</span><span data-map-info="generationTime">—</span></div>
-                        <div><span class="map-info-label">Layout</span><span data-map-info="layoutTime">—</span></div>
-                        <div><span class="map-info-label">Repair</span><span data-map-info="repairTime">—</span></div>
-                        <div><span class="map-info-label">Validation</span><span data-map-info="validationTime">—</span></div>
-                        <div><span class="map-info-label">Render</span><span data-map-info="renderTime">—</span></div>
+                <button id="btnMapInfo" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" type="button" aria-haspopup="dialog" aria-controls="mapInfoDialog"><i class="bi bi-info-circle"></i> Map Info</button>
+                <dialog id="mapInfoDialog" class="map-info-dialog" aria-labelledby="mapInfoTitle">
+                    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                        <h6 id="mapInfoTitle" class="text-info m-0"><i class="bi bi-info-circle me-1"></i> Map Information</h6>
+                        <button id="btnCloseMapInfo" type="button" class="btn btn-outline-secondary btn-sm" aria-label="Close map information"><i class="bi bi-x-lg"></i></button>
                     </div>
-                </div>
+                    <div id="mapInfoPanel" class="map-info-panel" aria-live="polite" aria-label="Map information">
+                        <div class="map-info-grid">
+                            <div><span class="map-info-label">Map size</span><span data-map-info="mapPixels">—</span></div>
+                            <div><span class="map-info-label">Grid size</span><span data-map-info="gridSize">—</span></div>
+                            <div><span class="map-info-label">Active deck</span><span data-map-info="activeDeck">—</span></div>
+                            <div><span class="map-info-label">Rooms</span><span data-map-info="roomCount">—</span></div>
+                            <div><span class="map-info-label">Corridors</span><span data-map-info="corridorCount">—</span></div>
+                            <div><span class="map-info-label">Walls</span><span data-map-info="wallCount">—</span></div>
+                            <div><span class="map-info-label">Total</span><span data-map-info="generationTime">—</span></div>
+                            <div><span class="map-info-label">Layout</span><span data-map-info="layoutTime">—</span></div>
+                            <div><span class="map-info-label">Repair</span><span data-map-info="repairTime">—</span></div>
+                            <div><span class="map-info-label">Validation</span><span data-map-info="validationTime">—</span></div>
+                            <div><span class="map-info-label">Render</span><span data-map-info="renderTime">—</span></div>
+                        </div>
+                    </div>
+                </dialog>
                 <div id="generationToastContainer" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true"></div>
                 <div id="mapCanvas" class="grid-bg rounded flex-grow-1 w-100 position-relative">
                 </div>
@@ -243,7 +250,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
 <script src="js/MapFoundryExport.js?v=20261221-foundry-validation-report"></script>
-<script src="js/MapController.js?v=20261221-optional-rooms"></script>
+<script src="js/MapController.js?v=20261221-map-info-dialog"></script>
 <script src="js/app.js?v=20261221-init-retry"></script>
 </body>
 </html>
