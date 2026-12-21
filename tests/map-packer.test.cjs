@@ -696,3 +696,33 @@ test('room placement candidate ordering is deterministic and prefers crew quarte
     assert.ok(first[0] > 250, 'crew quarters should prefer the aft/bottom area');
     assert.deepEqual(context.__RoomPlacement.getPreferredSides({ preferSide: 'left' }, 0, 0), ['left', 'right']);
 });
+
+
+test('room placement roles identify cargo, engineering, and crew quarters', () => {
+    assert.equal(RoomPlacement.getRoomRole({ key: 'cargo_hold' }), 'cargo');
+    assert.equal(RoomPlacement.getRoomRole({ key: 'engineering' }), 'engineering');
+    assert.equal(RoomPlacement.getRoomRole({ key: 'crew_quarters' }), 'crew');
+});
+
+test('cargo candidates favor an existing cargo cluster', () => {
+    const candidates = RoomPlacement.rankCandidates({ key: 'cargo_hold', h: 40 }, [0, 100, 200, 300], {
+        bounds: { y: 0, h: 400 }, placedRooms: [{ key: 'cargo_hold', y: 190, h: 40 }]
+    });
+    assert.equal(candidates[0], 200);
+});
+
+test('engineering candidates favor the power core vertical position', () => {
+    const candidates = RoomPlacement.rankCandidates({ key: 'engineering', h: 40 }, [0, 100, 200, 300], {
+        bounds: { y: 0, h: 400 }, powerCore: { key: 'power_core', y: 185, h: 40 }
+    });
+    assert.equal(candidates[0], 200);
+});
+
+test('crew quarters target the center and power-core clearance is enforced geometrically', () => {
+    const candidates = RoomPlacement.rankCandidates({ key: 'crew_quarters', h: 40 }, [0, 100, 180, 300], {
+        bounds: { y: 0, h: 400 }
+    });
+    assert.equal(candidates[0], 180);
+    assert.equal(RoomPlacement.isWithinClearance({ x: 0, y: 0, w: 50, h: 50 }, { x: 100, y: 0, w: 50, h: 50 }, 48), false);
+    assert.equal(RoomPlacement.isWithinClearance({ x: 0, y: 0, w: 50, h: 50 }, { x: 90, y: 0, w: 50, h: 50 }, 48), true);
+});
