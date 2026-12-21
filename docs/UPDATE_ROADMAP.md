@@ -349,3 +349,12 @@ Not yet verified in a live PHP/Apache browser session:
 - Crew quarters target the hull's vertical center and maintain a 48-pixel clearance from the power core during initial packing and repair; bridge clearance remains.
 - Added focused regression tests for room roles, cargo grouping, engineering proximity, crew centralization, and power-core clearance.
 - Preferences remain subject to hull dimensions, collision checks, and corridor-side placement constraints.
+
+
+## Patch batch — optional ordinary interior rooms
+- Added opt-in checkboxes for Meeting Room, Galley, Mess Hall, Lounge, Captain's Quarters, Officer Quarters, Guest Quarters, Washroom, Utility Room, Storage Room, and Observation Lounge below Crew Quarters.
+- Ordinary rooms are generated only when selected and are not Expansion Bays or ship-stat entries. Standard rooms use 10×10 ft footprints; the three quarters options use 10×20 ft footprints.
+- Removed the previous automatic Mess Hall placement on larger frames so Mess Hall is genuinely optional.
+- Optional rooms appear on Deck 1 of multi-deck ships. Existing Expansion Bay definitions and capacity accounting remain unchanged.
+- Recolored auxiliary storage closets from yellow to neutral gray.
+- Browser generation and visual verification remain pending.
