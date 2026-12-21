@@ -772,3 +772,21 @@ test('layout archetypes apply distinct functional room-zoning priorities', () =>
     assert.equal(rankedCross[0], 80);
     assert.equal(rankedNarrow[0], 160);
 });
+
+
+test('sample-inspired archetypes rank cargo and communal spaces in distinct zones', () => {
+    const bounds = { x: 0, y: 0, w: 400, h: 400 };
+    const cargoRoom = { key: 'cargo_hold', w: 64, h: 40 };
+    const socialRoom = { key: 'optional_mess_hall', w: 64, h: 40 };
+    const cargoCandidates = [240, 280, 320];
+    const linearCargo = RoomPlacement.rankCandidates(cargoRoom, cargoCandidates, { bounds, archetype: 'linear' });
+    const freighterCargo = RoomPlacement.rankCandidates(cargoRoom, cargoCandidates, { bounds, archetype: 'freighter_zoning' });
+    assert.equal(linearCargo[0], 320);
+    assert.equal(freighterCargo[0], 320);
+
+    const socialCandidates = [100, 160, 200, 240, 280];
+    const linearSocial = RoomPlacement.rankCandidates(socialRoom, socialCandidates, { bounds, archetype: 'linear' });
+    const radialSocial = RoomPlacement.rankCandidates(socialRoom, socialCandidates, { bounds, archetype: 'radial_hub' });
+    assert.equal(linearSocial[0], 160);
+    assert.equal(radialSocial[0], 200);
+});
