@@ -32,7 +32,8 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [ ] Validate airlocks, weapon mounts, closets, and corridor intersections.
 - [ ] Cache hull points and reusable geometry per generation.
 - [ ] Improve packing with a spatial index while preserving deterministic seeded behavior.
-- [ ] Report capacity and geometric constraints before expensive generation.
+- [x] Report expansion-bay capacity errors before expensive generation.
+- [ ] Report geometric constraints before expensive generation.
 
 ## Phase 3 — Maintainable JavaScript architecture
 - [ ] Extract data loading and validation from MapController.
@@ -44,7 +45,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 
 ## Phase 4 — UI and usability
 - [ ] Add expansion-bay search and category filtering.
-- [ ] Show used/available capacity and invalid selections.
+- [x] Show available capacity and reject invalid expansion-bay selections.
 - [ ] Add room-label and grid visibility controls.
 - [ ] Show map dimensions, grid dimensions, active deck, and generation diagnostics.
 - [ ] Improve keyboard focus and accessibility.
@@ -103,3 +104,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Added passing/failing validator fixtures to the Node regression suite.
 - Corrected the malformed GitHub Actions regression-test step so the workflow invokes the test runner as a real step.
 - Static CI validation is configured; the branch has not been browser-tested in this session.
+
+## Patch batch — expansion-bay generation constraints
+- Added a pure capacity validator for expansion-bay quantities, per-bay slot costs, and frame capacity.
+- Removed silent quantity truncation. Over-capacity or invalid quantities now stop generation and display a clear error without changing the user's entered quantities.
+- Added regression tests for valid selections, capacity overflow, invalid quantities/costs, zero-capacity frames, and unlimited-capacity frames.
+- Restored layout validation and generation diagnostics in the render path so room-placement and geometry issues are surfaced after generation.
+- Browser interaction and full CI validation remain pending; no live browser test is claimed.
