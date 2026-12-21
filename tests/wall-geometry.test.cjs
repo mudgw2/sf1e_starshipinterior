@@ -89,3 +89,24 @@ test('overlapping corridor rectangles do not leave internal seam walls', () => {
     );
     assert.equal(internalSeam, false, 'overlap boundaries must not be drawn as interior walls');
 });
+
+
+test('power core doorway opening spans both corridor end and room wall', () => {
+    const coreY = 160;
+    const corridor = { x: 80, y: 20, w: 64, h: coreY - 20 };
+    const room = {
+        key: 'power_core', x: 48, y: coreY, w: 128, h: 96,
+        door: { x: 100, y: coreY - 6, w: 24, h: 12, orientation: 'horizontal' }
+    };
+    const walls = WallGeometry.buildWalls([room], [corridor], 6);
+    const blocksCorridorEnd = walls.some(w =>
+        Math.abs(w.y1 - coreY) < 0.01 && Math.abs(w.y2 - coreY) < 0.01 &&
+        Math.min(w.x1, w.x2) < 124 && Math.max(w.x1, w.x2) > 100
+    );
+    const blocksCoreDoor = walls.some(w =>
+        Math.abs(w.y1 - coreY) < 0.01 && Math.abs(w.y2 - coreY) < 0.01 &&
+        Math.min(w.x1, w.x2) < 124 && Math.max(w.x1, w.x2) > 100
+    );
+    assert.equal(blocksCorridorEnd, false, 'corridor end must remain open across the power core doorway');
+    assert.equal(blocksCoreDoor, false, 'power core top wall must not cross the doorway');
+});
