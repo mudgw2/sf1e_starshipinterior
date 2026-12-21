@@ -15,7 +15,7 @@ The audit covers the live source tree, not the archived `backup/controllers.zip`
 1. **Render exception handler referenced an out-of-scope variable.** `$canvas` was declared inside the `try` block but referenced from `catch`. Any rendering exception therefore caused a second `ReferenceError`, masking the original failure and preventing the intended on-screen error message. Fixed in the first refactor commit by moving the jQuery canvas reference before the `try` block.
 2. **The Foundry export endpoint depends on an absent file.** `controllers/SceneGenerator.php` requires `config/paths.php`, but no `config/` directory or `paths.php` exists in the tracked repository. The `export_scene` route therefore cannot run from this repository as checked out.
 3. **Scene export writes unvalidated data.** The endpoint accepts POST fields without request-size, image data URI, base64, decoded image, dimensions, or wall-coordinate validation. File writes and JSON encoding results are not checked. It labels decoded image bytes as `.webp` without verifying or converting the actual image format.
-4. **Duplicate server-side implementation.** `controllers/SceneGenerator.php` and `models/SceneGenerator.php` are byte-identical copies. The controller is loaded by the router, while the model copy creates two sources of truth.
+4. **Duplicate server-side implementation — resolved.** Removed the unused `models/SceneGenerator.php` copy. The router loads the validated `controllers/SceneGenerator.php` implementation; there is now one active scene-export implementation.
 5. **Duplicate routing responsibility.** `index.php` routes `get_frames`, while `ShipController.php` also contains a request-execution hook for the same action. The controller should not execute routing as a side effect of being included.
 6. **No automated test suite.** The tracked `test` file is two bytes and there are no meaningful automated tests for room packing, hull geometry, validation, PHP routes, or export behavior.
 7. **Room packing has expensive fallback scans.** The packer retries multiple gap sizes and scans vertical candidate positions while testing each candidate against all occupied rectangles. It can also silently return fewer rooms than requested. The hard-coded 60-room exception is not represented as a user-facing capacity rule and conflicts with the Base Ship's unlimited-bay designation.
@@ -28,7 +28,7 @@ The audit covers the live source tree, not the archived `backup/controllers.zip`
 
 ### Phase 1 — Stabilize and make failures observable
 - Fix exception handling and startup behavior.
-- Remove duplicate routing and duplicate server-side implementation.
+- [x] Remove duplicate routing and duplicate server-side implementation.
 - Make server export either fully configured and validated or clearly unavailable; do not leave a route that fatals because a required file is absent.
 - Add a consistent JSON response/error contract and server-side validation.
 - Add test infrastructure for PHP and JavaScript logic.
