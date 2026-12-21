@@ -332,3 +332,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Preserved `MapPacker.normalizeCorridors()` and `DoorGeometry.getReachableCorridorIndices()` as compatibility delegates.
 - Added regression coverage for invalid corridor filtering, collinear merging, network reachability, and disconnected segments.
 - Automated tests and browser layout verification remain pending.
+
+
+## Patch batch — room placement and spatial index extraction
+- Added `js/SpatialIndex.js` for uniform-grid candidate lookup and exact rectangle overlap predicates.
+- Added `js/RoomPlacement.js` for deterministic vertical candidate ranking and preferred-side selection.
+- Preserved MapPacker methods as compatibility delegates and retained the existing packing orchestration/fallback scans.
+- Added focused regression tests for spatial lookup, overlap boundaries, candidate ordering, and aft crew-quarter preference.
+- Automated tests and browser layout verification remain pending.
