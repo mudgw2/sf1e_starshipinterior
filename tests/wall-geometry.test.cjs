@@ -63,3 +63,29 @@ test('perpendicular corridor crossings remove wall segments on both crossing bou
     assert.equal(crossesVerticalWall, false);
     assert.equal(crossesHorizontalWall, false);
 });
+
+test('side corridor joining flush to a corridor edge has no blocking end wall', () => {
+    const corridors = [
+        { x: 80, y: 0, w: 20, h: 120 },
+        { x: 48, y: 40, w: 32, h: 20 }
+    ];
+    const walls = WallGeometry.buildWalls([], corridors, 5);
+    const blocksSidePassage = walls.some(w =>
+        Math.abs(w.x1 - 80) < 0.01 && Math.abs(w.x2 - 80) < 0.01 &&
+        Math.min(w.y1, w.y2) < 60 && Math.max(w.y1, w.y2) > 40
+    );
+    assert.equal(blocksSidePassage, false, 'the full side passage must be open');
+});
+
+test('overlapping corridor rectangles do not leave internal seam walls', () => {
+    const corridors = [
+        { x: 80, y: 0, w: 32, h: 120 },
+        { x: 96, y: 40, w: 80, h: 32 }
+    ];
+    const walls = WallGeometry.buildWalls([], corridors, 5);
+    const internalSeam = walls.some(w =>
+        (Math.abs(w.x1 - 96) < 0.01 && Math.abs(w.x2 - 96) < 0.01) ||
+        (Math.abs(w.y1 - 40) < 0.01 && Math.abs(w.y2 - 40) < 0.01)
+    );
+    assert.equal(internalSeam, false, 'overlap boundaries must not be drawn as interior walls');
+});
