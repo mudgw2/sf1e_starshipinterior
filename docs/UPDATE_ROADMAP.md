@@ -310,3 +310,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Preserved `MapGeometry` public methods as delegates so existing callers and auxiliary structures retain their interfaces.
 - Added regression tests for polygon caching, hull boundaries, edge points, rectangle containment, and padding defaults.
 - Automated test execution and browser verification remain pending.
+
+
+## Patch batch — wall geometry extraction
+- Added `js/WallGeometry.js` to own room-wall construction, room-door openings, corridor clipping, and corridor-side wall openings.
+- Kept `MapGeometry.clipWallAgainstCorridors()` and `MapGeometry.buildWalls()` as compatibility delegates.
+- Loaded the wall module before MapGeometry and added regression tests for door openings, corridor clipping, and spur handling.
+- Automated test execution and browser/Foundry wall rendering verification remain pending.
