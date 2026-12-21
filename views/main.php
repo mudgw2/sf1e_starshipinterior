@@ -228,7 +228,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/AuxiliaryStructures.js?v=20261221-auxiliary-structures"></script>
 <script src="js/CorridorGeometry.js?v=20261221-corridor-geometry-fix1"></script>
 <script src="js/SpatialIndex.js?v=20261221-spatial-index"></script>
-<script src="js/RoomPlacement.js?v=20261221-archetype-zoning"></script>
+<script src="js/RoomPlacement.js?v=20261221-sample-archetypes"></script>
 <script src="js/DoorGeometry.js?v=20261221-door-geometry"></script>
 <script src="js/MapPacker.js?v=20261221-archetype-zoning"></script>
 <script src="js/LayoutGeneration.js?v=20261221-layout-generation"></script>
@@ -238,7 +238,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
 <script src="js/MapFoundryExport.js?v=20261221-foundry-validation-report"></script>
-<script src="js/MapController.js?v=20261221-room-legend-color-match"></script>
+<script src="js/MapController.js?v=20261221-sample-archetypes"></script>
 <script src="js/app.js?v=20261221-init-retry"></script>
 </body>
 </html>
