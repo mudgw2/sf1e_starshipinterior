@@ -194,3 +194,22 @@ test('indexed room packing preserves non-overlapping placement', () => {
         }
     }
 });
+
+
+test('hull point parsing is cached and shared geometry is immutable', () => {
+    const geometrySource = fs.readFileSync(path.join(root, 'js/MapGeometry.js'), 'utf8');
+    const geometryContext = vm.createContext({ console, Math, Number, Map, Object, Array });
+    vm.runInContext(geometrySource + '\\n;globalThis.__MapGeometry = MapGeometry;', geometryContext);
+    const geometry = geometryContext.__MapGeometry;
+
+    const first = geometry.getHullPoints('Medium', 'explorer', 'linear');
+    const second = geometry.getHullPoints('Medium', 'explorer', 'linear');
+    assert.strictEqual(second, first, 'identical hull definitions should reuse cached points');
+    assert.ok(Object.isFrozen(first));
+    assert.ok(first.every(point => Object.isFrozen(point)));
+    assert.notStrictEqual(
+        geometry.getHullPoints('Tiny', 'fighter', 'linear'),
+        first,
+        'different hull definitions must not share point arrays'
+    );
+});
