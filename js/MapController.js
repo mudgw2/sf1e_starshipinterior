@@ -752,15 +752,11 @@ const MapController = {
         if (!bayCheck.valid) {
             $capacity.text('Capacity invalid: ' + bayCheck.usedSlots + ' / ' + frameConfig.maxBays + ' slots')
                 .removeClass('text-info text-muted').addClass('text-danger');
-            $('#generationDiagnostics')
-                .removeClass('d-none alert-success alert-warning')
-                .addClass('alert alert-danger')
-                .text(bayCheck.errors.join(' '));
+            this.showGenerationToast('danger', 'Expansion bay capacity exceeded: ' + bayCheck.errors.join(' '), 9000);
             return;
         }
 
         const selectedBays = bayCheck.selectedKeys;
-        const usedSlots = bayCheck.usedSlots;
         const available = frameConfig.maxBays === 999 ? '∞' : bayCheck.remainingSlots;
         $capacity.text('Available Bays: ' + available)
             .removeClass('text-danger text-muted').addClass('text-info');
@@ -796,10 +792,35 @@ const MapController = {
     },
 
 
-    updateGenerationDiagnostics: function(mapData) {
+    showGenerationToast: function(type, message, duration) {
         const container = document.getElementById('generationToastContainer');
         if (!container) return;
 
+        container.querySelectorAll('.toast').forEach(toast => {
+            window.clearTimeout(toast._hideTimer);
+            toast.remove();
+        });
+
+        const toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-bg-' + type + ' border-0';
+        toast.setAttribute('role', type === 'danger' ? 'alert' : 'status');
+        toast.setAttribute('aria-live', type === 'danger' ? 'assertive' : 'polite');
+        toast.setAttribute('aria-atomic', 'true');
+        toast.innerHTML = '<div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" aria-label="Close"></button></div>';
+        toast.querySelector('.toast-body').textContent = message;
+        toast.querySelector('.btn-close').addEventListener('click', () => {
+            window.clearTimeout(toast._hideTimer);
+            toast.remove();
+        });
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+        toast._hideTimer = window.setTimeout(() => {
+            toast.classList.remove('show');
+            window.setTimeout(() => toast.remove(), 200);
+        }, duration || (type === 'danger' ? 9000 : type === 'warning' ? 7000 : 4000));
+    },
+
+    updateGenerationDiagnostics: function(mapData) {
         const issues = [
             ...(mapData.placementFailures || []).map(room => room.label + ': could not be placed.'),
             ...(mapData.autoRepair?.unfixable || []),
@@ -820,26 +841,8 @@ const MapController = {
                 ? 'Layout generated with notes: ' + warnings.join(' ')
                 : 'Layout validated: ' + (mapData.rooms || []).length + ' rooms placed; no geometry errors detected.';
 
-        container.querySelectorAll('.toast').forEach(toast => toast.remove());
-        const toast = document.createElement('div');
-        toast.className = 'toast align-items-center text-bg-' + type + ' border-0';
-        toast.setAttribute('role', type === 'danger' ? 'alert' : 'status');
-        toast.setAttribute('aria-live', type === 'danger' ? 'assertive' : 'polite');
-        toast.setAttribute('aria-atomic', 'true');
-        toast.innerHTML = '<div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" aria-label="Close"></button></div>';
-        toast.querySelector('.toast-body').textContent = message;
-        toast.querySelector('.btn-close').addEventListener('click', () => {
-            window.clearTimeout(toast._hideTimer);
-            toast.remove();
-        });
-        container.appendChild(toast);
-        requestAnimationFrame(() => toast.classList.add('show'));
-        toast._hideTimer = window.setTimeout(() => {
-            toast.classList.remove('show');
-            window.setTimeout(() => toast.remove(), 200);
-        }, type === 'danger' ? 9000 : type === 'warning' ? 7000 : 4000);
+        this.showGenerationToast(type, message);
     },
-
     repairLayout: function(mapData) {
         return MapPacker.repairLayout(mapData, MapGeometry.buildWalls.bind(MapGeometry));
     },
