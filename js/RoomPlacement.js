@@ -1,4 +1,47 @@
 const RoomPlacement = {
+    getRoomRole: function(room) {
+        const key = String(room?.key || '').toLowerCase();
+        if (key.includes('cargo') || key.includes('freight') || key.includes('storage')) return 'cargo';
+        if (key.includes('engineering') || key === 'engine_room') return 'engineering';
+        if (key === 'crew_quarters' || key.includes('crew_quarters')) return 'crew';
+        return 'general';
+    },
+
+    isWithinClearance: function(a, b, clearance) {
+        if (!a || !b) return false;
+        return !(
+            a.x + a.w + clearance <= b.x ||
+            b.x + b.w + clearance <= a.x ||
+            a.y + a.h + clearance <= b.y ||
+            b.y + b.h + clearance <= a.y
+        );
+    },
+
+    rankCandidates: function(room, candidates, context = {}) {
+        const role = this.getRoomRole(room);
+        const placed = context.placedRooms || [];
+        const cargo = placed.filter(r => this.getRoomRole(r) === 'cargo');
+        const core = context.powerCore || placed.find(r => (r.key || '').toLowerCase() === 'power_core');
+        const bounds = context.bounds;
+        const targetY = role === 'crew' && bounds
+            ? bounds.y + (bounds.h - room.h) / 2
+            : role === 'engineering' && core
+                ? core.y + (core.h - room.h) / 2
+                : role === 'cargo' && cargo.length
+                    ? cargo.reduce((sum, r) => sum + r.y + r.h / 2, 0) / cargo.length - room.h / 2
+                    : null;
+        return candidates.slice().sort((a, b) => {
+            const score = candidate => {
+                let value = targetY === null ? 0 : Math.abs(candidate - targetY);
+                if (role === 'cargo' && cargo.length) {
+                    const nearest = Math.min(...cargo.map(r => Math.abs((candidate + room.h / 2) - (r.y + r.h / 2))));
+                    value += nearest * 0.35;
+                }
+                return value;
+            };
+            return score(a) - score(b);
+        });
+    },
     getPreferredVerticalCandidates: function({ room, bounds, index, count, revision, slotStep, gap, isCrewQuarters }) {
         const preferredYs = [];
         const phase = revision ? (revision % Math.max(count, 1)) : 0;
