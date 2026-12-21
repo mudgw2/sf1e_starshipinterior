@@ -277,6 +277,7 @@ const MapController = {
     buildLayoutData: function(frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier, optionalRoomKeys = []) {
         return LayoutGeometry.buildLayoutData(
             frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier,
+            optionalRoomKeys,
             {
                 getFrameConfig: this.getFrameConfig.bind(this),
                 componentsData: this.componentsData,
