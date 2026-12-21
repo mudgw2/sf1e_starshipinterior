@@ -2,6 +2,18 @@ $(document).ready(function() {
     // Bind Generate Map before asynchronous data initialization. The control
     // remains responsive and reports initialization/generation failures.
     let mapInitPromise = null;
+    const ensureMapInitialized = function() {
+        if (MapController.isInitialized) return Promise.resolve();
+        if (!mapInitPromise) {
+            mapInitPromise = MapController.init().catch(function(error) {
+                // A rejected promise must not poison every later retry.
+                mapInitPromise = null;
+                throw error;
+            });
+        }
+        return mapInitPromise;
+    };
+
     $(document).off('click.mapGenerate', '#btnGenerateMap').on('click.mapGenerate', '#btnGenerateMap', async function(event) {
         event.preventDefault();
         const button = this;
@@ -11,10 +23,7 @@ $(document).ready(function() {
         button.setAttribute('aria-busy', 'true');
         button.textContent = 'Generating…';
         try {
-            if (!MapController.isInitialized) {
-                if (!mapInitPromise) mapInitPromise = MapController.init();
-                await mapInitPromise;
-            }
+            await ensureMapInitialized();
             MapController.renderMap();
             if (!MapController.lastMapData) {
                 throw new Error('The renderer did not produce map data. Check the browser console for the first error.');
@@ -37,7 +46,7 @@ $(document).ready(function() {
     });
 
     // Initialize controls and load definitions without generating a map.
-    mapInitPromise = MapController.init().then(function() {
+    ensureMapInitialized().then(function() {
         const canvas = document.getElementById('mapCanvas');
         if (canvas) {
             canvas.replaceChildren();
