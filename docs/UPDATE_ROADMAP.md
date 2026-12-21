@@ -23,7 +23,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [x] Remove redundant controller routing hooks.
 - [ ] Replace CDN dependencies with locally hosted, pinned free dependencies.
 - [x] Add startup configuration validation for frame definitions, component dimensions, bay costs, and layout definitions.
-- [ ] Add generation timing and diagnostic counters.
+- [x] Add generation timing and diagnostic counters.
 - [ ] Prevent repeated full generation for presentation-only changes. (planned; requires separate render-state refactor)
 
 ## Phase 2 — Geometry and layout quality
@@ -136,3 +136,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Added regression coverage for unique nearby query results and non-overlapping packed rooms.
 - Expected benefit increases with room count; small layouts retain minimal indexing overhead.
 - Browser profiling and full regression execution remain pending.
+
+
+## Patch batch — generation timing and counters
+- Added per-generation timing for layout construction, geometry repair, validation, canvas rendering, and total elapsed time.
+- Recorded room, corridor, wall, placement-failure, and validation issue counts on the generated map data for inspection.
+- Included elapsed time and corridor/wall counts in the Bootstrap generation toast.
+- Map-rendering exceptions now also produce a danger toast in addition to the inline canvas error.
+- Browser profiling and full frame/layout regression remain pending.
