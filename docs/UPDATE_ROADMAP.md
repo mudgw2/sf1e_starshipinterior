@@ -45,6 +45,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [x] Extract the build/repair/validation generation pipeline into a dedicated module, keeping UI state and rendering in MapController.
 - [x] Extract frame metadata resolution and crew-quarter sizing into a dedicated tested module.
 - [x] Extract auxiliary structure generation into a dedicated module.
+- [x] Extract hull polygon, boundary, edge, containment, and padding calculations into a dedicated module.
 - [x] Extract frame, mandatory-room, corridor, room-packing, and auxiliary-geometry assembly into a dedicated module.
 - [x] Preserve current public interfaces during each extraction.
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
@@ -302,3 +303,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Kept `MapGeometry` public methods intact as compatibility delegates, injecting hull-boundary, hull-edge, and key-normalization helpers.
 - Added an isolated regression test for the extracted module and weapon mount output.
 - Full test execution and browser verification remain pending.
+
+
+## Patch batch — hull geometry extraction
+- Added `js/HullGeometry.js` for hull path definitions, cached polygon parsing, boundary intersections, edge-point resolution, point/rectangle containment, and hull-padding calculations.
+- Preserved `MapGeometry` public methods as delegates so existing callers and auxiliary structures retain their interfaces.
+- Added regression tests for polygon caching, hull boundaries, edge points, rectangle containment, and padding defaults.
+- Automated test execution and browser verification remain pending.
