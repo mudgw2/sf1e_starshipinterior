@@ -1,6 +1,13 @@
 <?php
 require_once __DIR__ . '/../controllers/ShipController.php';
 $starshipBaseFrames = ShipController::getFramesData();
+$componentsPath = __DIR__ . '/../data/components.json';
+$componentsData = is_file($componentsPath)
+    ? json_decode(file_get_contents($componentsPath), true)
+    : [];
+$expansionBays = is_array($componentsData['expansion_bays'] ?? null)
+    ? $componentsData['expansion_bays']
+    : [];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -76,7 +83,37 @@ $starshipBaseFrames = ShipController::getFramesData();
                     <label class="form-label text-light mb-0 fw-bold">Expansion Bay Systems</label>
                     <small id="bayCapacityStatus" class="text-info fw-semibold">Available Bays: 4</small>
                 </div>
-                <div id="expansionBaysContainer" class="border rounded p-2 bg-dark overflow-auto">
+                <div id="expansionBaysContainer" class="border rounded p-2 bg-dark overflow-auto" aria-label="Expansion bay component selections">
+                    <?php if (!$expansionBays): ?>
+                        <div class="bay-load-error">Expansion bay definitions could not be read from data/components.json.</div>
+                    <?php else: ?>
+                        <?php ksort($expansionBays, SORT_NATURAL | SORT_FLAG_CASE); ?>
+                        <?php foreach ($expansionBays as $key => $bay): ?>
+                            <?php
+                                $bayName = (string)($bay['name'] ?? $key);
+                                $minGrid = $bay['min_grid'] ?? [2, 2];
+                                $costSlots = max(1, (int)($bay['bays_required'] ?? 1));
+                            ?>
+                            <div class="bay-option d-flex align-items-center justify-content-between mb-2 pe-2">
+                                <div class="d-flex align-items-center flex-grow-1">
+                                    <input
+                                        class="form-control form-control-sm room-qty ms-1"
+                                        type="number" min="0" max="99" value="0"
+                                        id="bay_<?= htmlspecialchars((string)$key, ENT_QUOTES, 'UTF-8') ?>"
+                                        data-key="<?= htmlspecialchars((string)$key, ENT_QUOTES, 'UTF-8') ?>"
+                                        data-cost="<?= $costSlots ?>"
+                                        aria-label="<?= htmlspecialchars($bayName, ENT_QUOTES, 'UTF-8') ?> quantity"
+                                        style="width:65px"
+                                    >
+                                    <label class="form-check-label text-light ms-2 text-truncate" for="bay_<?= htmlspecialchars((string)$key, ENT_QUOTES, 'UTF-8') ?>">
+                                        <?= htmlspecialchars($bayName, ENT_QUOTES, 'UTF-8') ?>
+                                        (<?= (int)($minGrid[0] ?? 2) ?>×<?= (int)($minGrid[1] ?? 2) ?>)
+                                    </label>
+                                </div>
+                                <span class="badge bg-secondary ms-2"><?= $costSlots ?> <?= $costSlots === 1 ? 'Slot' : 'Slots' ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -129,7 +166,7 @@ $starshipBaseFrames = ShipController::getFramesData();
 <script>
     window.baseFramesData = <?= json_encode($starshipBaseFrames, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
-<script src="js/MapGeometry.js?v=20261221-expansion-bays-fix"></script>
+<script src="js/MapGeometry.js?v=20261221-expansion-bays-server-render"></script>
 <script src="js/MapPacker.js?v=20261221-expansion-bays-fix"></script>
 <script src="js/MapRenderer.js?v=20261221-expansion-bays-fix"></script>
 <script src="js/MapController.js?v=20261221-expansion-bays-fix"></script>
