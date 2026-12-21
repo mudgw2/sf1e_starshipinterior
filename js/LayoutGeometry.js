@@ -29,6 +29,11 @@ const LayoutGeometry = {
     },
 
     buildLayoutData: function(frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier, optionalRoomKeys = [], options = {}) {
+        // Preserve the previous call signature for any integrations passing options as argument seven.
+        if (!Array.isArray(optionalRoomKeys)) {
+            options = optionalRoomKeys || options;
+            optionalRoomKeys = [];
+        }
         const frameConfig = options.getFrameConfig(frameKey);
         const gridScale = 32;
         const wallT = 6;
@@ -175,7 +180,6 @@ const LayoutGeometry = {
                 toPlace.push({
                     ...room,
                     preferSide: sideToggle ? 'left' : 'right',
-                    deckPreference: 1
                 });
                 sideToggle = !sideToggle;
             });
