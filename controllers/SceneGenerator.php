@@ -74,6 +74,18 @@ class SceneGenerator
                 }
                 $coords[$field] = (int)round((float)$wall[$field]);
             }
+            $sceneWidth = $gridWidth * 32;
+            $sceneHeight = $gridHeight * 32;
+            foreach ([['x1', 'y1'], ['x2', 'y2']] as $point) {
+                [$xField, $yField] = $point;
+                if ($coords[$xField] < 0 || $coords[$yField] < 0 ||
+                    $coords[$xField] > $sceneWidth || $coords[$yField] > $sceneHeight) {
+                    throw new InvalidArgumentException(
+                        'Wall segment ' . ($index + 1) . ' extends outside the Foundry scene bounds (' .
+                        $sceneWidth . ' × ' . $sceneHeight . ' px).'
+                    );
+                }
+            }
             if ($coords['x1'] === $coords['x2'] && $coords['y1'] === $coords['y2']) {
                 continue;
             }
@@ -131,7 +143,12 @@ class SceneGenerator
             'json_file' => $jsonFilename,
             'image_width' => (int)$imageInfo[0],
             'image_height' => (int)$imageInfo[1],
+            'scene_width' => $gridWidth * 32,
+            'scene_height' => $gridHeight * 32,
             'wall_count' => count($walls),
+            'door_count' => count(array_filter($walls, static function ($wall) {
+                return $wall['door'] === 1;
+            })),
             'full_path' => FOUNDRY_DATA_DIR . $jsonFilename
         ];
     }
