@@ -132,7 +132,8 @@ const MapPacker = {
                 placedRooms: placed,
                 powerCore: placed.find(r => (r.key || '').toLowerCase() === 'power_core') || powerCoreRoom,
                 bounds,
-                archetype
+                archetype,
+                index: idx
             });
 
             for (const side of trySides) {
