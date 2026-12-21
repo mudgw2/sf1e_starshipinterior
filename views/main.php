@@ -82,13 +82,10 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                 <div class="optional-room-section mb-3" id="optionalRoomsContainer">
                     <div class="form-label fw-bold mb-2">Optional Interior Rooms</div>
                     <div class="optional-room-grid">
-                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_meeting_room" value="meeting_room"><label class="form-check-label" for="optionalRoom_meeting_room">Meeting Room</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_galley" value="galley"><label class="form-check-label" for="optionalRoom_galley">Galley</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_mess_hall" value="mess_hall"><label class="form-check-label" for="optionalRoom_mess_hall">Mess Hall</label></div>
-                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_lounge" value="lounge"><label class="form-check-label" for="optionalRoom_lounge">Lounge</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_captains_quarters" value="captains_quarters"><label class="form-check-label" for="optionalRoom_captains_quarters">Captain's Quarters</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_officer_quarters" value="officer_quarters"><label class="form-check-label" for="optionalRoom_officer_quarters">Officer Quarters</label></div>
-                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_guest_quarters" value="guest_quarters"><label class="form-check-label" for="optionalRoom_guest_quarters">Guest Quarters</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_washroom" value="washroom"><label class="form-check-label" for="optionalRoom_washroom">Washroom</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_utility_room" value="utility_room"><label class="form-check-label" for="optionalRoom_utility_room">Utility Room</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_storage_room" value="storage_room"><label class="form-check-label" for="optionalRoom_storage_room">Storage Room</label></div>
