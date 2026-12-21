@@ -1,4 +1,12 @@
 const LayoutStrategies = {
+    getCoreDoorX: function(strategyGeometry, doorWidth = 24) {
+        const spine = strategyGeometry?.main;
+        if (!spine || !Number.isFinite(spine.x) || !Number.isFinite(spine.w)) {
+            throw new Error('Cannot position the Power Core entrance without a valid main circulation spine.');
+        }
+        return spine.x + spine.w / 2 - doorWidth / 2;
+    },
+
     getCorridors: function(archetype, frame, gridScale, corridorY, corridorH, showBridge, showCore) {
         const width = archetype === 'linear_narrow' ? gridScale : 2 * gridScale;
         const centeredX = frame.x + Math.floor((frame.w - width) / 2);
