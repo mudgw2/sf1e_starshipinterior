@@ -726,3 +726,32 @@ test('crew quarters target the center and power-core clearance is enforced geome
     assert.equal(RoomPlacement.isWithinClearance({ x: 0, y: 0, w: 50, h: 50 }, { x: 100, y: 0, w: 50, h: 50 }, 48), false);
     assert.equal(RoomPlacement.isWithinClearance({ x: 0, y: 0, w: 50, h: 50 }, { x: 90, y: 0, w: 50, h: 50 }, 48), true);
 });
+
+
+test('room packing offsets selected rooms and creates connected short corridor spurs', () => {
+    const rooms = [
+        { key: 'science_lab', w: 40, h: 40 },
+        { key: 'medical_bay', w: 40, h: 40 },
+        { key: 'cargo_hold', w: 40, h: 40 }
+    ];
+    const corridor = { x: 140, y: 0, w: 20, h: 300 };
+    const bounds = { x: 0, y: 0, w: 320, h: 300 };
+    const packed = MapPacker.packRooms(rooms, corridor, bounds, 6, 2468, 0);
+    assert.equal(packed.length, 3);
+    assert.ok(packed.corridors.length >= 1, 'offset rooms should create connector corridors');
+    for (const connector of packed.corridors) {
+        assert.ok(connector.w > 0 && connector.h > 0);
+        assert.ok(connector.h >= 20, 'connector must be wide enough for a room door');
+    }
+    const allCorridors = [corridor, ...packed.corridors];
+    const reachable = DoorGeometry.getReachableCorridorIndices(allCorridors, r =>
+        r && [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0
+    );
+    for (const room of packed) {
+        assert.ok([...reachable].some(index => {
+            const c = allCorridors[index], d = room.door;
+            return d.x < c.x + c.w && d.x + d.w > c.x &&
+                d.y < c.y + c.h && d.y + d.h > c.y;
+        }), room.key + ' door should connect to the corridor network');
+    }
+});
