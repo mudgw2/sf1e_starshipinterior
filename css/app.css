@@ -224,3 +224,12 @@ select {
     color: #e2e8f0;
     font-variant-numeric: tabular-nums;
 }
+
+
+/* Optional ordinary-room selections. */
+.optional-room-section { padding-top: .15rem; }
+.optional-room-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem .8rem; }
+.optional-room-grid .form-check { min-width: 0; margin: 0; }
+.optional-room-grid .form-check-label { font-size: .82rem; }
+.optional-room-section > small { display: block; margin-top: .45rem; line-height: 1.35; }
+@media (max-width: 575.98px) { .optional-room-grid { grid-template-columns: 1fr; } }
