@@ -216,7 +216,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/WallGeometry.js?v=20261221-wall-geometry"></script>
 <script src="js/MapGeometry.js?v=20261221-polygon-containment"></script>
 <script src="js/AuxiliaryStructures.js?v=20261221-auxiliary-structures"></script>
-<script src="js/CorridorGeometry.js?v=20261221-corridor-geometry"></script>
+<script src="js/CorridorGeometry.js?v=20261221-corridor-geometry-fix1"></script>
 <script src="js/SpatialIndex.js?v=20261221-spatial-index"></script>
 <script src="js/RoomPlacement.js?v=20261221-room-placement"></script>
 <script src="js/DoorGeometry.js?v=20261221-door-geometry"></script>
