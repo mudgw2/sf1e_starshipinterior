@@ -705,6 +705,7 @@ const MapController = {
         this.updateRoomLegend(mapData);
         mapData.generationStats.renderMs = now() - phaseStartedAt;
         mapData.generationStats.totalMs = now() - generationStartedAt;
+        this.updateMapInfo(mapData);
         this.updateGenerationDiagnostics(mapData);
         } catch (error) {
             console.error('Ship map rendering failed:', error);
@@ -778,6 +779,38 @@ const MapController = {
             toast.classList.remove('show');
             window.setTimeout(() => toast.remove(), 200);
         }, duration || (type === 'danger' ? 9000 : type === 'warning' ? 7000 : 4000));
+    },
+
+    updateMapInfo: function(mapData) {
+        const panel = document.getElementById('mapInfoPanel');
+        if (!panel || !mapData) return;
+
+        const dimensions = mapData.canvasDimensions || {};
+        const scale = Number(mapData.gridScale) || 32;
+        const stats = mapData.generationStats || {};
+        const currentDeck = Number(mapData.currentDeck) || 1;
+        const totalDecks = Number(mapData.totalDecks) || 1;
+        const rows = Math.max(0, Math.ceil((Number(dimensions.height) || 0) / scale));
+        const columns = Math.max(0, Math.ceil((Number(dimensions.width) || 0) / scale));
+        const values = {
+            mapPixels: (Math.round(dimensions.width || 0)) + ' × ' + (Math.round(dimensions.height || 0)) + ' px',
+            gridSize: columns + ' × ' + rows + ' squares (' + scale + ' px)',
+            activeDeck: totalDecks > 1 ? currentDeck + ' / ' + totalDecks : 'Single deck',
+            roomCount: Number(stats.roomCount ?? (mapData.rooms || []).length),
+            corridorCount: Number(stats.corridorCount ?? (mapData.corridors || []).length),
+            wallCount: Number(stats.wallCount ?? (mapData.walls || []).length),
+            generationTime: Number.isFinite(Number(stats.totalMs)) ? Math.round(Number(stats.totalMs)) + ' ms' : '—',
+            layoutTime: Number.isFinite(Number(stats.layoutMs)) ? Math.round(Number(stats.layoutMs)) + ' ms' : '—',
+            repairTime: Number.isFinite(Number(stats.repairMs)) ? Math.round(Number(stats.repairMs)) + ' ms' : '—',
+            validationTime: Number.isFinite(Number(stats.validationMs)) ? Math.round(Number(stats.validationMs)) + ' ms' : '—',
+            renderTime: Number.isFinite(Number(stats.renderMs)) ? Math.round(Number(stats.renderMs)) + ' ms' : '—'
+        };
+
+        Object.entries(values).forEach(([key, value]) => {
+            const target = panel.querySelector('[data-map-info="' + key + '"]');
+            if (target) target.textContent = String(value);
+        });
+        panel.classList.remove('d-none');
     },
 
     updateGenerationDiagnostics: function(mapData) {
