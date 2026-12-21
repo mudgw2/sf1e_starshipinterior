@@ -805,8 +805,13 @@ const MapController = {
             ...(mapData.autoRepair?.unfixable || []),
             ...(mapData.validation?.errors || [])
         ];
+        // Routine collision-avoidance repositioning is an expected part of
+        // packing, not a user-facing warning. Keep genuine repair/validation
+        // warnings visible.
         const warnings = [
-            ...(mapData.autoRepair?.corrected || []),
+            ...(mapData.autoRepair?.corrected || []).filter(message =>
+                !/: repositioned to fit without overlapping\.$/i.test(String(message))
+            ),
             ...(mapData.validation?.warnings || [])
         ];
 
