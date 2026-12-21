@@ -14,7 +14,12 @@ const MapExport = {
             const showHull = controller.isShowHullEnabled();
             const exportCanvas = MapRenderer.renderToCanvas(
                 controller.lastMapData,
-                { forExport: true, showHull }
+                {
+                    forExport: true,
+                    showHull,
+                    showGrid: controller.isShowGridEnabled(),
+                    showLabels: controller.isShowRoomLabelsEnabled()
+                }
             );
             const filename = this.createPngFilename($('#shipName').val());
             const link = document.createElement('a');
