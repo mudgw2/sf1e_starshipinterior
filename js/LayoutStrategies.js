@@ -28,8 +28,9 @@ const LayoutStrategies = {
             const centerY = hub.y + hub.h / 2;
             corridors.length = 0;
             corridors.push(
-                { x: centerX - spoke / 2, y: usableTop, w: spoke, h: Math.max(gridScale, hub.y - usableTop) },
-                { x: centerX - spoke / 2, y: hub.y + hub.h, w: spoke, h: Math.max(gridScale, usableTop + usableHeight - hub.y - hub.h) },
+                // Keep a continuous north/south access spine for room doors;
+                // the hub room visually and functionally occupies its center.
+                { x: centerX - spoke / 2, y: usableTop, w: spoke, h: usableHeight },
                 { x: frame.x + gridScale, y: centerY - spoke / 2, w: Math.max(gridScale, hub.x - frame.x - gridScale), h: spoke },
                 { x: hub.x + hub.w, y: centerY - spoke / 2, w: Math.max(gridScale, frame.x + frame.w - gridScale - hub.x - hub.w), h: spoke }
             );
