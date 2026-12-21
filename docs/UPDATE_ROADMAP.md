@@ -44,6 +44,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
   - [x] Add/extract a browser-side Foundry export action alongside PNG export.
 - [x] Extract the build/repair/validation generation pipeline into a dedicated module, keeping UI state and rendering in MapController.
 - [x] Extract frame metadata resolution and crew-quarter sizing into a dedicated tested module.
+- [x] Extract frame, mandatory-room, corridor, room-packing, and auxiliary-geometry assembly into a dedicated module.
 - [x] Preserve current public interfaces during each extraction.
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
 
@@ -286,3 +287,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Kept `MapController.getFrameConfig()` and `crewQuartersGrid()` as compatibility delegates; existing callers and `buildLayoutData()` retain their interfaces.
 - Added regression coverage for component grid overrides, frame defaults, unlimited bay capacity, drone detection, and crew-quarter sizing thresholds.
 - Browser generation and automated test execution remain pending.
+
+
+## Patch batch — layout geometry extraction
+- Added `js/LayoutGeometry.js` to build frame bounds, mandatory rooms, corridor networks, packed room inputs, doors, walls, airlocks, storage closets, weapon mounts, and final canvas/map dimensions.
+- `MapController.buildLayoutData()` remains as a compatibility adapter, passing configuration and geometry dependencies explicitly; the extracted module no longer reads controller state or DOM values directly.
+- Added an isolated regression fixture for basic frame geometry using injected dependencies.
+- Browser generation across frame sizes/archetypes and automated test execution remain pending.
