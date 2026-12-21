@@ -550,3 +550,32 @@ test('auxiliary structures module exposes airlock, storage, and mount builders',
     assert.equal(mounts[0].arc, 'forward');
     assert.equal(mounts[1].label, 'heavy');
 });
+
+
+test('hull geometry module parses cached polygon points and resolves hull edges', () => {
+    const source = fs.readFileSync(path.join(root, 'js/HullGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error, Map });
+    vm.runInContext(source + '\n;globalThis.__HullGeometry = HullGeometry;', context);
+    const hull = context.__HullGeometry;
+    const points = hull.getHullPoints('Medium', 'explorer', 'linear');
+    assert.ok(points.length >= 8);
+    assert.strictEqual(hull.getHullPoints('Medium', 'explorer', 'linear'), points);
+    const frame = { x: 100, y: 120, w: 320, h: 480 };
+    const boundary = hull.getHullBoundary(frame, 120, 140, 'Medium', 'explorer', 'linear');
+    assert.ok(boundary.bow.y < frame.y);
+    assert.ok(boundary.aft.y > frame.y + frame.h);
+    const edge = hull.getHullEdgePoint(frame, 120, 140, 'Medium', 'explorer', 'linear', 'x', 50, 'min');
+    assert.ok(edge && Number.isFinite(edge.x) && Number.isFinite(edge.y));
+    assert.equal(hull.rectInsideHull({ x: 220, y: 300, w: 40, h: 40 }, frame, 120, 140, 'Medium', 'explorer', 'linear'), true);
+});
+
+test('hull geometry computes additional padding for exterior structures', () => {
+    const source = fs.readFileSync(path.join(root, 'js/HullGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error, Map });
+    vm.runInContext(source + '\n;globalThis.__HullGeometry = HullGeometry;', context);
+    const hull = context.__HullGeometry;
+    const frame = { x: 200, y: 200, w: 320, h: 480 };
+    const result = hull.computeRequiredHullPadding(frame, [], [], 'Medium', 'explorer', 'linear', 10, 10, 32);
+    assert.ok(result.padX >= 96);
+    assert.ok(result.padY >= 100);
+});
