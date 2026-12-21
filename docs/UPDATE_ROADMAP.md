@@ -39,6 +39,8 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [x] Extract configuration data loading and validation from MapController.
 - [x] Extract stat-block parsing into a standalone tested module.
 - [ ] Extract map navigation and export.
+  - [x] Extract pan, zoom, fit-to-viewport, and navigation event binding into MapNavigation.
+  - [ ] Extract PNG and Foundry export actions.
 - [ ] Separate layout generation from UI state.
 - [ ] Preserve current public interfaces during each extraction.
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
@@ -192,3 +194,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Kept DOM updates, frame-option matching, guest-quarter inference, and map regeneration in `MapController`.
 - Added parser regression tests and loaded the parser before the controller.
 - Browser verification with representative live stat blocks remains pending.
+
+
+## Patch batch — map navigation extraction
+- Moved drag-to-pan, zoom controls, modifier-wheel zoom, zoom clamping, and fit-to-viewport behavior into `js/MapNavigation.js`.
+- Kept existing `MapController` method names as compatibility delegates so existing initialization and UI bindings continue to call the same interface.
+- Added unit tests for zoom clamping and state-preserving zoom calculations.
+- PNG and Foundry export extraction remains a separate follow-up; browser interaction testing is pending.
