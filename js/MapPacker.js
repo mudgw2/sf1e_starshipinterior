@@ -260,29 +260,43 @@ const MapPacker = {
                 let found = false;
                 const maxX = Math.max(0, Math.floor((frame.w - room.w) / step));
                 const maxY = Math.max(0, Math.floor((frame.h - room.h) / step));
-                // Scan the repair grid without allocating and sorting every candidate.
-                // Large hulls can contain tens of thousands of grid positions; sorting that
-                // array for each overlapping room can freeze the browser.
-                let bestCandidate = null;
-                let bestScore = Infinity;
-                for (let yi = 0; yi <= maxY; yi++) {
-                    for (let xi = 0; xi <= maxX; xi++) {
-                        const candidate = { x: frame.x + xi * step, y: frame.y + yi * step };
-                        if (collides(candidate)) continue;
+                // Search outward from the original grid position and stop at the first
+                // valid location. Never build, sort, or exhaustively score the whole grid.
+                const originX = clamp(Math.round((original.x - frame.x) / step), 0, maxX);
+                const originY = clamp(Math.round((original.y - frame.y) / step), 0, maxY);
+                const testCandidate = (xi, yi) => {
+                    const candidate = { x: frame.x + xi * step, y: frame.y + yi * step };
+                    if (collides(candidate)) return false;
+                    room.x = candidate.x;
+                    room.y = candidate.y;
+                    found = true;
+                    return true;
+                };
 
-                        const score = isCrewQuarters(room)
-                            ? (maxY - yi) * (maxX + 1) + Math.abs(candidate.x - original.x) / step
-                            : Math.abs(candidate.x - original.x) + Math.abs(candidate.y - original.y);
-                        if (score < bestScore) {
-                            bestScore = score;
-                            bestCandidate = candidate;
+                if (isCrewQuarters(room)) {
+                    // Crew quarters retain the intended aft/bottom-deck preference.
+                    for (let yi = maxY; yi >= 0 && !found; yi--) {
+                        const order = Array.from({ length: maxX + 1 }, (_, xi) => xi)
+                            .sort((a, b) => Math.abs(a - originX) - Math.abs(b - originX));
+                        for (const xi of order) {
+                            if (testCandidate(xi, yi)) break;
                         }
                     }
-                }
-                if (bestCandidate) {
-                    room.x = bestCandidate.x;
-                    room.y = bestCandidate.y;
-                    found = true;
+                } else {
+                    const maxRadius = maxX + maxY;
+                    for (let radius = 0; radius <= maxRadius && !found; radius++) {
+                        for (let dy = -radius; dy <= radius && !found; dy++) {
+                            const dx = radius - Math.abs(dy);
+                            const yi = originY + dy;
+                            if (yi < 0 || yi > maxY) continue;
+                            const leftX = originX - dx;
+                            if (leftX >= 0 && leftX <= maxX && testCandidate(leftX, yi)) break;
+                            if (dx > 0) {
+                                const rightX = originX + dx;
+                                if (rightX >= 0 && rightX <= maxX && testCandidate(rightX, yi)) break;
+                            }
+                        }
+                    }
                 }
                 if (!found) {
                     if (isAnchor) report.unfixable.push(`${label}: overlaps another anchored room; automatic repair would break the bridge/core placement.`);
