@@ -178,6 +178,8 @@ const MapRenderer = {
         const showHull = opts && typeof opts.showHull === 'boolean'
             ? opts.showHull
             : (mapData.showHull !== false);
+        const showGrid = opts && typeof opts.showGrid === 'boolean' ? opts.showGrid : true;
+        const showLabels = opts && typeof opts.showLabels === 'boolean' ? opts.showLabels : true;
         const w = mapData.canvasDimensions.width;
         const h = mapData.canvasDimensions.height;
         const dpr = 2;
@@ -199,7 +201,7 @@ const MapRenderer = {
         ctx.fillRect(0, 0, w, h);
 
         const scale = mapData.gridScale || 32;
-        if (!forExport) {
+        if (showGrid && !forExport) {
             ctx.strokeStyle = 'rgba(51,65,85,0.28)';
             ctx.lineWidth = 1;
             for (let gx = 0; gx < w; gx += scale) {
@@ -298,6 +300,26 @@ const MapRenderer = {
             ctx.globalAlpha = 1;
             ctx.fillStyle = colors.fill;
             ctx.fillRect(room.x, room.y, room.w, room.h);
+
+            if (showLabels && room.label) {
+                const label = String(room.label).replace(/_/g, ' ').trim();
+                const maxWidth = Math.max(0, room.w - 12);
+                const fontSize = Math.max(8, Math.min(13, Math.floor(room.h / 4), Math.floor(maxWidth / Math.max(label.length * 0.62, 1))));
+                if (maxWidth >= 24 && room.h >= 18 && fontSize >= 8) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(room.x + 3, room.y + 3, Math.max(0, room.w - 6), Math.max(0, room.h - 6));
+                    ctx.clip();
+                    ctx.font = '600 ' + fontSize + 'px Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+                    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+                    ctx.shadowBlur = 3;
+                    ctx.fillText(label, room.x + room.w / 2, room.y + room.h / 2, maxWidth);
+                    ctx.restore();
+                }
+            }
 
             this.drawFurniture(ctx, room, mapData.crewQuartersTier);
         });
