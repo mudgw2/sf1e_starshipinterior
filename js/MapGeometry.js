@@ -232,7 +232,7 @@ const MapGeometry = {
     },
 
     computeRequiredHullPadding: function(frame, corridors, rooms, size, family, archetype, basePadX, basePadY, gridScale) {
-        const scale = gridScale || 32;
+        const scale = Number.isFinite(gridScale) && gridScale > 0 ? gridScale : 32;
         let padX = Math.max(96, basePadX || Math.round(frame.w * 0.42));
         let padY = Math.max(100, basePadY || Math.round(frame.h * 0.32));
         const chamberDepth = 22;
@@ -240,84 +240,39 @@ const MapGeometry = {
         const doorW = 16;
         const doorH = 10;
 
-        const allInteriorRects = [];
-        (corridors || []).forEach(c => {
-            if (c && c.w > 0 && c.h > 0) allInteriorRects.push(c);
-        });
-        (rooms || []).forEach(r => {
-            if (r && r.w > 0 && r.h > 0) allInteriorRects.push(r);
-        });
+        const allInteriorRects = [...(corridors || []), ...(rooms || [])]
+            .filter(r => r && Number.isFinite(r.x) && Number.isFinite(r.y) &&
+                Number.isFinite(r.w) && Number.isFinite(r.h) && r.w > 0 && r.h > 0);
 
-        for (let iter = 0; iter < 40; iter++) {
-            let expanded = false;
+        // Bound the fitting work. The previous loop could perform 40 passes and
+        // increase padding once for every failing rectangle in each pass.
+        const maxPasses = 8;
+        const padStep = Math.max(12, Math.round(scale * 0.5));
+        for (let iter = 0; iter < maxPasses; iter++) {
             const boundary = this.getHullBoundary(frame, padX, padY, size, family, archetype);
             const midY = boundary.port.y;
-
-            const candidateChambers = [
-                {
-                    x: boundary.bow.x - chamberSpan / 2,
-                    y: boundary.bow.y + 4,
-                    w: chamberSpan,
-                    h: chamberDepth + 6
-                },
-                {
-                    x: boundary.aft.x - chamberSpan / 2,
-                    y: boundary.aft.y - chamberDepth - 10,
-                    w: chamberSpan,
-                    h: chamberDepth + 6
-                },
-                {
-                    x: boundary.port.x + 4,
-                    y: midY - chamberSpan / 2,
-                    w: chamberDepth + 6,
-                    h: chamberSpan
-                },
-                {
-                    x: boundary.starboard.x - chamberDepth - 10,
-                    y: midY - chamberSpan / 2,
-                    w: chamberDepth + 6,
-                    h: chamberSpan
-                }
+            const chambers = [
+                { x: boundary.bow.x - chamberSpan / 2, y: boundary.bow.y + 4, w: chamberSpan, h: chamberDepth + 6 },
+                { x: boundary.aft.x - chamberSpan / 2, y: boundary.aft.y - chamberDepth - 10, w: chamberSpan, h: chamberDepth + 6 },
+                { x: boundary.port.x + 4, y: midY - chamberSpan / 2, w: chamberDepth + 6, h: chamberSpan },
+                { x: boundary.starboard.x - chamberDepth - 10, y: midY - chamberSpan / 2, w: chamberDepth + 6, h: chamberSpan }
             ];
 
-            candidateChambers.forEach(ch => {
-                if (!this.rectInsideHull(ch, frame, padX, padY, size, family, archetype)) {
-                    if (ch.x < frame.x || ch.x + ch.w > frame.x + frame.w) {
-                        padX += Math.max(12, Math.round(scale * 0.4));
-                    }
-                    if (ch.y < frame.y || ch.y + ch.h > frame.y + frame.h) {
-                        padY += Math.max(12, Math.round(scale * 0.4));
-                    }
-                    padX += 6;
-                    padY += 6;
-                    expanded = true;
-                }
-            });
-
-            allInteriorRects.forEach(rect => {
-                if (!this.rectInsideHull(rect, frame, padX, padY, size, family, archetype)) {
-                    if (rect.x < frame.x || rect.x + rect.w > frame.x + frame.w) {
-                        padX += Math.max(14, Math.round(scale * 0.5));
-                    }
-                    if (rect.y < frame.y || rect.y + rect.h > frame.y + frame.h) {
-                        padY += Math.max(14, Math.round(scale * 0.5));
-                    }
-                    expanded = true;
-                }
-            });
-
-            const bowOuter = { x: boundary.bow.x - doorW / 2, y: boundary.bow.y - doorH / 2, w: doorW, h: doorH };
-            const aftOuter = { x: boundary.aft.x - doorW / 2, y: boundary.aft.y - doorH / 2, w: doorW, h: doorH };
-            if (bowOuter.y < 16) {
-                padY += Math.ceil((16 - bowOuter.y) + 12);
-                expanded = true;
-            }
-            if (aftOuter.y + aftOuter.h > frame.y + frame.h + padY - 16) {
-                padY += 16;
-                expanded = true;
+            let needsX = false;
+            let needsY = false;
+            for (const rect of chambers.concat(allInteriorRects)) {
+                if (this.rectInsideHull(rect, frame, padX, padY, size, family, archetype)) continue;
+                if (rect.x < frame.x || rect.x + rect.w > frame.x + frame.w) needsX = true;
+                if (rect.y < frame.y || rect.y + rect.h > frame.y + frame.h) needsY = true;
             }
 
-            if (!expanded) break;
+            const bowOuterY = boundary.bow.y - doorH / 2;
+            const aftOuterBottom = boundary.aft.y + doorH / 2;
+            if (bowOuterY < 16 || aftOuterBottom > frame.y + frame.h + padY - 16) needsY = true;
+
+            if (!needsX && !needsY) break;
+            if (needsX) padX += padStep;
+            if (needsY) padY += padStep;
         }
 
         return { padX, padY };
