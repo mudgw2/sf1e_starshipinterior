@@ -46,7 +46,7 @@ const GenerationConstraints = {
         }
 
         const corridorWidth = archetype === 'linear_narrow' ? 1 : 2;
-        const sideWidth = Math.floor((frameWidth - corridorWidth) / 2);
+        const sideWidth = Math.floor(((frameWidth - corridorWidth) / 2) - (4 / 32));
         const usableLength = frameLength - 2;
         (Array.isArray(entries) ? entries : []).forEach(entry => {
             const key = String(entry && entry.key || 'unknown');
