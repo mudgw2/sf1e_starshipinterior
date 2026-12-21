@@ -180,6 +180,21 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                 </div>
 
                 <div id="roomLegend" class="d-flex flex-wrap gap-2 mb-2 small text-secondary"></div>
+                <div id="mapInfoPanel" class="map-info-panel d-none mb-2" aria-live="polite" aria-label="Map information">
+                    <div class="map-info-grid">
+                        <div><span class="map-info-label">Map size</span><span data-map-info="mapPixels">—</span></div>
+                        <div><span class="map-info-label">Grid size</span><span data-map-info="gridSize">—</span></div>
+                        <div><span class="map-info-label">Active deck</span><span data-map-info="activeDeck">—</span></div>
+                        <div><span class="map-info-label">Rooms</span><span data-map-info="roomCount">—</span></div>
+                        <div><span class="map-info-label">Corridors</span><span data-map-info="corridorCount">—</span></div>
+                        <div><span class="map-info-label">Walls</span><span data-map-info="wallCount">—</span></div>
+                        <div><span class="map-info-label">Total</span><span data-map-info="generationTime">—</span></div>
+                        <div><span class="map-info-label">Layout</span><span data-map-info="layoutTime">—</span></div>
+                        <div><span class="map-info-label">Repair</span><span data-map-info="repairTime">—</span></div>
+                        <div><span class="map-info-label">Validation</span><span data-map-info="validationTime">—</span></div>
+                        <div><span class="map-info-label">Render</span><span data-map-info="renderTime">—</span></div>
+                    </div>
+                </div>
                 <div id="generationToastContainer" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true"></div>
                 <div id="mapCanvas" class="grid-bg rounded flex-grow-1 w-100 position-relative">
                 </div>
@@ -203,7 +218,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
 <script src="js/MapFoundryExport.js?v=20261221-foundry-export"></script>
-<script src="js/MapController.js?v=20261221-map-display-options"></script>
+<script src="js/MapController.js?v=20261221-map-info"></script>
 <script src="js/app.js?v=20261221-init-retry"></script>
 </body>
 </html>
