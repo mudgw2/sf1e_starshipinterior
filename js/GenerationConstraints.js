@@ -36,6 +36,42 @@ const GenerationConstraints = {
             remainingSlots: Math.max(0, capacity - usedSlots),
             selectedKeys: errors.length ? [] : selectedKeys
         };
+    },
+    validateBayGeometry: function(frameConfig, entries, archetype, definitions) {
+        const errors = [];
+        const frameWidth = Number(frameConfig && frameConfig.grid_width);
+        const frameLength = Number(frameConfig && frameConfig.grid_length);
+        if (!Number.isFinite(frameWidth) || !Number.isFinite(frameLength) || frameWidth < 1 || frameLength < 1) {
+            return { valid: false, errors: ['The selected ship frame has invalid grid dimensions.'] };
+        }
+
+        const corridorWidth = archetype === 'linear_narrow' ? 1 : 2;
+        const sideWidth = Math.floor((frameWidth - corridorWidth) / 2);
+        const usableLength = frameLength - 2;
+        (Array.isArray(entries) ? entries : []).forEach(entry => {
+            const key = String(entry && entry.key || 'unknown');
+            const quantity = Number(entry && entry.quantity);
+            if (!Number.isInteger(quantity) || quantity <= 0) return;
+            const definition = definitions && definitions[key];
+            const dimensions = definition && definition.min_grid;
+            if (!Array.isArray(dimensions) || dimensions.length < 2) {
+                errors.push(key + ': room dimensions are missing or invalid.');
+                return;
+            }
+            const width = Number(dimensions[0]);
+            const height = Number(dimensions[1]);
+            if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+                errors.push(key + ': room dimensions must be positive grid values.');
+                return;
+            }
+            if (width > sideWidth) {
+                errors.push((definition.name || key) + ' is ' + width + ' grids wide, but this frame provides only ' + sideWidth + ' grids beside the corridor.');
+            }
+            if (height > usableLength) {
+                errors.push((definition.name || key) + ' is ' + height + ' grids long, but this frame provides only ' + usableLength + ' usable grids along its length.');
+            }
+        });
+        return { valid: errors.length === 0, errors, sideWidth, usableLength };
     }
 };
 
