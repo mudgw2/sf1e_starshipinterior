@@ -10,7 +10,16 @@ const DoorGeometry = {
     },
 
     getRoomDoors: function(room) {
-        return Array.isArray(room?.doors) ? room.doors : (room?.door ? [room.door] : []);
+        const doors = [];
+        const add = door => {
+            if (!door) return;
+            const duplicate = doors.some(existing => existing === door ||
+                ['x', 'y', 'w', 'h', 'orientation'].every(key => existing[key] === door[key]));
+            if (!duplicate) doors.push(door);
+        };
+        if (Array.isArray(room?.doors)) room.doors.forEach(add);
+        add(room?.door);
+        return doors;
     },
 
     normalizeRoomDoor: function(room, door, clamp) {
@@ -30,9 +39,6 @@ const DoorGeometry = {
 
     normalizeRoomDoors: function(room, clamp) {
         this.getRoomDoors(room).forEach(door => this.normalizeRoomDoor(room, door, clamp));
-        if (room.door && Array.isArray(room.doors) && !room.doors.includes(room.door)) {
-            this.normalizeRoomDoor(room, room.door, clamp);
-        }
         return this.getRoomDoors(room);
     },
 
@@ -63,7 +69,13 @@ const DoorGeometry = {
             });
             if (!connects) warnings.push(`${label} does not connect to the primary corridor network.`);
         });
-        return { errors, warnings };
+        // Retain the legacy single-door fields while exposing all multi-door diagnostics.
+        return {
+            errors,
+            warnings,
+            error: errors[0] || null,
+            warning: warnings[0] || null
+        };
     }
 };
 
