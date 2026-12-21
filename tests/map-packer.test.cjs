@@ -636,3 +636,33 @@ test('door geometry reports invalid and detached door markers', () => {
     assert.match(doors.validateRoomDoor({ ...room, door: { x: 0, y: 0, w: 0, h: 4 } }, [], new Set()).error, /invalid/);
     assert.match(doors.validateRoomDoor({ ...room, door: { x: 100, y: 100, w: 4, h: 4 } }, [], new Set()).warning, /does not touch/);
 });
+
+
+test('corridor geometry filters invalid rectangles and merges collinear segments', () => {
+    const source = fs.readFileSync(path.join(root, 'js/CorridorGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\\n;globalThis.__CorridorGeometry = CorridorGeometry;', context);
+    const normalized = context.__CorridorGeometry.normalizeCorridors([
+        { x: 0, y: 0, w: 20, h: 100 },
+        { x: 0, y: 90, w: 20, h: 50 },
+        { x: 20, y: 40, w: 80, h: 20 },
+        { x: 5, y: 5, w: 0, h: 20 }
+    ]);
+    assert.equal(normalized.length, 2);
+    assert.deepEqual(normalized.map(r => [r.x, r.y, r.w, r.h]), [[0, 0, 20, 140], [20, 40, 80, 20]]);
+});
+
+test('corridor geometry finds primary-network connectivity and disconnected corridors', () => {
+    const source = fs.readFileSync(path.join(root, 'js/CorridorGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\\n;globalThis.__CorridorGeometry = CorridorGeometry;', context);
+    const valid = r => r && [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0;
+    const corridors = [
+        { x: 0, y: 0, w: 30, h: 20 },
+        { x: 30, y: 5, w: 20, h: 10 },
+        { x: 100, y: 100, w: 20, h: 20 },
+        { x: 0, y: 0, w: 0, h: 5 }
+    ];
+    assert.deepEqual([...context.__CorridorGeometry.getReachableCorridorIndices(corridors, valid)], [0, 1]);
+    assert.deepEqual(context.__CorridorGeometry.getDisconnectedCorridorIndices(corridors, valid), [2]);
+});
