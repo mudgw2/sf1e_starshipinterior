@@ -83,6 +83,7 @@ const MapController = {
     },
     bindExport: function() {
         $(document).off('click', '#btnExportPNG').on('click', '#btnExportPNG', () => this.exportPNG());
+        $(document).off('click', '#btnExportFoundry').on('click', '#btnExportFoundry', () => MapFoundryExport.exportScene(this));
         // Generate Map is bound by app.js before asynchronous initialization so
         // it can wait for data loading and report errors instead of silently failing.
     },
@@ -190,6 +191,10 @@ const MapController = {
 
     exportPNG: function() {
         return MapExport.exportPNG(this);
+    },
+
+    exportFoundry: function() {
+        return MapFoundryExport.exportScene(this);
     },
 
     crewQuartersGrid: function(maxCrew, size, tier) {
