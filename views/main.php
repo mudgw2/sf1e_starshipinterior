@@ -156,6 +156,14 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                             <input class="form-check-input mt-0" type="checkbox" id="chkShowHull" checked>
                             <label class="form-check-label small" for="chkShowHull">Show Hull</label>
                         </div>
+                        <div class="form-check form-check-inline m-0 d-flex align-items-center gap-1">
+                            <input class="form-check-input mt-0" type="checkbox" id="chkShowGrid" checked>
+                            <label class="form-check-label small" for="chkShowGrid">Grid</label>
+                        </div>
+                        <div class="form-check form-check-inline m-0 d-flex align-items-center gap-1">
+                            <input class="form-check-input mt-0" type="checkbox" id="chkShowRoomLabels" checked>
+                            <label class="form-check-label small" for="chkShowRoomLabels">Room Labels</label>
+                        </div>
                         <button id="btnGenerateMap" class="btn btn-info btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Generate the ship interior using the selected options">
                             <i class="bi bi-magic"></i> Generate Map
                         </button>
@@ -191,11 +199,11 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/BayCatalog.js?v=20261221-bay-filters"></script>
 <script src="js/MapGeometry.js?v=20261221-polygon-containment"></script>
 <script src="js/MapPacker.js?v=20261221-spatial-index"></script>
-<script src="js/MapRenderer.js?v=20261221-expansion-bays-fix"></script>
+<script src="js/MapRenderer.js?v=20261221-map-display-options"></script>
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
 <script src="js/MapFoundryExport.js?v=20261221-foundry-export"></script>
-<script src="js/MapController.js?v=20261221-bay-filters"></script>
+<script src="js/MapController.js?v=20261221-map-display-options"></script>
 <script src="js/app.js?v=20261221-init-retry"></script>
 </body>
 </html>
