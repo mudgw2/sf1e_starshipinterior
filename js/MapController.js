@@ -668,6 +668,7 @@ const MapController = {
 
         return {
             rooms: geom.rooms,
+            placementFailures: geom.placementFailures || [],
             corridors: geom.allCorridors,
             walls: geom.walls,
             airlocks: geom.airlocks,
