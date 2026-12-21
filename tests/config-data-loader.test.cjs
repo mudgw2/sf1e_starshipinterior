@@ -34,7 +34,7 @@ test('configuration loader resolves data paths relative to controller script', a
 test('configuration loader reports HTTP failures with filename and status', async () => {
     await assert.rejects(
         loader.load({ scripts, validator, fetchJSON: async () => ({ ok: false, status: 403 }) }),
-        /\(HTTP 403\)/
+        /components\.json \(HTTP 403\)/
     );
 });
 
