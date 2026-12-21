@@ -1,0 +1,65 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'WallGeometry.js'), 'utf8');
+const context = vm.createContext({ Math, Number, Array, Object });
+vm.runInContext(source + '\n;globalThis.__WallGeometry = WallGeometry;', context);
+const WallGeometry = context.__WallGeometry;
+
+test('branch corridor junction cuts an opening through the primary corridor side wall', () => {
+    const corridors = [
+        { x: 80, y: 0, w: 20, h: 120 },
+        { x: 100, y: 40, w: 80, h: 20 }
+    ];
+    const walls = WallGeometry.buildWalls([], corridors, 5);
+    const blockedJunction = walls.some(w =>
+        Math.abs(w.x1 - 100) < 0.01 && Math.abs(w.x2 - 100) < 0.01 &&
+        Math.min(w.y1, w.y2) < 60 && Math.max(w.y1, w.y2) > 40
+    );
+    assert.equal(blockedJunction, false, 'no wall segment should cross the branch opening');
+    assert.ok(walls.some(w => Math.abs(w.x1 - 80) < 0.01 && Math.abs(w.x2 - 80) < 0.01),
+        'unconnected corridor boundary should remain walled');
+});
+
+test('room doorway and corridor junction both remain open', () => {
+    const rooms = [{
+        key: 'storage', x: 20, y: 40, w: 60, h: 40,
+        door: { x: 77, y: 50, w: 6, h: 20, orientation: 'vertical' }
+    }];
+    const corridors = [
+        { x: 80, y: 42, w: 20, h: 36 },
+        { x: 100, y: 50, w: 80, h: 20 }
+    ];
+    const walls = WallGeometry.buildWalls(rooms, corridors, 5);
+    const blocksRoomDoor = walls.some(w =>
+        Math.abs(w.x1 - 80) < 0.01 && Math.abs(w.x2 - 80) < 0.01 &&
+        Math.min(w.y1, w.y2) < 70 && Math.max(w.y1, w.y2) > 50
+    );
+    const blocksBranch = walls.some(w =>
+        Math.abs(w.x1 - 100) < 0.01 && Math.abs(w.x2 - 100) < 0.01 &&
+        Math.min(w.y1, w.y2) < 70 && Math.max(w.y1, w.y2) > 50
+    );
+    assert.equal(blocksRoomDoor, false);
+    assert.equal(blocksBranch, false);
+});
+
+test('perpendicular corridor crossings remove wall segments on both crossing boundaries', () => {
+    const corridors = [
+        { x: 40, y: 0, w: 20, h: 100 },
+        { x: 0, y: 40, w: 100, h: 20 }
+    ];
+    const walls = WallGeometry.buildWalls([], corridors, 5);
+    const crossesVerticalWall = walls.some(w =>
+        Math.abs(w.x1 - 40) < 0.01 && Math.abs(w.x2 - 40) < 0.01 &&
+        Math.min(w.y1, w.y2) < 60 && Math.max(w.y1, w.y2) > 40
+    );
+    const crossesHorizontalWall = walls.some(w =>
+        Math.abs(w.y1 - 40) < 0.01 && Math.abs(w.y2 - 40) < 0.01 &&
+        Math.min(w.x1, w.x2) < 60 && Math.max(w.x1, w.x2) > 40
+    );
+    assert.equal(crossesVerticalWall, false);
+    assert.equal(crossesHorizontalWall, false);
+});
