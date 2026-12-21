@@ -790,3 +790,14 @@ test('sample-inspired archetypes rank cargo and communal spaces in distinct zone
     assert.equal(linearSocial[0], 120);
     assert.equal(radialSocial[0], 180);
 });
+
+
+test('radial room ranking distributes room groups across upper and lower hub bands', () => {
+    const bounds = { x: 0, y: 0, w: 400, h: 800 };
+    const room = { key: 'medical_bay', h: 64 };
+    const candidates = [100, 180, 260, 340, 420, 500, 580, 660];
+    const upper = RoomPlacement.rankCandidates(room, candidates, { bounds, archetype: 'radial_hub', index: 0 });
+    const lower = RoomPlacement.rankCandidates(room, candidates, { bounds, archetype: 'radial_hub', index: 1 });
+    assert.ok(upper[0] < 300, 'first radial group should favor the upper hub band');
+    assert.ok(lower[0] > 400, 'second radial group should favor the lower hub band');
+});
