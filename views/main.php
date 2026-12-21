@@ -167,6 +167,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
     window.baseFramesData = <?= json_encode($starshipBaseFrames, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
 <script src="js/ConfigValidator.js?v=20261221-config-validation"></script>
+<script src="js/GenerationConstraints.js?v=20261221-bay-capacity"></script>
 <script src="js/MapGeometry.js?v=20261221-expansion-bays-server-render"></script>
 <script src="js/MapPacker.js?v=20261221-phase1-diagnostics"></script>
 <script src="js/MapRenderer.js?v=20261221-expansion-bays-fix"></script>
