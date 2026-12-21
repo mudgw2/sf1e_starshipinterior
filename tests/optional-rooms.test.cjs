@@ -13,8 +13,7 @@ test('optional ordinary room catalog includes the eleven menu selections', () =>
     assert.deepEqual(
         Object.keys(LayoutGeometry.optionalRoomDefinitions).sort(),
         [
-            'captains_quarters', 'galley', 'guest_quarters', 'lounge',
-            'meeting_room', 'mess_hall', 'observation_lounge',
+            'captains_quarters', 'galley', 'mess_hall', 'observation_lounge',
             'officer_quarters', 'storage_room', 'utility_room', 'washroom'
         ].sort()
     );
@@ -22,10 +21,10 @@ test('optional ordinary room catalog includes the eleven menu selections', () =>
 
 test('ordinary optional rooms use 10 by 10 foot grid footprints', () => {
     const rooms = LayoutGeometry.getOptionalRooms([
-        'meeting_room', 'galley', 'mess_hall', 'lounge', 'washroom',
-        'utility_room', 'storage_room', 'observation_lounge'
+        'galley', 'mess_hall', 'washroom', 'utility_room',
+        'storage_room', 'observation_lounge'
     ]);
-    assert.equal(rooms.length, 8);
+    assert.equal(rooms.length, 6);
     for (const room of rooms) {
         assert.equal(room.w, 64);
         assert.equal(room.h, 64);
@@ -35,9 +34,9 @@ test('ordinary optional rooms use 10 by 10 foot grid footprints', () => {
 
 test('quarters use 10 by 20 foot footprints', () => {
     const rooms = LayoutGeometry.getOptionalRooms([
-        'captains_quarters', 'officer_quarters', 'guest_quarters'
+        'captains_quarters', 'officer_quarters'
     ]);
-    assert.equal(rooms.length, 3);
+    assert.equal(rooms.length, 2);
     for (const room of rooms) {
         assert.equal(room.w, 64);
         assert.equal(room.h, 128);
@@ -46,8 +45,8 @@ test('quarters use 10 by 20 foot footprints', () => {
 
 test('optional room selection ignores unknown and duplicate keys', () => {
     const rooms = LayoutGeometry.getOptionalRooms([
-        'meeting_room', 'meeting_room', 'not_a_room'
+        'galley', 'galley', 'not_a_room'
     ]);
     assert.equal(rooms.length, 1);
-    assert.equal(rooms[0].key, 'optional_meeting_room');
+    assert.equal(rooms[0].key, 'optional_galley');
 });
