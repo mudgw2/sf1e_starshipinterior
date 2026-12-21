@@ -33,7 +33,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [x] Cache immutable hull points by unique hull definition for reuse across geometry calculations.
 - [ ] Improve packing with a spatial index while preserving deterministic seeded behavior.
 - [x] Report expansion-bay capacity errors before expensive generation.
-- [ ] Report geometric constraints before expensive generation.
+- [x] Report expansion-bay geometric constraints before expensive generation.
 
 ## Phase 3 — Maintainable JavaScript architecture
 - [x] Extract configuration data loading and validation from MapController.
@@ -178,3 +178,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Reduced `MapController.init()` to consuming the validated configuration and initializing UI bindings.
 - Added isolated regression tests for URL resolution, HTTP errors, malformed JSON, validation failures, and missing script discovery.
 - Browser initialization and deployment verification remain pending.
+
+
+## Patch batch — expansion-bay geometry preflight
+- Validate selected expansion-bay dimensions against the frame's available side width and usable length before constructing layout geometry or running room packing.
+- Reject malformed positive-grid dimensions with a clear Bootstrap toast and capacity status message.
+- Added regression coverage for fitting bays, excessive width, excessive length, unselected bays, and malformed dimensions.
+- Full frame/layout browser verification remains pending.
