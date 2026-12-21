@@ -228,7 +228,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/StatBlockParser.js?v=20261221-stat-block-parser"></script>
 <script src="js/BayCatalog.js?v=20261221-bay-filters"></script>
 <script src="js/HullGeometry.js?v=20261221-hull-geometry"></script>
-<script src="js/WallGeometry.js?v=20261221-wall-geometry"></script>
+<script src="js/WallGeometry.js?v=20261221-corridor-union-perimeter"></script>
 <script src="js/MapGeometry.js?v=20261221-polygon-containment"></script>
 <script src="js/AuxiliaryStructures.js?v=20261221-auxiliary-structures"></script>
 <script src="js/CorridorGeometry.js?v=20261221-corridor-geometry-fix1"></script>
