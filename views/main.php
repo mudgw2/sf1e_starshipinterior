@@ -79,6 +79,24 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                     </select>
                 </div>
 
+                <div class="optional-room-section mb-3" id="optionalRoomsContainer">
+                    <div class="form-label fw-bold mb-2">Optional Interior Rooms</div>
+                    <div class="optional-room-grid">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_meeting_room" value="meeting_room"><label class="form-check-label" for="optionalRoom_meeting_room">Meeting Room</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_galley" value="galley"><label class="form-check-label" for="optionalRoom_galley">Galley</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_mess_hall" value="mess_hall"><label class="form-check-label" for="optionalRoom_mess_hall">Mess Hall</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_lounge" value="lounge"><label class="form-check-label" for="optionalRoom_lounge">Lounge</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_captains_quarters" value="captains_quarters"><label class="form-check-label" for="optionalRoom_captains_quarters">Captain's Quarters</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_officer_quarters" value="officer_quarters"><label class="form-check-label" for="optionalRoom_officer_quarters">Officer Quarters</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_guest_quarters" value="guest_quarters"><label class="form-check-label" for="optionalRoom_guest_quarters">Guest Quarters</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_washroom" value="washroom"><label class="form-check-label" for="optionalRoom_washroom">Washroom</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_utility_room" value="utility_room"><label class="form-check-label" for="optionalRoom_utility_room">Utility Room</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_storage_room" value="storage_room"><label class="form-check-label" for="optionalRoom_storage_room">Storage Room</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="optionalRoom_observation_lounge" value="observation_lounge"><label class="form-check-label" for="optionalRoom_observation_lounge">Observation Lounge</label></div>
+                    </div>
+                    <small class="text-secondary">Standard rooms: 10×10 ft. Quarters: 10×20 ft. These do not use Expansion Bay capacity.</small>
+                </div>
+
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <label class="form-label text-light mb-0 fw-bold">Expansion Bay Systems</label>
                     <small id="bayCapacityStatus" class="text-info fw-semibold">Available Bays: 4</small>
@@ -223,12 +241,12 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapPacker.js?v=20261221-corridor-connectivity"></script>
 <script src="js/LayoutGeneration.js?v=20261221-layout-generation"></script>
 <script src="js/FrameConfiguration.js?v=20261221-frame-configuration"></script>
-<script src="js/LayoutGeometry.js?v=20261221-layout-geometry"></script>
-<script src="js/MapRenderer.js?v=20261221-map-display-options"></script>
+<script src="js/LayoutGeometry.js?v=20261221-optional-rooms"></script>
+<script src="js/MapRenderer.js?v=20261221-ordinary-room-style"></script>
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
 <script src="js/MapFoundryExport.js?v=20261221-foundry-export"></script>
-<script src="js/MapController.js?v=20261221-map-info"></script>
+<script src="js/MapController.js?v=20261221-optional-rooms"></script>
 <script src="js/app.js?v=20261221-init-retry"></script>
 </body>
 </html>
