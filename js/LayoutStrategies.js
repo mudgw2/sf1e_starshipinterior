@@ -14,16 +14,26 @@ const LayoutStrategies = {
             main = { ...main, x: centeredX + offset };
             corridors[0] = main;
         } else if (archetype === 'radial_hub') {
-            // A central gathering hall intersects the spine and forms a
-            // four-way node; the spine remains the primary corridor.
-            const hubH = Math.min(4 * gridScale, Math.max(2 * gridScale, Math.floor(usableHeight * 0.22)));
-            const hubY = usableTop + Math.floor((usableHeight - hubH) / 2);
-            corridors.push({
-                x: frame.x + gridScale,
-                y: hubY,
-                w: frame.w - 2 * gridScale,
-                h: hubH
-            });
+            // The hub itself is a room; circulation approaches it from four
+            // directions rather than turning the entire deck into a cross-hall.
+            const hubW = Math.min(6 * gridScale, Math.max(4 * gridScale, Math.floor(frame.w * 0.28)));
+            const hubH = Math.min(5 * gridScale, Math.max(3 * gridScale, Math.floor(frame.h * 0.16)));
+            const hub = {
+                x: frame.x + Math.floor((frame.w - hubW) / 2),
+                y: frame.y + Math.floor((frame.h - hubH) / 2),
+                w: hubW, h: hubH
+            };
+            const spoke = Math.max(gridScale, Math.round(1.5 * gridScale));
+            const centerX = hub.x + hub.w / 2;
+            const centerY = hub.y + hub.h / 2;
+            corridors.length = 0;
+            corridors.push(
+                { x: centerX - spoke / 2, y: usableTop, w: spoke, h: Math.max(gridScale, hub.y - usableTop) },
+                { x: centerX - spoke / 2, y: hub.y + hub.h, w: spoke, h: Math.max(gridScale, usableTop + usableHeight - hub.y - hub.h) },
+                { x: frame.x + gridScale, y: centerY - spoke / 2, w: Math.max(gridScale, hub.x - frame.x - gridScale), h: spoke },
+                { x: hub.x + hub.w, y: centerY - spoke / 2, w: Math.max(gridScale, frame.x + frame.w - gridScale - hub.x - hub.w), h: spoke }
+            );
+            return { main: corridors[0], corridors, hub };
         } else if (archetype === 'compact') {
             const crossY = usableTop + Math.floor(usableHeight / 2) - gridScale;
             corridors.push({
