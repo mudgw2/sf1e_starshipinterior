@@ -5,8 +5,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
+const context = vm.createContext({ console, Math, Number, Set, Map, Array, Object, Error });
+for (const dependency of ['CorridorGeometry.js', 'SpatialIndex.js', 'RoomPlacement.js', 'DoorGeometry.js']) {
+    const dependencySource = fs.readFileSync(path.join(root, 'js', dependency), 'utf8');
+    vm.runInContext(dependencySource, context);
+}
 const source = fs.readFileSync(path.join(root, 'js/MapPacker.js'), 'utf8');
-const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
 vm.runInContext(source + '\n;globalThis.__MapPacker = MapPacker;', context);
 const MapPacker = context.__MapPacker;
 
