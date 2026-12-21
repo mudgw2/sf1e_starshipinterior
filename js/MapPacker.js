@@ -1,4 +1,39 @@
 const MapPacker = {
+    createSpatialIndex: function(cellSize = 128) {
+        const size = Math.max(16, Number(cellSize) || 128);
+        const buckets = new Map();
+        const keysFor = rect => {
+            const minX = Math.floor(rect.x / size);
+            const maxX = Math.floor((rect.x + rect.w) / size);
+            const minY = Math.floor(rect.y / size);
+            const maxY = Math.floor((rect.y + rect.h) / size);
+            const keys = [];
+            for (let x = minX; x <= maxX; x++) {
+                for (let y = minY; y <= maxY; y++) keys.push(x + ':' + y);
+            }
+            return keys;
+        };
+        return {
+            insert(rect) {
+                for (const key of keysFor(rect)) {
+                    if (!buckets.has(key)) buckets.set(key, []);
+                    buckets.get(key).push(rect);
+                }
+            },
+            query(rect, padding = 0) {
+                const expanded = {
+                    x: rect.x - padding, y: rect.y - padding,
+                    w: rect.w + padding * 2, h: rect.h + padding * 2
+                };
+                const found = new Set();
+                for (const key of keysFor(expanded)) {
+                    for (const item of buckets.get(key) || []) found.add(item);
+                }
+                return [...found];
+            }
+        };
+    },
+
     rectsOverlap: function(a, b, gap) {
         const g = gap || 0;
         return !(a.x + a.w + g <= b.x || b.x + b.w + g <= a.x || a.y + a.h + g <= b.y || b.y + b.h + g <= a.y);
@@ -15,7 +50,7 @@ const MapPacker = {
         };
 
         const placed = [];
-        const occupied = [];
+        const occupied = this.createSpatialIndex(128);
         const g = Math.max(gap || 8, 6);
 
         const isCrewQuarters = r => (r.key || '').toLowerCase() === 'crew_quarters';
@@ -78,7 +113,7 @@ const MapPacker = {
             if (candidate.x < bounds.x || candidate.x + candidate.w > bounds.x + bounds.w) return false;
             if (candidate.y < bounds.y || candidate.y + candidate.h > bounds.y + bounds.h) return false;
             if (isCrewQuarters(room) && !allowBridgeAdjacency && isNearBridge(candidate, bridgeRoom)) return false;
-            if (occupied.some(o => this.rectsOverlap(candidate, o, useGap))) return false;
+            if (occupied.query(candidate, useGap).some(o => this.rectsOverlap(candidate, o, useGap))) return false;
 
             placed.push({
                 ...room,
@@ -92,7 +127,7 @@ const MapPacker = {
                     orientation: 'vertical'
                 }
             });
-            occupied.push(candidate);
+            occupied.insert(candidate);
             return true;
         };
 
@@ -228,7 +263,7 @@ const MapPacker = {
             a.x < b.x + b.w + gap && a.x + a.w + gap > b.x &&
             a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
-        const fixed = [];
+        const fixed = this.createSpatialIndex(128);
         const step = Math.max(8, Math.round((mapData.gridScale || 32) * 0.25));
 
         const bridgeRoom = rooms.find(r => (r.key || '').toLowerCase() === 'bridge') || null;
@@ -264,7 +299,7 @@ const MapPacker = {
             const collides = pos => {
                 const candidate = { ...room, ...pos };
                 if (isCrewQuarters(room) && nearBridge(candidate)) return true;
-                return fixed.some(other => intersects(candidate, other, 2));
+                return fixed.query(candidate, 2).some(other => intersects(candidate, other, 2));
             };
             if (collides({ x: room.x, y: room.y })) {
                 let found = false;
@@ -328,7 +363,7 @@ const MapPacker = {
                 }
             }
             if (Math.abs(room.x - original.x) > 0.01 || Math.abs(room.y - original.y) > 0.01) report.corrected.push(`${label}: repositioned to fit without overlapping.`);
-            fixed.push(room);
+            fixed.insert(room);
         });
 
         if (typeof buildWallsFn === 'function') mapData.walls = buildWallsFn(rooms, mapData.corridors || [], mapData.wallT);
