@@ -375,3 +375,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Kept direct-to-main-corridor placement as the fallback when an offset does not fit or its connector would intersect another room.
 - Added regression coverage for connector geometry and room-door reachability.
 - Browser visual inspection and full CI execution remain pending.
+
+## Patch batch — passable corridor junctions and wall openings
+- Rebuilt corridor boundary wall generation to subtract openings wherever another corridor intersects a corridor side, including perpendicular branches and T-junctions.
+- Preserved wall segments away from junctions so openings are limited to actual corridor intersections.
+- Applied the same interval subtraction to room-door openings along corridor boundaries, preventing a door marker from being visually backed by a corridor wall.
+- Added focused regression tests for branch junctions, perpendicular crossings, and room-to-corridor door passages.
+- Automated execution and browser rendering remain unverified; inspect the generated map after syncing, especially offset-room connectors and T-junctions.
