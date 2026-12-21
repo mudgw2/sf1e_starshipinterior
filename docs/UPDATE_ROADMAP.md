@@ -29,7 +29,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 ## Phase 2 — Geometry and layout quality
 - [ ] Replace sampled hull containment with robust polygon/rectangle intersection tests.
 - [x] Validate room-to-corridor and door connectivity (door-to-room and door-to-corridor intersection checks).
-- [ ] Validate airlocks, weapon mounts, closets, and corridor intersections.
+- [x] Validate airlock chambers, inner hatches, storage closet doors, and weapon mount geometry/anchors.
 - [ ] Cache hull points and reusable geometry per generation.
 - [ ] Improve packing with a spatial index while preserving deterministic seeded behavior.
 - [x] Report expansion-bay capacity errors before expensive generation.
@@ -118,3 +118,12 @@ Not yet verified in a live PHP/Apache browser session:
 - Disconnected doors are reported as warnings rather than hard errors, preserving visibility without incorrectly rejecting layouts where a door may be intentionally decorative.
 - Added regression tests for disconnected and connected door/corridor geometry.
 - Full browser generation and live CI execution remain unverified.
+
+
+## Patch batch — auxiliary ship geometry validation
+- Added post-generation checks for airlock door rectangles, chamber rectangles, and inner hatch geometry.
+- Added storage closet and closet-door geometry checks.
+- Added weapon mount rectangle, hull-anchor, and firing-arc checks.
+- Invalid dimensions are errors; incomplete anchors or disconnected hatch/door geometry are warnings.
+- Added regression tests for valid and malformed auxiliary geometry.
+- Full ship-frame browser generation and live Foundry validation remain pending.
