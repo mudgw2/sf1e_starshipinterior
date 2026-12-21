@@ -10,67 +10,7 @@ $starshipBaseFrames = ShipController::getFramesData();
     <title>Starfinder 1e Starship Interior Generator</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <style>
-        :root {
-            color-scheme: dark;
-            --ship-bg: #0b0f19;
-            --ship-card: #111827;
-            --ship-border: #1f2937;
-        }
-        body { background: var(--ship-bg); color: #fff; }
-        .card-custom { background: var(--ship-card); border: 1px solid var(--ship-border); min-width: 0; }
-        .form-control, .form-select { background: #1f2937; border-color: #374151; color: #fff; }
-        .form-control:focus, .form-select:focus { background: #1f2937; border-color: #3b82f6; color: #fff; box-shadow: 0 0 0 .2rem rgba(59,130,246,.18); }
-        label, span, small, .form-check-label { color: #fff; }
-        .room-scroll-box { background: var(--ship-card); border: 1px solid #374151; max-height: 15rem; overflow-y: auto; }
-        .grid-bg { background-image: radial-gradient(#374151 1px, transparent 1px); background-size: 30px 30px; }
-        .canvas-room { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; text-transform: uppercase; color: #fff; text-align: center; padding: 2px; }
-        .canvas-corridor { position: absolute; background: linear-gradient(180deg, rgba(30,58,138,.55) 0%, rgba(30,64,175,.45) 100%); border-left: 2px solid rgba(59,130,246,.7); border-right: 2px solid rgba(59,130,246,.7); box-shadow: inset 0 0 8px rgba(59,130,246,.15); z-index: 1; }
-        .door-marker { position: absolute; z-index: 4; }
-        .prop-container { display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
-        .prop-marker { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-        .map-wrapper { background: #0a0e17; }
-        .page-title { font-size: clamp(1rem, 1.4vw, 1.35rem); line-height: 1.3; }
-        .map-toolbar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
-        .configuration-column, .map-column { min-width: 0; }
-        .config-card { min-height: 0; }
-        #expansionBaysContainer { flex: 1 1 0; min-height: 8rem; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-        #expansionBaysContainer > div { min-height: 2rem; }
-        #mapCanvas {
-            position: relative;
-            display: block;
-            width: 100%;
-            height: clamp(22rem, 68vh, 52rem);
-            min-height: 22rem;
-            max-height: 52rem;
-            overflow: auto;
-            overscroll-behavior: contain;
-            touch-action: pan-x pan-y;
-            cursor: grab;
-            user-select: none;
-            -webkit-user-select: none;
-            background: var(--ship-bg);
-            border: 1px solid #1e293b;
-            border-radius: .375rem;
-        }
-        #mapCanvas:active { cursor: grabbing; }
-        #mapZoomLevel { min-width: 3.8rem; cursor: pointer; }
-        @media (max-width: 991.98px) {
-            .config-card { min-height: 30rem; }
-            #expansionBaysContainer { min-height: 12rem; max-height: 22rem; flex: 1 1 auto; }
-            #mapCanvas { height: clamp(22rem, 62vh, 42rem); }
-            .map-toolbar { justify-content: flex-start; }
-        }
-        @media (max-width: 575.98px) {
-            body { padding: .5rem !important; }
-            .page-title { align-items: flex-start !important; font-size: 1rem; }
-            .map-toolbar .btn { flex: 1 1 auto; }
-            #mapCanvas { height: 58vh; height: max(20rem, 58vh); min-height: 20rem; border-radius: .25rem; }
-            #deckTabs { max-width: 100%; }
-            #deckTabs .btn { white-space: normal; font-size: .7rem; }
-            .room-scroll-box { max-height: 12rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="css/app.css?v=20261221-borderless">
 </head>
 <body class="p-3">
 
