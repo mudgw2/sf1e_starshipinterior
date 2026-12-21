@@ -64,6 +64,13 @@ const LayoutGeometry = {
             const coreX = fX + Math.floor((frameW - coreW) / 2);
             const coreY = fY + frameH - coreH - gridScale;
 
+            // The circulation spine occupies the usable interior between
+            // the mandatory bridge/core rooms (or the hull margins on decks
+            // where one of those rooms is absent).
+            const corridorY = showBridge ? bridgeY + bridgeH : fY + gridScale;
+            const corridorBottom = showCore ? coreY : fY + frameH - gridScale;
+            const corridorH = Math.max(gridScale, corridorBottom - corridorY);
+
             const strategyGeometry = LayoutStrategies.getCorridors(
                 archetype, { x: fX, y: fY, w: frameW, h: frameH },
                 gridScale, corridorY, corridorH, showBridge, showCore
