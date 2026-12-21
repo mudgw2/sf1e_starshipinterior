@@ -31,41 +31,62 @@ const MapController = {
     init: async function() {
         if (this.isInitialized) return;
 
-        const loadJSON = async (paths, fallback) => {
-            for (const path of paths) {
-                try {
-                    return await $.getJSON(path);
-                } catch (err) {
-                    console.warn(`Could not load ${path}:`, err);
-                }
+        // Resolve data relative to the application scripts, not the current URL.
+        // This also works when the application is opened through a nested PHP route.
+        const controllerScript = Array.from(document.scripts).find(script =>
+            /(?:^|\/)MapController\.js(?:\?|$)/i.test(script.src)
+        );
+        if (!controllerScript) {
+            throw new Error('MapController.js could not determine the application data directory.');
+        }
+        const dataRoot = new URL('../data/', controllerScript.src);
+
+        const loadJSON = async (filename) => {
+            const url = new URL(filename, dataRoot);
+            const response = await fetch(url.href, { cache: 'no-store', credentials: 'same-origin' });
+            if (!response.ok) {
+                throw new Error(`Could not load ${filename} (HTTP ${response.status}). Check the data directory and web-server permissions.`);
             }
-            return fallback;
+            try {
+                return await response.json();
+            } catch (error) {
+                throw new Error(`${filename} is not valid JSON: ${error.message}`);
+            }
         };
 
-        this.componentsData = await loadJSON(
-            ['data/components.json', './data/components.json'],
-            { frames: {}, mandatory_rooms: {}, expansion_bays: {} }
-        );
-        this.layoutsData = await loadJSON(
-            ['data/layouts.json', './data/layouts.json'],
-            {}
-        );
+        try {
+            this.componentsData = await loadJSON('components.json');
+            this.layoutsData = await loadJSON('layouts.json');
 
-        if (!this.componentsData?.mandatory_rooms || !this.componentsData?.expansion_bays) {
-            throw new Error('data/components.json is missing mandatory_rooms or expansion_bays definitions.');
+            if (!this.componentsData || !this.componentsData.mandatory_rooms ||
+                !this.componentsData.expansion_bays ||
+                !Object.keys(this.componentsData.expansion_bays).length) {
+                throw new Error('components.json has no expansion_bays component definitions.');
+            }
+            if (!this.layoutsData || !Object.keys(this.layoutsData).length) {
+                throw new Error('layouts.json did not load or contains no layout definitions.');
+            }
+
+            this.populateLayoutSelection();
+            this.populateBaySelection();
+            this.bindPanEvents();
+            this.bindExport();
+            this.bindMapNavigation();
+            this.bindStatBlockParser();
+            this.bindDeckControls();
+            this.bindRegenerateControl();
+            this.isInitialized = true;
+        } catch (error) {
+            const container = document.getElementById('expansionBaysContainer');
+            if (container) {
+                container.replaceChildren();
+                const message = document.createElement('div');
+                message.className = 'bay-load-error';
+                message.textContent = 'Expansion bay components could not be loaded: ' + error.message;
+                container.appendChild(message);
+            }
+            throw error;
         }
-        if (!this.layoutsData || !Object.keys(this.layoutsData).length) {
-            throw new Error('data/layouts.json did not load or contains no layout definitions.');
-        }
-        this.populateLayoutSelection();
-        this.populateBaySelection();
-        this.bindPanEvents();
-        this.bindExport();
-        this.bindMapNavigation();
-        this.bindStatBlockParser();
-        this.bindDeckControls();
-        this.bindRegenerateControl();
-        this.isInitialized = true;
     },
 
     populateLayoutSelection: function() {
@@ -379,9 +400,15 @@ const MapController = {
 
     populateBaySelection: function() {
         const $container = $('#expansionBaysContainer');
-        if (!$container.length || !this.componentsData?.expansion_bays) return;
+        if (!$container.length) return;
+        const bays = this.componentsData?.expansion_bays;
+        if (!bays || !Object.keys(bays).length) {
+            $container.empty().append(
+                $('<div>').addClass('bay-load-error').text('No expansion bay definitions are available in data/components.json.')
+            );
+            return;
+        }
         $container.empty();
-        const bays = this.componentsData.expansion_bays;
         Object.keys(bays).sort().forEach(key => {
             const bay = bays[key];
             const minGrid = bay.min_grid || [2, 2];
