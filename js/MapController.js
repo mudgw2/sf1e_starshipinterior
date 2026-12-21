@@ -189,23 +189,7 @@ const MapController = {
     },
 
     exportPNG: function() {
-        if (!this.lastMapData) { alert('Generate a layout first.'); return; }
-        try {
-            const showHull = this.isShowHullEnabled();
-            const exportCanvas = MapRenderer.renderToCanvas(this.lastMapData, { forExport: true, showHull });
-            const shipName = ($('#shipName').val() || 'starship')
-                .replace(/[^a-zA-Z0-9_\- ]/g, '').trim() || 'starship';
-            const filename = shipName.replace(/\s+/g, '_') + '_interior.png';
-            const link = document.createElement('a');
-            link.download = filename;
-            link.href = exportCanvas.toDataURL('image/png');
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        } catch (err) {
-            console.error('PNG export failed:', err);
-            alert('The map could not be exported. See the browser console for details.');
-        }
+        return MapExport.exportPNG(this);
     },
 
     crewQuartersGrid: function(maxCrew, size, tier) {
