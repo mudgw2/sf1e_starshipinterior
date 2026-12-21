@@ -51,6 +51,13 @@ const MapController = {
             {}
         );
 
+        if (!this.componentsData?.mandatory_rooms || !this.componentsData?.expansion_bays) {
+            throw new Error('data/components.json is missing mandatory_rooms or expansion_bays definitions.');
+        }
+        if (!this.layoutsData || !Object.keys(this.layoutsData).length) {
+            throw new Error('data/layouts.json did not load or contains no layout definitions.');
+        }
+        this.populateLayoutSelection();
         this.populateBaySelection();
         this.bindPanEvents();
         this.bindExport();
@@ -59,6 +66,17 @@ const MapController = {
         this.bindDeckControls();
         this.bindRegenerateControl();
         this.isInitialized = true;
+    },
+
+    populateLayoutSelection: function() {
+        const $select = $('#layoutArchetype');
+        if (!$select.length || !this.layoutsData) return;
+        const mappings = { linear_symmetrical: 'linear', cross_shaped: 'compact', linear_narrow: 'linear_narrow' };
+        $select.empty();
+        Object.entries(this.layoutsData).forEach(([key, layout]) => {
+            $('<option>').val(mappings[key] || 'linear').text(layout.name || key).appendTo($select);
+        });
+        $select.prop('selectedIndex', 0);
     },
 
     isShowHullEnabled: function() {
@@ -92,6 +110,7 @@ const MapController = {
 
     bindExport: function() {
         $(document).off('click', '#btnExportPNG').on('click', '#btnExportPNG', () => this.exportPNG());
+        $(document).off('click', '#btnGenerateMap').on('click', '#btnGenerateMap', () => this.renderMap());
     },
 
     bindMapNavigation: function() {
@@ -416,7 +435,7 @@ const MapController = {
             const coreX = fX + Math.floor((frameW - coreW) / 2);
             const coreY = fY + frameH - coreH - gridScale;
 
-            const corridorW = 2 * gridScale;
+            const corridorW = archetype === 'linear_narrow' ? gridScale : 2 * gridScale;
             const corridorX = fX + Math.floor((frameW - corridorW) / 2);
             let corridorY, corridorH;
 
@@ -663,6 +682,10 @@ const MapController = {
     renderMap: function() {
         const $canvas = $('#mapCanvas');
         if (!$canvas.length) return;
+        if (!this.componentsData || !this.layoutsData) {
+            $canvas.empty().append($('<div>').addClass('p-4 text-warning').text('Map data could not be loaded. Check data/components.json and data/layouts.json, then reload.'));
+            return;
+        }
 
         const canvasWidth = $canvas.innerWidth() || 800;
         const selectedFrame = $('#shipFrame').val() || 'explorer';
