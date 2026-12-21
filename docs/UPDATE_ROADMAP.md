@@ -150,3 +150,9 @@ Not yet verified in a live PHP/Apache browser session:
 - Changed the debounced browser resize handler to redraw the existing map presentation instead of rerunning layout generation, repair, and validation.
 - Preserves the current generated geometry and avoids changing the layout seed or placement when the browser viewport changes.
 - Full browser interaction testing remains pending.
+
+
+## Patch batch — retryable application initialization
+- Centralized map initialization behind a shared promise so startup and the Generate Map action cannot launch competing initialization attempts.
+- Clear the cached promise when initialization rejects, allowing a later Generate Map click to retry after transient script/data/network failures instead of awaiting the same permanently rejected promise.
+- Browser retry behavior remains pending deployment verification.
