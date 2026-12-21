@@ -371,7 +371,18 @@ const MapPacker = {
                 } else {
                     const doorTouchesRoom = d.x <= room.x + room.w + 2 && d.x + d.w >= room.x - 2 &&
                         d.y <= room.y + room.h + 2 && d.y + d.h >= room.y - 2;
-                    if (!doorTouchesRoom) warnings.push(`${label}: door marker does not touch the room boundary.`);
+                    if (!doorTouchesRoom) {
+                        warnings.push(`${label}: door marker does not touch the room boundary.`);
+                    } else {
+                        const doorTouchesCorridor = corridors.some(corridor =>
+                            finiteRect(corridor) &&
+                            d.x < corridor.x + corridor.w && d.x + d.w > corridor.x &&
+                            d.y < corridor.y + corridor.h && d.y + d.h > corridor.y
+                        );
+                        if (!doorTouchesCorridor) {
+                            warnings.push(`${label}: door is not connected to any corridor.`);
+                        }
+                    }
                 }
             }
         });
