@@ -49,7 +49,10 @@ jobs:
             echo "Valid JSON: $file"
           done < <(find data -type f -name '*.json' -print0)
 
-      - name: Run layout regression tests\n        run: node --test tests/*.test.cjs\n\n      - name: Check JavaScript syntax
+      - name: Run regression tests
+        run: node --test tests/*.test.cjs
+
+      - name: Check JavaScript syntax
         shell: bash
         run: |
           set -euo pipefail
