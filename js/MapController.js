@@ -58,6 +58,11 @@ const MapController = {
             this.componentsData = await loadJSON('components.json');
             this.layoutsData = await loadJSON('layouts.json');
 
+            const configErrors = ConfigValidator.validate(window.baseFramesData || [], this.componentsData, this.layoutsData);
+            if (configErrors.length) {
+                throw new Error('Configuration validation failed:\\n' + configErrors.map(message => '• ' + message).join('\\n'));
+            }
+
             if (!this.componentsData || !this.componentsData.mandatory_rooms ||
                 !this.componentsData.expansion_bays ||
                 !Object.keys(this.componentsData.expansion_bays).length) {
