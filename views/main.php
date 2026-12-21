@@ -57,9 +57,9 @@ $starshipBaseFrames = ShipController::getFramesData();
                 <div class="mb-3">
                     <label class="form-label fw-bold">Layout Archetype <span class="text-danger">*</span></label>
                     <select id="layoutArchetype" class="form-select" required>
-                        <option value="linear">Starship (linear hull)</option>
-                        <option value="compact">Starbase (symmetrical)</option>
-                        <option value="sprawling">Modular (winged / pods)</option>
+                        <option value="linear">Linear Symmetrical</option>
+                        <option value="compact">Cross Shaped</option>
+                        <option value="linear_narrow">Compact Linear</option>
                     </select>
                 </div>
 
@@ -104,6 +104,9 @@ $starshipBaseFrames = ShipController::getFramesData();
                             <input class="form-check-input mt-0" type="checkbox" id="chkShowHull" checked>
                             <label class="form-check-label small" for="chkShowHull">Show Hull</label>
                         </div>
+                        <button id="btnGenerateMap" class="btn btn-info btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Generate the ship interior using the selected options">
+                            <i class="bi bi-magic"></i> Generate Map
+                        </button>
                         <button id="btnRegenerateLayout" class="btn btn-outline-info btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Generate a different room arrangement for the current ship configuration">
                             <i class="bi bi-shuffle"></i> Regenerate Layout
                         </button>
