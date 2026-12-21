@@ -728,6 +728,16 @@ const MapController = {
         }
 
         const selectedBays = bayCheck.selectedKeys;
+        const geometryEntries = bayEntries.filter(entry => entry.quantity > 0);
+        const geometryCheck = GenerationConstraints.validateBayGeometry(
+            frameConfig, geometryEntries, archetype, this.componentsData.expansion_bays
+        );
+        if (!geometryCheck.valid) {
+            const message = 'Room dimensions exceed this frame: ' + geometryCheck.errors.join(' ');
+            $capacity.text('Geometry invalid').removeClass('text-info text-muted').addClass('text-danger');
+            this.showGenerationToast('danger', message, 9000);
+            return;
+        }
         const available = frameConfig.maxBays === 999 ? '∞' : bayCheck.remainingSlots;
         $capacity.text('Available Bays: ' + available)
             .removeClass('text-danger text-muted').addClass('text-info');
