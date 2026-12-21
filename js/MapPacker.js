@@ -349,7 +349,7 @@ const MapPacker = {
                 }
             }
 
-            if (room.door) DoorGeometry.normalizeRoomDoor(room, room.door, clamp);
+            DoorGeometry.normalizeRoomDoors(room, clamp);
             if (Math.abs(room.x - original.x) > 0.01 || Math.abs(room.y - original.y) > 0.01) report.corrected.push(`${label}: repositioned to fit without overlapping.`);
             fixed.insert(room);
         });
@@ -395,8 +395,8 @@ const MapPacker = {
                 errors.push(`${label}: extends outside the rectangular hull frame.`);
             }
             const doorCheck = DoorGeometry.validateRoomDoor(room, corridors, reachableCorridors);
-            if (doorCheck.error) errors.push(`${label}: ${doorCheck.error}`);
-            if (doorCheck.warning) warnings.push(`${label}: ${doorCheck.warning}`);
+            doorCheck.errors.forEach(message => errors.push(`${label}: ${message}`));
+            doorCheck.warnings.forEach(message => warnings.push(`${label}: ${message}`));
         });
 
         for (let i = 0; i < rooms.length; i++) {
