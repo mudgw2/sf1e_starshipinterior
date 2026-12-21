@@ -31,46 +31,14 @@ const MapController = {
     init: async function() {
         if (this.isInitialized) return;
 
-        // Resolve data relative to the application scripts, not the current URL.
-        // This also works when the application is opened through a nested PHP route.
-        const controllerScript = Array.from(document.scripts).find(script =>
-            /(?:^|\/)MapController\.js(?:\?|$)/i.test(script.src)
-        );
-        if (!controllerScript) {
-            throw new Error('MapController.js could not determine the application data directory.');
-        }
-        const dataRoot = new URL('../data/', controllerScript.src);
-
-        const loadJSON = async (filename) => {
-            const url = new URL(filename, dataRoot);
-            const response = await fetch(url.href, { cache: 'no-store', credentials: 'same-origin' });
-            if (!response.ok) {
-                throw new Error(`Could not load ${filename} (HTTP ${response.status}). Check the data directory and web-server permissions.`);
-            }
-            try {
-                return await response.json();
-            } catch (error) {
-                throw new Error(`${filename} is not valid JSON: ${error.message}`);
-            }
-        };
-
         try {
-            this.componentsData = await loadJSON('components.json');
-            this.layoutsData = await loadJSON('layouts.json');
-
-            const configErrors = ConfigValidator.validate(window.baseFramesData || [], this.componentsData, this.layoutsData);
-            if (configErrors.length) {
-                throw new Error('Configuration validation failed:\\n' + configErrors.map(message => '• ' + message).join('\\n'));
-            }
-
-            if (!this.componentsData || !this.componentsData.mandatory_rooms ||
-                !this.componentsData.expansion_bays ||
-                !Object.keys(this.componentsData.expansion_bays).length) {
-                throw new Error('components.json has no expansion_bays component definitions.');
-            }
-            if (!this.layoutsData || !Object.keys(this.layoutsData).length) {
-                throw new Error('layouts.json did not load or contains no layout definitions.');
-            }
+            const configuration = await ConfigDataLoader.load({
+                scriptPattern: /(?:^|\\/)MapController\\.js(?:\\?|$)/i,
+                baseFrames: window.baseFramesData || [],
+                validator: ConfigValidator
+            });
+            this.componentsData = configuration.components;
+            this.layoutsData = configuration.layouts;
 
             this.populateLayoutSelection();
             this.populateBaySelection();
