@@ -65,6 +65,15 @@ const RoomPlacement = {
             ? bounds.y + bounds.h * (ratios[role] ?? 0.52) - room.h / 2
             : null;
 
+        // Radial layouts distribute the first room groups above and below the
+        // communal hub instead of stacking every room around the same midship band.
+        // Side selection in MapPacker supplies the second axis (port/starboard).
+        if (archetype === 'radial_hub' && bounds && role !== 'engineering' && role !== 'cargo') {
+            const band = (context.index || 0) % 4;
+            const radialRatio = [0.27, 0.73, 0.39, 0.61][band];
+            targetY = bounds.y + bounds.h * radialRatio - room.h / 2;
+        }
+
         if (role === 'engineering' && core) {
             targetY = core.y + (core.h - room.h) / 2;
         }
