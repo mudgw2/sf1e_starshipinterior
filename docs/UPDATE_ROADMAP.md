@@ -40,7 +40,8 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [x] Extract stat-block parsing into a standalone tested module.
 - [ ] Extract map navigation and export.
   - [x] Extract pan, zoom, fit-to-viewport, and navigation event binding into MapNavigation.
-  - [ ] Extract PNG and Foundry export actions.
+  - [x] Extract the existing PNG export action into a dedicated module.
+  - [ ] Add/extract a browser-side Foundry export action (the current UI exposes PNG only).
 - [ ] Separate layout generation from UI state.
 - [ ] Preserve current public interfaces during each extraction.
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
@@ -201,3 +202,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Kept existing `MapController` method names as compatibility delegates so existing initialization and UI bindings continue to call the same interface.
 - Added unit tests for zoom clamping and state-preserving zoom calculations.
 - PNG and Foundry export extraction remains a separate follow-up; browser interaction testing is pending.
+
+
+## Patch batch — PNG export extraction
+- Moved PNG rendering, filename creation, download-link handling, and export error reporting into `js/MapExport.js`.
+- Kept `MapController.exportPNG()` as a compatibility delegate and preserved the existing button binding and PNG-only workflow.
+- Added regression tests for filename sanitization and fallback names.
+- The existing Foundry scene endpoint remains server-side; no browser-side Foundry export control currently exists, so no new UI action was invented.
+- Browser download and Foundry import testing remain pending.
