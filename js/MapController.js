@@ -662,28 +662,13 @@ const MapController = {
         $capacity.text('Available Bays: ' + available)
             .removeClass('text-danger text-muted').addClass('text-info');
 
-        let phaseStartedAt = now();
-        const mapData = this.buildLayoutData(
-            selectedFrame, selectedBays, canvasWidth, archetype, this.activeDeck, crewQuartersTier
-        );
-        const layoutMs = now() - phaseStartedAt;
-
-        phaseStartedAt = now();
-        mapData.autoRepair = MapPacker.repairLayout(mapData, MapGeometry.buildWalls.bind(MapGeometry));
-        const repairMs = now() - phaseStartedAt;
-
-        phaseStartedAt = now();
-        mapData.validation = MapPacker.validateLayout(mapData);
-        const validationMs = now() - phaseStartedAt;
-        mapData.generationStats = {
-            layoutMs, repairMs, validationMs, renderMs: 0, totalMs: 0,
-            roomCount: (mapData.rooms || []).length,
-            corridorCount: (mapData.corridors || []).length,
-            wallCount: (mapData.walls || []).length,
-            placementFailureCount: (mapData.placementFailures || []).length,
-            validationErrorCount: (mapData.validation?.errors || []).length,
-            validationWarningCount: (mapData.validation?.warnings || []).length
-        };
+        const mapData = LayoutGeneration.generate({
+            buildLayoutData: (...args) => this.buildLayoutData(...args),
+            buildArgs: [selectedFrame, selectedBays, canvasWidth, archetype, this.activeDeck, crewQuartersTier],
+            repairLayout: data => MapPacker.repairLayout(data, MapGeometry.buildWalls.bind(MapGeometry)),
+            validateLayout: data => MapPacker.validateLayout(data),
+            now
+        });
         this.lastMapData = mapData;
 
         phaseStartedAt = now();
