@@ -233,3 +233,24 @@ select {
 .optional-room-grid .form-check-label { font-size: .82rem; }
 .optional-room-section > small { display: block; margin-top: .45rem; line-height: 1.35; }
 @media (max-width: 575.98px) { .optional-room-grid { grid-template-columns: 1fr; } }
+
+
+/* Map metrics are available on demand so they do not consume map-toolbar space. */
+.map-info-dialog {
+    width: min(34rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: min(80vh, 36rem);
+    padding: 1.1rem;
+    color: #e2e8f0;
+    background: #111827;
+    border: 1px solid #334155 !important;
+    border-radius: .65rem;
+    box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, .55);
+}
+.map-info-dialog::backdrop { background: rgba(2, 6, 23, .72); backdrop-filter: blur(2px); }
+.map-info-dialog .map-info-panel { padding: .25rem 0; background: transparent; }
+.map-info-dialog .map-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
+.map-info-dialog .map-info-grid > div { display: flex; flex-direction: column; gap: .15rem; }
+.map-info-dialog .map-info-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; }
+.map-info-dialog .map-info-grid [data-map-info] { font-size: .9rem; }
+@media (max-width: 420px) { .map-info-dialog .map-info-grid { grid-template-columns: 1fr; } }
