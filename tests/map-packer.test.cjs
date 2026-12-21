@@ -98,3 +98,32 @@ test('layout repair resolves a simple room overlap and preserves valid bounds', 
     const validation = MapPacker.validateLayout(map);
     assert.equal(validation.errors.length, 0, validation.errors.join('; '));
 });
+
+
+test('layout validation warns when a room door does not reach a corridor', () => {
+    const report = MapPacker.validateLayout({
+        frame: { x: 0, y: 0, w: 300, h: 200 },
+        rooms: [{
+            key: 'engineering', label: 'Engineering',
+            x: 10, y: 10, w: 60, h: 50,
+            door: { x: 68, y: 25, w: 6, h: 20, orientation: 'vertical' }
+        }],
+        corridors: [{ x: 150, y: 0, w: 20, h: 200 }],
+        walls: []
+    });
+    assert.ok(report.warnings.some(message => message.includes('not connected to any corridor')));
+});
+
+test('layout validation accepts a door that intersects a corridor', () => {
+    const report = MapPacker.validateLayout({
+        frame: { x: 0, y: 0, w: 300, h: 200 },
+        rooms: [{
+            key: 'engineering', label: 'Engineering',
+            x: 80, y: 20, w: 60, h: 50,
+            door: { x: 137, y: 35, w: 6, h: 20, orientation: 'vertical' }
+        }],
+        corridors: [{ x: 140, y: 0, w: 20, h: 200 }],
+        walls: []
+    });
+    assert.equal(report.warnings.length, 0, report.warnings.join('; '));
+});
