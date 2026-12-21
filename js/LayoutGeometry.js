@@ -64,55 +64,12 @@ const LayoutGeometry = {
             const coreX = fX + Math.floor((frameW - coreW) / 2);
             const coreY = fY + frameH - coreH - gridScale;
 
-            const corridorW = archetype === 'linear_narrow' ? gridScale : 2 * gridScale;
-            const corridorX = fX + Math.floor((frameW - corridorW) / 2);
-            let corridorY, corridorH;
-
-            if (showBridge && showCore) {
-                corridorY = bridgeY + bridgeH;
-                corridorH = Math.max(1, coreY - corridorY);
-            } else if (showBridge) {
-                corridorY = bridgeY + bridgeH;
-                corridorH = Math.max(gridScale, fY + frameH - gridScale - corridorY);
-            } else {
-                corridorY = fY + gridScale;
-                corridorH = Math.max(1, coreY - corridorY);
-            }
-
-            let corridors = [{ x: corridorX, y: corridorY, w: corridorW, h: corridorH }];
-
-            if (archetype === 'radial_hub') {
-                // Sample 3: a broad communal hub at midship. The central spine
-                // intersects this lateral hall, creating a four-way gathering
-                // node without routing narrow branches through room footprints.
-                const hubH = Math.min(4 * gridScale, Math.max(2 * gridScale, Math.floor(corridorH * 0.22)));
-                const hubY = corridorY + Math.floor((corridorH - hubH) / 2);
-                corridors.push({
-                    x: fX + gridScale, y: hubY,
-                    w: frameW - 2 * gridScale, h: hubH
-                });
-            }
-            if (archetype === 'compact') {
-                const crossY = corridorY + Math.floor(corridorH / 2) - gridScale;
-                corridors.push({
-                    x: fX + gridScale,
-                    y: crossY,
-                    w: frameW - 2 * gridScale,
-                    h: 2 * gridScale
-                });
-            }
-            if (archetype === 'sprawling' && frameW >= 14 * gridScale) {
-                const sideW = gridScale;
-                const sideInset = 2 * gridScale;
-                corridors.push({
-                    x: fX + sideInset, y: corridorY + 2 * gridScale,
-                    w: sideW, h: corridorH - 4 * gridScale
-                });
-                corridors.push({
-                    x: fX + frameW - sideInset - sideW, y: corridorY + 2 * gridScale,
-                    w: sideW, h: corridorH - 4 * gridScale
-                });
-            }
+            const strategyGeometry = LayoutStrategies.getCorridors(
+                archetype, { x: fX, y: fY, w: frameW, h: frameH },
+                gridScale, corridorY, corridorH, showBridge, showCore
+            );
+            const mainCorridor = strategyGeometry.main;
+            let corridors = strategyGeometry.corridors;
 
             corridors = options.MapPacker.normalizeCorridors(corridors);
 
@@ -123,7 +80,7 @@ const LayoutGeometry = {
                     key: 'bridge', label: 'BRIDGE',
                     x: bridgeX, y: bridgeY, w: bridgeW, h: bridgeH,
                     door: {
-                        x: corridorX + corridorW / 2 - 10,
+                        x: mainCorridor.x + mainCorridor.w / 2 - 10,
                         y: bridgeY + bridgeH - 3,
                         w: 20, h: 6, orientation: 'horizontal'
                     }
@@ -134,7 +91,7 @@ const LayoutGeometry = {
                     key: 'power_core', label: 'POWER CORE',
                     x: coreX, y: coreY, w: coreW, h: coreH,
                     door: {
-                        x: corridorX + corridorW / 2 - 12,
+                        x: mainCorridor.x + mainCorridor.w / 2 - 12,
                         y: coreY - 6,
                         w: 24, h: 12, orientation: 'horizontal'
                     }
@@ -248,7 +205,6 @@ const LayoutGeometry = {
                 w: frameW - 8,
                 h: Math.max(gridScale, innerBottom - innerTop)
             };
-            const mainCorridor = corridors[0];
             const packed = options.MapPacker.packRooms(
                 toPlace, mainCorridor, bounds, Math.floor(gridScale * 0.35), options.layoutSeed, options.layoutRevision, archetype
             );
