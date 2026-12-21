@@ -220,20 +220,55 @@ const MapGeometry = {
 
     rectInsideHull: function(rect, frame, padX, padY, size, family, archetype) {
         const points = this.getHullPoints(size, family, archetype);
-        if (points.length < 3) return true;
+        if (!points || points.length < 3) return true;
+
         const hullX = frame.x - padX;
         const hullY = frame.y - padY;
         const hullW = frame.w + padX * 2;
         const hullH = frame.h + padY * 2;
-        const steps = 6;
-        for (let ix = 0; ix <= steps; ix++) {
-            for (let iy = 0; iy <= steps; iy++) {
-                const px = rect.x + (rect.w * ix) / steps;
-                const py = rect.y + (rect.h * iy) / steps;
-                if (!this.pointInsideHull(px, py, hullX, hullY, hullW, hullH, points)) {
-                    return false;
-                }
-            }
+        if (![rect.x, rect.y, rect.w, rect.h, hullX, hullY, hullW, hullH].every(Number.isFinite) ||
+            rect.w <= 0 || rect.h <= 0 || hullW <= 0 || hullH <= 0) return false;
+
+        const corners = [
+            { x: rect.x, y: rect.y },
+            { x: rect.x + rect.w, y: rect.y },
+            { x: rect.x + rect.w, y: rect.y + rect.h },
+            { x: rect.x, y: rect.y + rect.h }
+        ];
+        if (!corners.every(point => this.pointInsideHull(point.x, point.y, hullX, hullY, hullW, hullH, points))) {
+            return false;
+        }
+
+        const toWorld = point => ({
+            x: hullX + hullW * point.x / 100,
+            y: hullY + hullH * point.y / 100
+        });
+        const polygon = points.map(toWorld);
+        const insideRectStrict = point =>
+            point.x > rect.x + 1e-8 && point.x < rect.x + rect.w - 1e-8 &&
+            point.y > rect.y + 1e-8 && point.y < rect.y + rect.h - 1e-8;
+
+        // A concave hull can cut through a rectangle even when all four
+        // corners are inside. Reject any hull vertex strictly inside it.
+        if (polygon.some(insideRectStrict)) return false;
+
+        const orientation = (a, b, c) =>
+            (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+        const properIntersection = (a, b, c, d) => {
+            const abC = orientation(a, b, c);
+            const abD = orientation(a, b, d);
+            const cdA = orientation(c, d, a);
+            const cdB = orientation(c, d, b);
+            return ((abC > 1e-8 && abD < -1e-8) || (abC < -1e-8 && abD > 1e-8)) &&
+                ((cdA > 1e-8 && cdB < -1e-8) || (cdA < -1e-8 && cdB > 1e-8));
+        };
+        const edges = [
+            [corners[0], corners[1]], [corners[1], corners[2]],
+            [corners[2], corners[3]], [corners[3], corners[0]]
+        ];
+        for (let i = 0; i < polygon.length; i++) {
+            const a = polygon[i], b = polygon[(i + 1) % polygon.length];
+            if (edges.some(([c, d]) => properIntersection(a, b, c, d))) return false;
         }
         return true;
     },
