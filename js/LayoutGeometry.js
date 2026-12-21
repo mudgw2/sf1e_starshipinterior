@@ -83,15 +83,18 @@ const LayoutGeometry = {
             const rooms = [];
             if (strategyGeometry.hub) {
                 const hub = strategyGeometry.hub;
+                const hubDoors = [
+                    { x: hub.x + hub.w / 2 - 12, y: hub.y - 6, w: 24, h: 12, orientation: 'horizontal' },
+                    { x: hub.x + hub.w / 2 - 12, y: hub.y + hub.h - 6, w: 24, h: 12, orientation: 'horizontal' },
+                    { x: hub.x - 6, y: hub.y + hub.h / 2 - 12, w: 12, h: 24, orientation: 'vertical' },
+                    { x: hub.x + hub.w - 6, y: hub.y + hub.h / 2 - 12, w: 12, h: 24, orientation: 'vertical' }
+                ];
                 rooms.push({
                     key: 'radial_hub',
                     label: 'COMMUNAL HUB',
                     ...hub,
-                    door: {
-                        x: hub.x + hub.w / 2 - 12,
-                        y: hub.y - 6,
-                        w: 24, h: 12, orientation: 'horizontal'
-                    }
+                    door: hubDoors[0],
+                    doors: hubDoors
                 });
             }
 
