@@ -489,3 +489,44 @@ test('crew quarters sizing preserves tier and crew thresholds', () => {
     assert.deepEqual(sizing(80, 'Large', 'luxurious', options), [6, 4]);
     assert.equal(sizing(0, 'Large', 'good', options), null);
 });
+
+
+test('layout geometry builds a basic frame without DOM or controller state', () => {
+    const source = fs.readFileSync(path.join(root, 'js/LayoutGeometry.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\n;globalThis.__LayoutGeometry = LayoutGeometry;', context);
+    const geometry = context.__LayoutGeometry;
+    const result = geometry.buildLayoutData('Scout', [], 900, 'linear', 1, 'good', {
+        getFrameConfig: () => ({
+            grid_width: 10, grid_length: 16, size: 'Small', family: 'light',
+            multiDeck: false, isDrone: true, maxBays: 0, mounts: {},
+            frameName: 'Scout', minCrew: 0, maxCrew: 0
+        }),
+        componentsData: { mandatory_rooms: {}, expansion_bays: {}, frames: {} },
+        activeDeck: 1,
+        bayDeckAffinity: {},
+        crewQuartersGrid: () => null,
+        layoutSeed: 123,
+        layoutRevision: 0,
+        showHull: true,
+        shipName: 'Scout',
+        MapGeometry: {
+            normalizeKey: value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
+            buildWalls: () => [],
+            buildAirlocks: () => ({ airlocks: [], airlockChambers: [], spurs: [] }),
+            buildStorageClosets: () => [],
+            buildWeaponMounts: () => [],
+            computeRequiredHullPadding: (frame, corridors, rooms, size, family, archetype, padX, padY) => ({ padX, padY })
+        },
+        MapPacker: {
+            normalizeCorridors: corridors => corridors,
+            packRooms: () => []
+        }
+    });
+    assert.equal(result.frame.w, 320);
+    assert.equal(result.frame.h, 512);
+    assert.equal(result.rooms.length, 1);
+    assert.equal(result.rooms[0].key, 'bridge');
+    assert.equal(result.canvasDimensions.width >= 320, true);
+    assert.equal(result.showHull, true);
+});
