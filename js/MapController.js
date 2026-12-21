@@ -797,17 +797,15 @@ const MapController = {
 
 
     updateGenerationDiagnostics: function(mapData) {
-        const $status = $('#generationDiagnostics');
-        if (!$status.length) return;
+        const container = document.getElementById('generationToastContainer');
+        if (!container) return;
 
         const issues = [
             ...(mapData.placementFailures || []).map(room => room.label + ': could not be placed.'),
             ...(mapData.autoRepair?.unfixable || []),
             ...(mapData.validation?.errors || [])
         ];
-        // Routine collision-avoidance repositioning is an expected part of
-        // packing, not a user-facing warning. Keep genuine repair/validation
-        // warnings visible.
+        // Routine collision-avoidance repositioning is expected during packing.
         const warnings = [
             ...(mapData.autoRepair?.corrected || []).filter(message =>
                 !/: repositioned to fit without overlapping\.$/i.test(String(message))
@@ -815,22 +813,31 @@ const MapController = {
             ...(mapData.validation?.warnings || [])
         ];
 
-        if (issues.length) {
-            $status
-                .removeClass('d-none alert-success alert-warning')
-                .addClass('alert alert-danger')
-                .text('Layout needs attention: ' + issues.join(' '));
-        } else if (warnings.length) {
-            $status
-                .removeClass('d-none alert-success alert-danger')
-                .addClass('alert alert-warning')
-                .text('Layout generated with notes: ' + warnings.join(' '));
-        } else {
-            $status
-                .removeClass('d-none alert-danger alert-warning')
-                .addClass('alert alert-success')
-                .text('Layout validated: ' + (mapData.rooms || []).length + ' rooms placed; no geometry errors detected.');
-        }
+        const type = issues.length ? 'danger' : warnings.length ? 'warning' : 'success';
+        const message = issues.length
+            ? 'Layout needs attention: ' + issues.join(' ')
+            : warnings.length
+                ? 'Layout generated with notes: ' + warnings.join(' ')
+                : 'Layout validated: ' + (mapData.rooms || []).length + ' rooms placed; no geometry errors detected.';
+
+        container.querySelectorAll('.toast').forEach(toast => toast.remove());
+        const toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-bg-' + type + ' border-0';
+        toast.setAttribute('role', type === 'danger' ? 'alert' : 'status');
+        toast.setAttribute('aria-live', type === 'danger' ? 'assertive' : 'polite');
+        toast.setAttribute('aria-atomic', 'true');
+        toast.innerHTML = '<div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" aria-label="Close"></button></div>';
+        toast.querySelector('.toast-body').textContent = message;
+        toast.querySelector('.btn-close').addEventListener('click', () => {
+            window.clearTimeout(toast._hideTimer);
+            toast.remove();
+        });
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+        toast._hideTimer = window.setTimeout(() => {
+            toast.classList.remove('show');
+            window.setTimeout(() => toast.remove(), 200);
+        }, type === 'danger' ? 9000 : type === 'warning' ? 7000 : 4000);
     },
 
     repairLayout: function(mapData) {
