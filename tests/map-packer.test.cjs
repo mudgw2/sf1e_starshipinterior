@@ -396,3 +396,45 @@ test('layout validation accepts rooms connected through a corridor junction', ()
     });
     assert.equal(report.warnings.length, 0, report.warnings.join('; '));
 });
+
+
+test('layout generation pipeline runs build, repair, and validation in order', () => {
+    const generationSource = fs.readFileSync(path.join(root, 'js/LayoutGeneration.js'), 'utf8');
+    const generationContext = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(generationSource + '\\n;globalThis.__LayoutGeneration = LayoutGeneration;', generationContext);
+    const generation = generationContext.__LayoutGeneration;
+    const calls = [];
+    let clock = 100;
+    const map = {
+        rooms: [{ key: 'bridge' }, { key: 'engineering' }],
+        corridors: [{ x: 0, y: 0, w: 10, h: 20 }],
+        walls: [{ x1: 0, y1: 0, x2: 10, y2: 0 }],
+        placementFailures: []
+    };
+    const result = generation.generate({
+        buildArgs: ['explorer', ['medical_bay']],
+        buildLayoutData: (...args) => { calls.push(['build', ...args]); return map; },
+        repairLayout: value => { calls.push(['repair', value]); return { repaired: 1 }; },
+        validateLayout: value => { calls.push(['validate', value]); return { errors: [], warnings: ['note'] }; },
+        now: () => { clock += 5; return clock; }
+    });
+    assert.deepEqual(calls.map(call => call[0]), ['build', 'repair', 'validate']);
+    assert.deepEqual(calls[0].slice(1), ['explorer', ['medical_bay']]);
+    assert.strictEqual(result, map);
+    assert.deepEqual(result.autoRepair, { repaired: 1 });
+    assert.deepEqual(result.validation, { errors: [], warnings: ['note'] });
+    assert.equal(result.generationStats.layoutMs, 5);
+    assert.equal(result.generationStats.repairMs, 5);
+    assert.equal(result.generationStats.validationMs, 5);
+    assert.equal(result.generationStats.roomCount, 2);
+    assert.equal(result.generationStats.corridorCount, 1);
+    assert.equal(result.generationStats.wallCount, 1);
+    assert.equal(result.generationStats.validationWarningCount, 1);
+});
+
+test('layout generation rejects missing pipeline dependencies', () => {
+    const generationSource = fs.readFileSync(path.join(root, 'js/LayoutGeneration.js'), 'utf8');
+    const generationContext = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(generationSource + '\\n;globalThis.__LayoutGeneration = LayoutGeneration;', generationContext);
+    assert.throws(() => generationContext.__LayoutGeneration.generate({}), /requires buildLayoutData/);
+});
