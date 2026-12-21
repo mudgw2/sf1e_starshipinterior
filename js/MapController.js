@@ -817,6 +817,37 @@ const MapController = {
     },
 
 
+    renderPresentation: function() {
+        if (this._isRendering || !this.lastMapData) return;
+        const $canvas = $('#mapCanvas');
+        if (!$canvas.length) return;
+
+        this._isRendering = true;
+        try {
+            const showHull = this.isShowHullEnabled();
+            const renderCanvas = MapRenderer.renderToCanvas(this.lastMapData, { showHull });
+            const dimensions = this.lastMapData.canvasDimensions;
+            const $wrap = $('<div>').addClass('map-render-wrapper').css({
+                position: 'relative',
+                width: (dimensions.width * this.mapZoom) + 'px',
+                height: (dimensions.height * this.mapZoom) + 'px',
+                minHeight: '100%'
+            });
+            $(renderCanvas).css({
+                transform: `scale(${this.mapZoom})`,
+                transformOrigin: 'top left'
+            });
+            $wrap.append(renderCanvas);
+            $canvas.empty().append($wrap);
+            this.setMapZoom(this.mapZoom);
+        } catch (error) {
+            console.error('Ship map presentation update failed:', error);
+            this.showGenerationToast('danger', 'Map display update failed: ' + (error.message || 'unknown error'), 9000);
+        } finally {
+            this._isRendering = false;
+        }
+    },
+
     showGenerationToast: function(type, message, duration) {
         const container = document.getElementById('generationToastContainer');
         if (!container) return;
