@@ -196,96 +196,59 @@ const MapController = {
     },
 
     parseStatBlock: function() {
-        const text = ($('#statBlockInput').val() || '').trim();
-        if (!text) { alert('Paste a Starfinder starship stat Block first.'); return; }
-
-        let name = '';
-        const nameLabeled = text.match(/(?:^|\n)\s*(?:STARSHIP\s+)?Name[:\s]+([^\n]+)/i);
-        if (nameLabeled) {
-            name = nameLabeled[1].replace(/[(\[].*$/, '').trim();
-        } else {
-            const firstLine = text.split(/\n/).map(l => l.trim()).find(l => l && !/^(TIER|SIZE|SPEED|HP|FRAME)/i.test(l));
-            if (firstLine) name = firstLine.replace(/[(\[].*$/, '').replace(/^#+\s*/, '').trim();
+        const input = ($('#statBlockInput').val() || '').trim();
+        if (!input) {
+            alert('Paste a Starfinder starship stat Block first.');
+            return;
         }
-        if (name && name.length > 2 && name.length < 60) $('#shipName').val(name);
 
-        let frameName = '';
-        const frameMatch = text.match(/(?:Base\s+)?Frame[:\s]+([A-Za-z][A-Za-z0-9 \-']+)/i)
-            || text.match(/\b(Interceptor(?:\s+Drone)?|Pioneer|Probe|Racer|Fighter|Heavy Interceptor|Skiff|Shuttle|Courier|Light Freighter|Light Hauler|Science Vessel|Explorer|Medical Ship|Transport|Oma|Destroyer|Mining Ship|Heavy Freighter|Heavy Hauler|Bulk Freighter|Cruiser|Colony Ship|Carrier|Battleship|Supertanker|Dreadnought|Supercarrier|Base Ship|Ultranought)\b/i);
-        if (frameMatch) frameName = (frameMatch[1] || frameMatch[0]).trim();
+        const parsed = StatBlockParser.parse(input, this.componentsData?.expansion_bays || {});
+        if (parsed.name) $('#shipName').val(parsed.name);
 
-        if (frameName) {
-            const $sel = $('#shipFrame');
+        if (parsed.frameName) {
+            const $select = $('#shipFrame');
+            const frameName = parsed.frameName.toLowerCase();
             let matched = false;
-            $sel.find('option').each(function() {
-                const t = $(this).text().toLowerCase();
-                const v = ($(this).val() || '').toLowerCase();
-                const fn = frameName.toLowerCase();
-                if (t.includes(fn) || v === fn.replace(/\s+/g, '_') || v.startsWith(fn.split(/\s+/)[0])) {
-                    $sel.val($(this).val()); matched = true; return false;
+            $select.find('option').each(function() {
+                const label = $(this).text().toLowerCase();
+                const value = ($(this).val() || '').toLowerCase();
+                if (label.includes(frameName) || value === frameName.replace(/\\s+/g, '_') ||
+                    value.startsWith(frameName.split(/\\s+/)[0])) {
+                    $select.val($(this).val());
+                    matched = true;
+                    return false;
                 }
             });
             if (!matched) {
-                const fw = frameName.split(/\s+/)[0].toLowerCase();
-                $sel.find('option').each(function() {
-                    if (($(this).text().toLowerCase()).includes(fw) || ($(this).val() || '').includes(fw)) {
-                        $sel.val($(this).val()); return false;
+                const firstWord = frameName.split(/\\s+/)[0];
+                $select.find('option').each(function() {
+                    if ($(this).text().toLowerCase().includes(firstWord) ||
+                        ($(this).val() || '').toLowerCase().includes(firstWord)) {
+                        $select.val($(this).val());
+                        return false;
                     }
                 });
             }
         }
 
-        if ($('#crewQuarters').length) {
-            if (/luxurious\s+crew\s+quarters/i.test(text)) $('#crewQuarters').val('luxurious');
-            else if (/good\s+crew\s+quarters/i.test(text)) $('#crewQuarters').val('good');
-            else if (/common\s+crew\s+quarters/i.test(text)) $('#crewQuarters').val('common');
-        }
-
-        let bayText = '';
-        const baySection = text.match(/Expansion\s+Bays?[:\s]*([\s\S]*?)(?=\n\s*(?:Crew|Computer|Defenses|Systems|Weapons|Modifiers|Critical|HP\b|Shields|Speed|Piloting|Tier)\b|$)/i);
-        if (baySection) bayText = baySection[1];
-        else {
-            const single = text.match(/Expansion\s+Bays?[:\s]+([^\n]+)/i);
-            if (single) bayText = single[1];
+        if (parsed.crewQuartersTier && $('#crewQuarters').length) {
+            $('#crewQuarters').val(parsed.crewQuartersTier);
         }
 
         $('#expansionBaysContainer input.room-qty').val(0);
-        if (bayText) {
-            const bayDefs = this.componentsData?.expansion_bays || {};
-            const tokens = bayText.split(/[,\n]/).map(t => t.trim()).filter(Boolean);
-            Object.keys(bayDefs).forEach(key => {
-                const bay = bayDefs[key];
-                const bayName = (bay.name || key).toLowerCase();
-                let total = 0;
-                tokens.forEach(tok => {
-                    const tl = tok.toLowerCase();
-                    if (tl.includes(bayName) || bayName.includes(tl.replace(/\s*[\(×x].*$/, '').trim())) {
-                        const qtyM = tok.match(/(?:[\(×x]\s*)(\d+)(?:\s*\))?/) || tok.match(/^(\d+)\s+/);
-                        total += qtyM ? parseInt(qtyM[1], 10) : 1;
-                    }
-                });
-                if (total === 0) {
-                    const re = new RegExp(bayName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\s*[\\(×x]?\\s*(\\d+))?', 'gi');
-                    let m;
-                    while ((m = re.exec(bayText)) !== null) total += m[1] ? parseInt(m[1], 10) : 1;
-                }
-                if (total > 0) {
-                    const $input = $('#bay_' + key);
-                    if ($input.length) $input.val(total);
-                }
-            });
-        }
+        Object.entries(parsed.bayQuantities).forEach(([key, quantity]) => {
+            const $input = $('#bay_' + key);
+            if ($input.length) $input.val(quantity);
+        });
 
-        const compMatch = text.match(/Complement[:\s]+(\d+)/i);
-        if (compMatch) {
-            const complement = parseInt(compMatch[1], 10);
-            if (/passenger|guest|refugee|troop/i.test(bayText || text)) {
-                const $gq = $('#bay_guest_quarters');
-                if ($gq.length && (parseInt($gq.val(), 10) || 0) === 0) {
-                    $gq.val(1);
+        if (parsed.complement !== null) {
+            if (/passenger|guest|refugee|troop/i.test(parsed.bayText || input)) {
+                const $guestQuarters = $('#bay_guest_quarters');
+                if ($guestQuarters.length && (parseInt($guestQuarters.val(), 10) || 0) === 0) {
+                    $guestQuarters.val(1);
                 }
             }
-            this._parsedComplement = complement;
+            this._parsedComplement = parsed.complement;
         }
 
         this.renderMap();
