@@ -127,3 +127,42 @@ test('layout validation accepts a door that intersects a corridor', () => {
     });
     assert.equal(report.warnings.length, 0, report.warnings.join('; '));
 });
+
+
+test('layout validation checks airlock, closet, and weapon mount geometry', () => {
+    const report = MapPacker.validateLayout({
+        frame: { x: 0, y: 0, w: 300, h: 200 },
+        rooms: [], corridors: [], walls: [],
+        airlocks: [{ x: 1, y: 2, w: 16, h: 10, side: 'bow' }],
+        airlockChambers: [{
+            x: 20, y: 20, w: 28, h: 22, side: 'bow',
+            innerHatch: { x: 29, y: 40, w: 14, h: 4 }
+        }],
+        storageClosets: [{
+            x: 60, y: 20, w: 20, h: 20,
+            door: { x: 78, y: 25, w: 3, h: 10 }
+        }],
+        weaponMounts: [{
+            x: 100, y: 2, w: 12, h: 6, cx: 106, cy: 5,
+            anchorX: 106, anchorY: 5, arc: 'forward', label: 'Light Laser'
+        }]
+    });
+    assert.equal(report.errors.length, 0, report.errors.join('; '));
+    assert.equal(report.warnings.length, 0, report.warnings.join('; '));
+});
+
+test('layout validation reports malformed auxiliary geometry', () => {
+    const report = MapPacker.validateLayout({
+        frame: { x: 0, y: 0, w: 300, h: 200 },
+        rooms: [], corridors: [], walls: [],
+        airlocks: [{ x: 0, y: 0, w: -1, h: 10, side: 'port' }],
+        airlockChambers: [{
+            x: 20, y: 20, w: 28, h: 22,
+            innerHatch: { x: 10, y: 10, w: 0, h: 4 }
+        }],
+        storageClosets: [{ x: 60, y: 20, w: 20, h: 20, door: { x: 1, y: 1, w: 3, h: 10 } }],
+        weaponMounts: [{ x: 100, y: 2, w: 12, h: 6, arc: 'unknown' }]
+    });
+    assert.ok(report.errors.length >= 2, report.errors.join('; '));
+    assert.ok(report.warnings.some(message => message.includes('unknown firing arc')));
+});
