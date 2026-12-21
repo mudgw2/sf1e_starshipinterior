@@ -30,7 +30,12 @@ const MapFoundryExport = {
         if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
         try {
             const mapData = controller.lastMapData;
-            const canvas = MapRenderer.renderToCanvas(mapData, { forExport: true, showHull: controller.isShowHullEnabled() });
+            const canvas = MapRenderer.renderToCanvas(mapData, {
+                forExport: true,
+                showHull: controller.isShowHullEnabled(),
+                showGrid: controller.isShowGridEnabled(),
+                showLabels: controller.isShowRoomLabelsEnabled()
+            });
             const payload = this.buildPayload(mapData, canvas.toDataURL('image/png'));
             const body = new FormData();
             Object.entries(payload).forEach(([key, value]) => body.append(key, String(value)));
