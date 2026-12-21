@@ -1,6 +1,6 @@
 const ConfigDataLoader = {
     load: async function(options = {}) {
-        const scriptPattern = options.scriptPattern || /(?:^|\\/)MapController\\.js(?:\\?|$)/i;
+        const scriptPattern = options.scriptPattern || /(?:^|\/)MapController\.js(?:\?|$)/i;
         const scripts = options.scripts || (typeof document !== 'undefined' ? Array.from(document.scripts) : []);
         const controllerScript = scripts.find(script => scriptPattern.test(script.src || ''));
         if (!controllerScript) {
