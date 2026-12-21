@@ -25,24 +25,7 @@ const DoorGeometry = {
     },
 
     getReachableCorridorIndices: function(corridors, isValidRect) {
-        const reachable = new Set();
-        if (!corridors.length || !isValidRect(corridors[0])) return reachable;
-        const touches = (a, b) =>
-            a.x <= b.x + b.w + 1 && a.x + a.w + 1 >= b.x &&
-            a.y <= b.y + b.h + 1 && a.y + a.h + 1 >= b.y;
-        const queue = [0];
-        reachable.add(0);
-        while (queue.length) {
-            const current = queue.shift();
-            for (let i = 0; i < corridors.length; i++) {
-                if (reachable.has(i) || !isValidRect(corridors[i])) continue;
-                if (touches(corridors[current], corridors[i])) {
-                    reachable.add(i);
-                    queue.push(i);
-                }
-            }
-        }
-        return reachable;
+        return CorridorGeometry.getReachableCorridorIndices(corridors, isValidRect);
     },
 
     validateRoomDoor: function(room, corridors, reachableCorridors) {
