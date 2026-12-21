@@ -382,3 +382,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Applied the same interval subtraction to room-door openings along corridor boundaries, preventing a door marker from being visually backed by a corridor wall.
 - Added focused regression tests for branch junctions, perpendicular crossings, and room-to-corridor door passages.
 - Automated execution and browser rendering remain unverified; inspect the generated map after syncing, especially offset-room connectors and T-junctions.
+
+## Patch batch — corridor union perimeter and side-passage openings
+- Replaced per-rectangle corridor wall drawing with perimeter extraction from the connected corridor union, preventing internal seams from being rendered as walls where corridor rectangles overlap or join.
+- Removed wall segments across flush side passages and perpendicular junctions using geometric edge intersections rather than approximate door-center matching.
+- Door openings are now cut only when the actual door rectangle intersects a corridor perimeter edge, avoiding unrelated projected openings.
+- Added regression cases for flush side branches and overlapping corridor seams.
+- Bumped the WallGeometry script cache token so browsers load the corrected wall builder.
+- Automated test execution and browser rendering remain unverified; inspect offset-room connectors and side branches after syncing.
