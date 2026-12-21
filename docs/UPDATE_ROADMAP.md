@@ -235,3 +235,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Added clipped, size-aware room labels to the Canvas renderer.
 - PNG and Foundry image exports use the current hull, grid, and room-label display settings; the existing export behavior keeps grid lines off for exported images.
 - Browser visual verification remains pending.
+
+
+## Patch batch — live map information panel
+- Added map pixel dimensions and approximate grid dimensions.
+- Added active deck and room, corridor, and wall counts.
+- Added total generation time and layout, repair, validation, and render phase timings.
+- Metrics are populated after map generation and do not trigger additional layout work.
+- Browser verification remains pending.
