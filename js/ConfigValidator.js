@@ -75,7 +75,7 @@ const ConfigValidator = {
             }
         }
 
-        const validHallways = new Set(['spine', 'cross', 'spine_narrow']);
+        const validHallways = new Set(['spine', 'cross', 'spine_narrow', 'hub']);
         const expectedLayouts = ['linear_symmetrical', 'cross_shaped', 'linear_narrow'];
         if (!layouts || typeof layouts !== 'object' || Array.isArray(layouts)) {
             errors.push('layouts.json must contain a layout object.');
