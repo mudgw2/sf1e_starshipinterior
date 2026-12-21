@@ -28,3 +28,14 @@ test('radial hub creates a central communal room and four-way circulation', () =
     assert.ok(radial.corridors.some(c => c.y <= centerY && c.y + c.h >= centerY && c.x < radial.hub.x), 'port approach reaches hub');
     assert.ok(radial.corridors.some(c => c.y <= centerY && c.y + c.h >= centerY && c.x >= radial.hub.x + radial.hub.w), 'starboard approach reaches hub');
 });
+
+
+test('radial hub Power Core entrance aligns with the north-south spine, not a lateral spoke', () => {
+    const frame = { x: 100, y: 50, w: 640, h: 900 };
+    const radial = strategies.getCorridors('radial_hub', frame, 32, 160, 600);
+    const doorX = strategies.getCoreDoorX(radial);
+    const spineCenter = radial.corridors[0].x + radial.corridors[0].w / 2;
+    const lateralCenter = radial.corridors[1].x + radial.corridors[1].w / 2;
+    assert.equal(doorX + 12, spineCenter);
+    assert.notEqual(doorX + 12, lateralCenter);
+});
