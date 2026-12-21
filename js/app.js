@@ -8,41 +8,34 @@ $(document).ready(function() {
             canvas.innerHTML = '';
             const message = document.createElement('div');
             message.className = 'p-4 text-warning';
-            message.textContent = 'The ship map could not initialize: ' + (error && error.message ? error.message : 'required application data or scripts failed to load') + '. Check the browser console and verify that data/components.json and data/layouts.json are accessible.';
+            message.textContent = 'The ship map could not initialize: ' + (error && error.message ? error.message : 'required application data or scripts failed to load') + '. Check data/components.json and data/layouts.json, then reload.';
             canvas.appendChild(message);
         }
     });
 
-    $(document).on('change', '#chkShowHull', function() {
-        MapController.renderMap();
-    });
-
-    $(document).on('change', '#shipFrame', function() {
-        MapController.activeDeck = 1;
-        MapController.renderMap();
-    });
-
-    $(document).on('change', '#layoutArchetype', function() {
-        MapController.renderMap();
-    });
-
-    $(document).on('change', '#crewQuarters', function() {
+    $(document).on('change', '#chkShowHull, #shipFrame, #layoutArchetype, #crewQuarters', function() {
+        if (this.id === 'shipFrame') MapController.activeDeck = 1;
         MapController.renderMap();
     });
 
     $(document).on('change', '#shipName', function() {
-        if (MapController.lastMapData) {
-            MapController.renderMap();
-        }
+        if (MapController.lastMapData) MapController.renderMap();
     });
 });
 
-let resizeTimer;
+// A map render changes the contents and scrollbars of its viewport. Only rerender
+// when the actual browser viewport width changes materially, never on every resize
+// event caused by layout/scrollbar recalculation.
+let resizeTimer = null;
+let lastViewportWidth = window.innerWidth;
 $(window).on('resize', function() {
+    const currentWidth = window.innerWidth;
+    if (Math.abs(currentWidth - lastViewportWidth) < 32) return;
+    lastViewportWidth = currentWidth;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function() {
-        if (typeof MapController !== 'undefined' && typeof MapController.renderMap === 'function') {
+        if (typeof MapController !== 'undefined' && MapController.isInitialized && !MapController._isRendering) {
             MapController.renderMap();
         }
-    }, 150);
+    }, 300);
 });
