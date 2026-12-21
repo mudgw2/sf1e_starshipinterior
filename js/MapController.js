@@ -565,21 +565,36 @@ const MapController = {
             const key = MapGeometry.normalizeKey(r.key);
             if (seen.has(key)) return;
             const colors = MapRenderer.getRoomColor(key);
-            seen.set(key, { label: r.label || key, border: colors.border, fill: colors.fill });
+            seen.set(key, {
+                label: r.label || key,
+                floor: colors.floor || '#0c4a6e',
+                fill: colors.fill || 'rgba(56,189,248,0.12)'
+            });
         });
         $leg.empty();
         if (!seen.size) return;
         seen.forEach(info => {
-            const swatch = $('<span>').css({
+            // Paint the swatch using the same floor + translucent overlay
+            // sequence as MapRenderer.renderToCanvas(), rather than showing
+            // only the translucent overlay color.
+            const swatch = $('<canvas>').attr({ width: 24, height: 24 }).css({
                 display: 'inline-block',
                 width: '12px',
                 height: '12px',
                 borderRadius: '2px',
-                border: '2px solid ' + info.border,
-                background: info.fill,
+                border: '1px solid #1e293b',
                 marginRight: '4px',
                 verticalAlign: 'middle'
             });
+            const swatchContext = swatch[0].getContext('2d');
+            swatchContext.fillStyle = '#0f172a';
+            swatchContext.fillRect(0, 0, 24, 24);
+            swatchContext.globalAlpha = 0.55;
+            swatchContext.fillStyle = info.floor;
+            swatchContext.fillRect(0, 0, 24, 24);
+            swatchContext.globalAlpha = 1;
+            swatchContext.fillStyle = info.fill;
+            swatchContext.fillRect(0, 0, 24, 24);
             const item = $('<span>').addClass('d-inline-flex align-items-center me-2 mb-1 text-light')
                 .append(swatch)
                 .append($('<span>').text(info.label).css({ fontSize: '11px' }));
