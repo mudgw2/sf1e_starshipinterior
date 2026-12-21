@@ -629,7 +629,11 @@ test('door geometry creates, normalizes, and validates room doors', () => {
         r && [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0
     );
     assert.deepEqual([...reachable], [0, 1]);
-    assert.deepEqual(doors.validateRoomDoor(room, corridors, reachable), {});
+    const validDoor = doors.validateRoomDoor(room, corridors, reachable);
+    assert.deepEqual(validDoor.errors, []);
+    assert.deepEqual(validDoor.warnings, []);
+    assert.equal(validDoor.error, null);
+    assert.equal(validDoor.warning, null);
     assert.match(doors.validateRoomDoor(room, [], new Set()).warning, /primary corridor network/);
 });
 
@@ -892,4 +896,22 @@ test('radial hub packing creates varied outward branch corridors', () => {
     assert.ok(packed.corridors.length >= 2, 'radial rooms should receive outward branch corridors');
     assert.ok(packed.corridors.every(c => c.h >= 20), 'branch corridors must support room doors');
     assert.ok(packed.corridors.some(c => c.w >= 32), 'radial branches should extend beyond the spine edge');
+});
+
+
+test('door validation includes a legacy singular door alongside a multi-door list', () => {
+    const room = {
+        x: 0, y: 0, w: 100, h: 100,
+        doors: [{ x: 47, y: -6, w: 12, h: 12, orientation: 'horizontal' }],
+        door: { x: 47, y: 94, w: 12, h: 12, orientation: 'horizontal' }
+    };
+    const allDoors = DoorGeometry.getRoomDoors(room);
+    assert.equal(allDoors.length, 2);
+    const corridors = [
+        { x: 48, y: -20, w: 10, h: 20 },
+        { x: 48, y: 100, w: 10, h: 20 }
+    ];
+    const result = DoorGeometry.validateRoomDoor(room, corridors, new Set([0, 1]));
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.warnings, []);
 });
