@@ -47,7 +47,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
 
 ## Phase 4 — UI and usability
-- [ ] Add expansion-bay search and category filtering.
+- [x] Add expansion-bay search and category filtering.
 - [x] Show available capacity and reject invalid expansion-bay selections.
 - [ ] Add room-label and grid visibility controls.
 - [ ] Show map dimensions, grid dimensions, active deck, and generation diagnostics.
@@ -212,3 +212,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Added regression tests for grid dimensions, wall coordinate scaling, and door markers.
 - Server-side Foundry schema, image path configuration, and import into a live Foundry VTT v14 world remain unverified. The endpoint writes files to the configured Foundry data directory; this patch does not automate copying into a world's `scenes` folder.
 - Browser download and Foundry import testing remain pending.
+
+
+## Patch batch — expansion-bay search and category filtering
+- Added a case-insensitive search field that matches expansion-bay names and keys.
+- Added category filtering for crew, medical, science, engineering, cargo, defense, transport, recreation, and special systems.
+- Kept all bay quantity inputs in the DOM while filtering visibility, so selected quantities are retained when users change filters.
+- Added isolated category and search regression tests.
+- Browser interaction and full automated test execution remain pending.
