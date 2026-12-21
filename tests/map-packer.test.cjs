@@ -803,6 +803,31 @@ test('radial room ranking distributes room groups across upper and lower hub ban
 });
 
 
+test('radial hub adds connected upper and lower cross-aisles without room overlap', () => {
+    const rooms = [
+        { key: 'medical_bay', w: 28, h: 28 },
+        { key: 'science_lab', w: 28, h: 28 },
+        { key: 'utility_room', w: 28, h: 28 },
+        { key: 'cargo_hold', w: 28, h: 28 }
+    ];
+    const spine = { x: 190, y: 0, w: 20, h: 800 };
+    const hub = { key: 'radial_hub', x: 120, y: 320, w: 160, h: 160 };
+    const bounds = { x: 0, y: 0, w: 400, h: 800 };
+    const packed = MapPacker.packRooms([...rooms, hub], spine, bounds, 6, 731, 0, 'radial_hub');
+    const crossAisles = packed.corridors.filter(c =>
+        c.w > 300 && c.h === 32 && (c.y === 256 || c.y === 512)
+    );
+    assert.equal(crossAisles.length, 2, 'radial network should have one upper and one lower cross-aisle');
+    for (const aisle of crossAisles) {
+        assert.ok(aisle.x < spine.x + spine.w && aisle.x + aisle.w > spine.x,
+            'each cross-aisle must intersect the central spine');
+        for (const room of packed) {
+            assert.equal(MapPacker.rectsOverlap(aisle, room, 0), false,
+                room.key + ' must not overlap a reserved cross-aisle');
+        }
+    }
+});
+
 test('radial hub packing creates varied outward branch corridors', () => {
     const rooms = [
         { key: 'medical_bay', w: 28, h: 28 },
