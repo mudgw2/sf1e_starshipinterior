@@ -360,3 +360,39 @@ test('room placement stays deterministic and respects assigned vertical bands', 
         assert.ok(room.y >= bounds.y && room.y + room.h <= bounds.y + bounds.h);
     }
 });
+
+
+test('layout validation warns when a room door reaches only a disconnected corridor', () => {
+    const report = MapPacker.validateLayout({
+        frame: { x: 0, y: 0, w: 400, h: 240 },
+        rooms: [{
+            key: 'science_lab', label: 'Science Lab',
+            x: 250, y: 30, w: 60, h: 50,
+            door: { x: 247, y: 45, w: 6, h: 20, orientation: 'vertical' }
+        }],
+        corridors: [
+            { x: 180, y: 0, w: 24, h: 240 },
+            { x: 260, y: 0, w: 24, h: 120 }
+        ],
+        walls: []
+    });
+    assert.ok(report.warnings.some(message => message.includes('disconnected from the primary corridor network')));
+    assert.ok(report.warnings.some(message => message.includes('does not connect to the primary corridor network')));
+});
+
+test('layout validation accepts rooms connected through a corridor junction', () => {
+    const report = MapPacker.validateLayout({
+        frame: { x: 0, y: 0, w: 400, h: 240 },
+        rooms: [{
+            key: 'science_lab', label: 'Science Lab',
+            x: 250, y: 30, w: 60, h: 50,
+            door: { x: 247, y: 45, w: 6, h: 20, orientation: 'vertical' }
+        }],
+        corridors: [
+            { x: 180, y: 0, w: 24, h: 240 },
+            { x: 190, y: 60, w: 80, h: 24 }
+        ],
+        walls: []
+    });
+    assert.equal(report.warnings.length, 0, report.warnings.join('; '));
+});
