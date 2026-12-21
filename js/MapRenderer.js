@@ -379,16 +379,17 @@ const MapRenderer = {
         });
 
         (mapData.rooms || []).forEach(room => {
-            if (!room.door) return;
-            const d = room.door;
-            ctx.fillStyle = '#f59e0b';
-            ctx.shadowColor = 'rgba(251,191,36,0.6)';
-            ctx.shadowBlur = 4;
-            ctx.fillRect(d.x, d.y, d.w, d.h);
-            ctx.shadowBlur = 0;
-            ctx.strokeStyle = '#b45309';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(d.x, d.y, d.w, d.h);
+            const doors = Array.isArray(room.doors) ? room.doors : (room.door ? [room.door] : []);
+            doors.forEach(d => {
+                ctx.fillStyle = '#f59e0b';
+                ctx.shadowColor = 'rgba(251,191,36,0.6)';
+                ctx.shadowBlur = 4;
+                ctx.fillRect(d.x, d.y, d.w, d.h);
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(d.x, d.y, d.w, d.h);
+            });
         });
 
         (mapData.airlocks || []).forEach(a => {
