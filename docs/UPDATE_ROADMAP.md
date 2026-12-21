@@ -28,7 +28,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 
 ## Phase 2 — Geometry and layout quality
 - [x] Replace sampled hull containment with polygon/rectangle containment checks, including concave-edge intrusion detection.
-- [x] Validate room-to-corridor and door connectivity (door-to-room and door-to-corridor intersection checks).
+- [x] Validate room-to-corridor and door connectivity, including reachability through the primary corridor network.
 - [x] Validate airlock chambers, inner hatches, storage closet doors, and weapon mount geometry/anchors.
 - [x] Cache immutable hull points by unique hull definition for reuse across geometry calculations.
 - [x] Improve packing with a spatial index while preserving deterministic seeded behavior.
@@ -260,3 +260,12 @@ Not yet verified in a live PHP/Apache browser session:
 - Seeded layout revisions retain repeatable variation through their existing phase offset.
 - Added regression coverage for deterministic output, spatial distribution, and hull-bound placement.
 - Browser visual verification and full test execution remain pending.
+
+
+## Patch batch — primary corridor reachability
+- Added a corridor connectivity graph rooted at the primary corridor rectangle.
+- Corridor rectangles are considered connected when they touch or overlap, including perpendicular junctions.
+- Validation now reports corridor segments isolated from the primary network.
+- Room doors must intersect the primary connected corridor component, not merely an unrelated corridor rectangle.
+- Added regression tests for isolated corridors, unreachable room doors, and rooms connected through a junction.
+- Browser visual verification and full automated test execution remain pending.
