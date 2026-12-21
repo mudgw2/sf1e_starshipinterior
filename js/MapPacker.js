@@ -25,7 +25,10 @@ const MapPacker = {
         const occupied = this.createSpatialIndex(128);
         const g = Math.max(gap || 8, 6);
 
-        const isCrewQuarters = r => (r.key || '').toLowerCase() === 'crew_quarters';
+        const isCrewQuarters = r => RoomPlacement.getRoomRole(r) === 'crew';
+        const powerCoreRoom = (rooms || []).find(r => (r.key || '').toLowerCase() === 'power_core') || null;
+        const isNearPowerCore = candidate => isCrewQuarters(candidate) &&
+            RoomPlacement.isWithinClearance(candidate, powerCoreRoom, 48);
         const isNearBridge = (cand, bridge) => {
             if (!bridge) return false;
             const pad = 28;
@@ -84,7 +87,8 @@ const MapPacker = {
             const candidate = { x, y: clampedY, w: room.w, h: room.h };
             if (candidate.x < bounds.x || candidate.x + candidate.w > bounds.x + bounds.w) return false;
             if (candidate.y < bounds.y || candidate.y + candidate.h > bounds.y + bounds.h) return false;
-            if (isCrewQuarters(room) && !allowBridgeAdjacency && isNearBridge(candidate, bridgeRoom)) return false;
+            if (isCrewQuarters(room) && !allowBridgeAdjacency &&
+                (isNearBridge(candidate, bridgeRoom) || isNearPowerCore({ ...candidate, key: room.key }))) return false;
             if (occupied.query(candidate, useGap).some(o => this.rectsOverlap(candidate, o, useGap))) return false;
 
             placed.push({
@@ -100,8 +104,12 @@ const MapPacker = {
         sorted.forEach((room, idx) => {
             const trySides = RoomPlacement.getPreferredSides(room, idx, rev);
 
-            const preferredYs = RoomPlacement.getPreferredVerticalCandidates({
+            let preferredYs = RoomPlacement.getPreferredVerticalCandidates({
                 room, bounds, index: idx, count: n, revision: rev, slotStep, gap: g, isCrewQuarters
+            });
+
+            preferredYs = RoomPlacement.rankCandidates(room, preferredYs, {
+                placedRooms: placed, powerCore: powerCoreRoom, bounds
             });
 
             for (const side of trySides) {
@@ -200,7 +208,8 @@ const MapPacker = {
         const step = Math.max(8, Math.round((mapData.gridScale || 32) * 0.25));
 
         const bridgeRoom = rooms.find(r => (r.key || '').toLowerCase() === 'bridge') || null;
-        const isCrewQuarters = r => (r.key || '').toLowerCase() === 'crew_quarters';
+        const isCrewQuarters = r => RoomPlacement.getRoomRole(r) === 'crew';
+        const powerCoreRoom = rooms.find(r => (r.key || '').toLowerCase() === 'power_core') || null;
         const nearBridge = cand => {
             if (!bridgeRoom) return false;
             const pad = 28;
@@ -231,7 +240,8 @@ const MapPacker = {
             const isAnchor = ['bridge', 'power_core'].includes(room.key);
             const collides = pos => {
                 const candidate = { ...room, ...pos };
-                if (isCrewQuarters(room) && nearBridge(candidate)) return true;
+                if (isCrewQuarters(room) && (nearBridge(candidate) ||
+                    RoomPlacement.isWithinClearance(candidate, powerCoreRoom, 48))) return true;
                 return fixed.query(candidate, 2).some(other => intersects(candidate, other, 2));
             };
             if (collides({ x: room.x, y: room.y })) {
