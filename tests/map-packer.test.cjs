@@ -801,3 +801,19 @@ test('radial room ranking distributes room groups across upper and lower hub ban
     assert.ok(upper[0] < 300, 'first radial group should favor the upper hub band');
     assert.ok(lower[0] > 400, 'second radial group should favor the lower hub band');
 });
+
+
+test('radial hub packing creates varied outward branch corridors', () => {
+    const rooms = [
+        { key: 'medical_bay', w: 28, h: 28 },
+        { key: 'science_lab', w: 28, h: 28 },
+        { key: 'utility_room', w: 28, h: 28 },
+        { key: 'cargo_hold', w: 28, h: 28 }
+    ];
+    const spine = { x: 190, y: 0, w: 20, h: 800 };
+    const hub = { key: 'radial_hub', x: 120, y: 320, w: 160, h: 160 };
+    const packed = MapPacker.packRooms([...rooms, hub], spine, { x: 0, y: 0, w: 400, h: 800 }, 6, 731, 0, 'radial_hub');
+    assert.ok(packed.corridors.length >= 2, 'radial rooms should receive outward branch corridors');
+    assert.ok(packed.corridors.every(c => c.h >= 20), 'branch corridors must support room doors');
+    assert.ok(packed.corridors.some(c => c.w >= 32), 'radial branches should extend beyond the spine edge');
+});
