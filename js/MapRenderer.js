@@ -143,6 +143,40 @@ const MapRenderer = {
                     ctx.strokeRect(x + 6 + i * 26, y + h * 0.55, 20, h * 0.25);
                 }
             }
+        } else if (/optional_(captains_quarters|officer_quarters)/.test(k)) {
+            // Private quarters: bed, bedside unit, and wardrobe.
+            const bedW = Math.min(w * 0.52, 30);
+            const bedH = Math.min(h * 0.58, 42);
+            ctx.strokeRect(x + 7, y + 7, bedW, bedH);
+            ctx.strokeRect(x + 7, y + 7, bedW, 8);
+            ctx.strokeRect(x + w - 18, y + 7, 11, h - 14);
+            ctx.strokeRect(x + w - 22, y + h - 22, 15, 15);
+        } else if (/optional_washroom/.test(k)) {
+            // Compact washroom fixtures: shower, basin, and toilet.
+            const fixture = Math.min(w, h) * 0.32;
+            ctx.strokeRect(x + 6, y + 6, fixture, fixture);
+            ctx.beginPath();
+            ctx.arc(x + w - fixture * 0.65 - 6, y + fixture * 0.55 + 6, fixture * 0.22, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeRect(x + 6, y + h - fixture - 6, fixture, fixture);
+            ctx.beginPath();
+            ctx.arc(x + 6 + fixture / 2, y + h - fixture / 2 - 6, fixture * 0.18, 0, Math.PI * 2);
+            ctx.stroke();
+        } else if (/optional_(utility_room|storage_room)/.test(k)) {
+            // Wall-mounted storage and utility shelving leave the center clear.
+            const shelfW = Math.max(10, w * 0.68);
+            ctx.strokeRect(x + 6, y + 6, shelfW, 10);
+            ctx.strokeRect(x + 6, y + h - 16, shelfW, 10);
+            ctx.beginPath();
+            ctx.moveTo(x + 10, y + 11); ctx.lineTo(x + shelfW + 2, y + 11);
+            ctx.moveTo(x + 10, y + h - 11); ctx.lineTo(x + shelfW + 2, y + h - 11);
+            ctx.stroke();
+        } else if (/optional_observation_lounge/.test(k)) {
+            // Seating faces a broad observation window along the outer wall.
+            ctx.strokeRect(x + w * 0.16, y + 6, w * 0.68, 5);
+            ctx.strokeRect(x + w * 0.2, y + h * 0.42, w * 0.6, h * 0.22);
+            ctx.strokeRect(x + w * 0.25, y + h * 0.7, w * 0.18, h * 0.12);
+            ctx.strokeRect(x + w * 0.57, y + h * 0.7, w * 0.18, h * 0.12);
         } else if (/guest|passenger|recreation|gym|lounge/.test(k)) {
             const bunks = Math.max(1, Math.floor(w / 28));
             for (let i = 0; i < bunks; i++) {
