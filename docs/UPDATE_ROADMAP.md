@@ -1,0 +1,67 @@
+# Starship Interior Generator — Update Roadmap
+
+Branch: `refactor/application-rebuild-2026-12-21`
+
+## Working rules
+- Preserve the existing generator and working UI; refactor incrementally.
+- Do not replace a working subsystem without first documenting its inputs, outputs, and behavior.
+- Each patch must have a narrow scope and a separate commit.
+- Do not claim runtime/browser verification unless it has actually been performed.
+- Every generated layout must report incomplete placement or validation failures; never silently discard requested rooms.
+- Keep dependencies free, pinned, and locally hosted where practical.
+
+## Phase 1 — Reliability and correctness (current)
+### Critical
+- [x] Restore a self-contained, validated Foundry export path without the missing `config/paths.php` dependency.
+- [ ] Verify export behavior against a real Foundry VTT v14 import; confirm image path and scene schema.
+- [ ] Make room placement failures explicit and visible.
+- [ ] Validate generated layouts after repair and report errors/warnings to the user.
+- [ ] Add automated PHP/JSON/JavaScript validation and baseline generation fixtures.
+
+### High
+- [ ] Remove redundant controller routing hooks.
+- [ ] Replace CDN dependencies with locally hosted, pinned free dependencies.
+- [ ] Add configuration validation for frame definitions, component dimensions, bay costs, and layout definitions.
+- [ ] Add generation timing and diagnostic counters.
+- [ ] Prevent repeated full generation for presentation-only changes.
+
+## Phase 2 — Geometry and layout quality
+- [ ] Replace sampled hull containment with robust polygon/rectangle intersection tests.
+- [ ] Validate room-to-corridor and door connectivity.
+- [ ] Validate airlocks, weapon mounts, closets, and corridor intersections.
+- [ ] Cache hull points and reusable geometry per generation.
+- [ ] Improve packing with a spatial index while preserving deterministic seeded behavior.
+- [ ] Report capacity and geometric constraints before expensive generation.
+
+## Phase 3 — Maintainable JavaScript architecture
+- [ ] Extract data loading and validation from MapController.
+- [ ] Extract configuration and stat-block parsing.
+- [ ] Extract map navigation and export.
+- [ ] Separate layout generation from UI state.
+- [ ] Preserve current public interfaces during each extraction.
+- [ ] Add unit tests for packing, geometry, and configuration parsing.
+
+## Phase 4 — UI and usability
+- [ ] Add expansion-bay search and category filtering.
+- [ ] Show used/available capacity and invalid selections.
+- [ ] Add room-label and grid visibility controls.
+- [ ] Show map dimensions, grid dimensions, active deck, and generation diagnostics.
+- [ ] Improve keyboard focus and accessibility.
+- [ ] Keep the viewport-filling desktop layout and responsive smaller-screen behavior.
+
+## Phase 5 — Foundry VTT v14 integration
+- [ ] Verify scene JSON against a v14-created reference scene.
+- [ ] Verify wall coordinates, door states, grid units, image dimensions, and image path.
+- [ ] Add an export validation report.
+- [ ] Test import into a clean Foundry v14 world.
+- [ ] Keep PNG-only export available independently of Foundry export.
+
+## Acceptance criteria
+A patch is complete only when:
+1. PHP files pass `php -l`.
+2. JSON files parse successfully.
+3. JavaScript files pass syntax checks.
+4. A baseline set of ship frames and layouts generates without uncaught errors.
+5. Requested rooms are either placed or explicitly reported as unplaced.
+6. Validation failures are visible and do not masquerade as a successful generation.
+7. Existing PNG export and current UI controls remain functional.
