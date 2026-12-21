@@ -47,7 +47,29 @@ const MapPacker = {
         const bridgeRoom = (rooms || []).find(r => (r.key || '').toLowerCase() === 'bridge') || null;
         const fixedHub = (rooms || []).find(r => (r.key || '').toLowerCase() === 'radial_hub') || null;
         const packableRooms = (rooms || []).filter(r => !['bridge', 'radial_hub'].includes((r.key || '').toLowerCase()));
-        if (fixedHub) occupied.insert(fixedHub);
+        if (fixedHub) {
+            occupied.insert(fixedHub);
+
+            // Add two transverse circulation bands above and below the hub.
+            // They intersect the north/south spine, creating a connected radial
+            // network while leaving the central hub itself unobstructed.
+            const laneWidth = 32;
+            const laneX = bounds.x + laneWidth;
+            const laneW = Math.max(0, bounds.w - laneWidth * 2);
+            const radialLanes = [
+                { x: laneX, y: fixedHub.y - laneWidth * 2, w: laneW, h: laneWidth },
+                { x: laneX, y: fixedHub.y + fixedHub.h + laneWidth, w: laneW, h: laneWidth }
+            ].filter(lane =>
+                lane.w >= corridor.w &&
+                lane.y >= bounds.y &&
+                lane.y + lane.h <= bounds.y + bounds.h &&
+                !(lane.y < fixedHub.y + fixedHub.h && lane.y + lane.h > fixedHub.y)
+            );
+            radialLanes.forEach(lane => {
+                occupied.insert(lane);
+                connectorCorridors.push(lane);
+            });
+        }
 
         // Prevent pathological configurations (notably unlimited-bay frames) from
         // creating thousands of rooms and monopolizing the browser's main thread.
