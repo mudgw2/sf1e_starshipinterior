@@ -155,47 +155,35 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
                         <i class="bi bi-map-fill"></i> Generated Interior Layout
                     </h6>
                     <div class="map-toolbar">
-                        <div id="deckTabs" class="btn-group btn-group-sm d-none" role="group">
-                            <button type="button" class="btn btn-outline-info deck-tab active" data-deck="1">Deck 1 · Command</button>
-                            <button type="button" class="btn btn-outline-info deck-tab" data-deck="2">Deck 2 · Engineering</button>
+                        <div class="map-toolbar-group map-navigation-group" aria-label="Map navigation">
+                            <div id="deckTabs" class="btn-group btn-group-sm d-none" role="group">
+                                <button type="button" class="btn btn-outline-info deck-tab active" data-deck="1">Deck 1 · Command</button>
+                                <button type="button" class="btn btn-outline-info deck-tab" data-deck="2">Deck 2 · Engineering</button>
+                            </div>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Map zoom controls">
+                                <button id="btnMapZoomOut" class="btn btn-outline-secondary" type="button" title="Zoom out" aria-label="Zoom out"><i class="bi bi-dash-lg"></i></button>
+                                <button id="mapZoomLevel" class="btn btn-outline-secondary" type="button" title="Reset to 100% zoom">100%</button>
+                                <button id="btnMapZoomIn" class="btn btn-outline-secondary" type="button" title="Zoom in" aria-label="Zoom in"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                            <button id="btnMapFit" class="btn btn-outline-secondary btn-sm" type="button" title="Fit the entire map in the viewport"><i class="bi bi-arrows-angle-contract me-1"></i>Fit</button>
                         </div>
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Map zoom controls">
-                            <button id="btnMapZoomOut" class="btn btn-outline-secondary" type="button" title="Zoom out" aria-label="Zoom out"><i class="bi bi-dash-lg"></i></button>
-                            <button id="mapZoomLevel" class="btn btn-outline-secondary" type="button" title="Reset to 100% zoom">100%</button>
-                            <button id="btnMapZoomIn" class="btn btn-outline-secondary" type="button" title="Zoom in" aria-label="Zoom in"><i class="bi bi-plus-lg"></i></button>
+                        <div class="map-toolbar-group map-display-group" aria-label="Map display options">
+                            <label class="map-toggle"><input class="form-check-input mt-0" type="checkbox" id="chkShowHull" checked><span>Hull</span></label>
+                            <label class="map-toggle"><input class="form-check-input mt-0" type="checkbox" id="chkShowGrid" checked><span>Grid</span></label>
+                            <label class="map-toggle"><input class="form-check-input mt-0" type="checkbox" id="chkShowRoomLabels" checked><span>Room labels</span></label>
                         </div>
-                        <button id="btnMapFit" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" type="button" title="Fit the entire map in the viewport">
-                            <i class="bi bi-arrows-angle-contract"></i> Fit
-                        </button>
-                        <div class="form-check form-check-inline m-0 d-flex align-items-center gap-1">
-                            <input class="form-check-input mt-0" type="checkbox" id="chkShowHull" checked>
-                            <label class="form-check-label small" for="chkShowHull">Show Hull</label>
+                        <div class="map-toolbar-group map-action-group" aria-label="Map actions">
+                            <button id="btnMapInfo" class="btn btn-outline-secondary btn-sm" type="button" aria-haspopup="dialog" aria-controls="mapInfoDialog"><i class="bi bi-info-circle me-1"></i>Map Info</button>
+                            <button id="btnGenerateMap" class="btn btn-info btn-sm fw-bold" type="button" title="Generate the ship interior using the selected options"><i class="bi bi-magic me-1"></i>Generate Map</button>
+                            <button id="btnRegenerateLayout" class="btn btn-outline-info btn-sm fw-bold" type="button" title="Generate a different room arrangement for the current ship configuration"><i class="bi bi-shuffle me-1"></i>Regenerate</button>
+                            <button id="btnExportFoundry" class="btn btn-outline-success btn-sm fw-bold" type="button" title="Create Foundry scene JSON and map image"><i class="bi bi-box-arrow-up-right me-1"></i>Foundry</button>
+                            <button id="btnExportPNG" class="btn btn-success btn-sm" type="button" title="Download map image"><i class="bi bi-download me-1"></i>PNG</button>
                         </div>
-                        <div class="form-check form-check-inline m-0 d-flex align-items-center gap-1">
-                            <input class="form-check-input mt-0" type="checkbox" id="chkShowGrid" checked>
-                            <label class="form-check-label small" for="chkShowGrid">Grid</label>
-                        </div>
-                        <div class="form-check form-check-inline m-0 d-flex align-items-center gap-1">
-                            <input class="form-check-input mt-0" type="checkbox" id="chkShowRoomLabels" checked>
-                            <label class="form-check-label small" for="chkShowRoomLabels">Room Labels</label>
-                        </div>
-                        <button id="btnGenerateMap" class="btn btn-info btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Generate the ship interior using the selected options">
-                            <i class="bi bi-magic"></i> Generate Map
-                        </button>
-                        <button id="btnRegenerateLayout" class="btn btn-outline-info btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Generate a different room arrangement for the current ship configuration">
-                            <i class="bi bi-shuffle"></i> Regenerate Layout
-                        </button>
-                        <button id="btnExportFoundry" class="btn btn-outline-success btn-sm d-flex align-items-center gap-1 fw-bold" type="button" title="Create Foundry scene JSON and map image">
-                            <i class="bi bi-box-arrow-up-right"></i> Export to Foundry
-                        </button>
-                        <button id="btnExportPNG" class="btn btn-success btn-sm d-flex align-items-center gap-1 fw-bold" type="button">
-                            <i class="bi bi-download"></i> Download PNG
-                        </button>
                     </div>
                 </div>
 
                 <div id="roomLegend" class="d-flex flex-wrap gap-2 mb-2 small text-secondary"></div>
-                <button id="btnMapInfo" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" type="button" aria-haspopup="dialog" aria-controls="mapInfoDialog"><i class="bi bi-info-circle"></i> Map Info</button>
+                <button id="btnMapInfo" class="btn btn-outline-secondary btn-sm" type="button" aria-haspopup="dialog" aria-controls="mapInfoDialog"><i class="bi bi-info-circle"></i> Map Info</button>
                 <dialog id="mapInfoDialog" class="map-info-dialog" aria-labelledby="mapInfoTitle">
                     <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
                         <h6 id="mapInfoTitle" class="text-info m-0"><i class="bi bi-info-circle me-1"></i> Map Information</h6>
