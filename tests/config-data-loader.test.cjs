@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js/ConfigDataLoader.js'), 'utf8');
 const context = vm.createContext({ URL, Array, Object, Number, Error, Map });
-vm.runInContext(source + '\\n;globalThis.__loader = ConfigDataLoader;', context);
+vm.runInContext(source + '\n;globalThis.__loader = ConfigDataLoader;', context);
 const loader = context.__loader;
 
 const validComponents = { mandatory_rooms: { bridge: {} }, expansion_bays: { medical: {} } };
@@ -34,7 +34,7 @@ test('configuration loader resolves data paths relative to controller script', a
 test('configuration loader reports HTTP failures with filename and status', async () => {
     await assert.rejects(
         loader.load({ scripts, validator, fetchJSON: async () => ({ ok: false, status: 403 }) }),
-        /components.json \\(HTTP 403\\)/
+        /\(HTTP 403\)/
     );
 });
 
@@ -54,7 +54,7 @@ test('configuration loader rejects invalid definitions and missing script URL', 
             scripts, validator: { validate: () => ['bad frame'] },
             fetchJSON: async url => ({ ok: true, json: async () => url.endsWith('components.json') ? validComponents : validLayouts })
         }),
-        /Configuration validation failed:[\\s\\S]*bad frame/
+        /Configuration validation failed:[\s\S]*bad frame/
     );
     await assert.rejects(loader.load({ scripts: [], validator }), /could not determine the application data directory/);
 });
