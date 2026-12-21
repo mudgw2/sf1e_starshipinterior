@@ -738,39 +738,39 @@ const MapController = {
         const $container = $('#expansionBaysContainer');
         const $numbers = $container.find('input.room-qty');
 
-        let selectedBays = [];
-        let usedSlots = 0;
-
-        if (frameConfig.maxBays === 0) {
-            $numbers.val(0).prop('disabled', true);
-            $container.addClass('opacity-50 pe-none');
-            $('#bayCapacityStatus').text('Available Bays: 0').removeClass('text-info').addClass('text-muted');
-        } else {
-            $numbers.prop('disabled', false);
-            $container.removeClass('opacity-50 pe-none');
-            $('#bayCapacityStatus').removeClass('text-muted').addClass('text-info');
-            $numbers.each(function() {
-                const rawKey = $(this).attr('data-key');
-                const cost = parseInt($(this).attr('data-cost'), 10) || 1;
-                let qty = parseInt($(this).val(), 10) || 0;
-                let fitted = 0;
-                for (let i = 0; i < qty; i++) {
-                    if (usedSlots + cost <= frameConfig.maxBays) {
-                        usedSlots += cost;
-                        selectedBays.push(rawKey);
-                        fitted++;
-                    } else break;
-                }
-                if (fitted < qty) $(this).val(fitted);
+        const bayEntries = [];
+        $numbers.each(function() {
+            bayEntries.push({
+                key: $(this).attr('data-key'),
+                quantity: $(this).val() === '' ? 0 : Number($(this).val()),
+                cost: Number($(this).attr('data-cost'))
             });
-            const avail = frameConfig.maxBays === 999 ? '∞' : Math.max(0, frameConfig.maxBays - usedSlots);
-            $('#bayCapacityStatus').text(`Available Bays: ${avail}`);
+        });
+
+        const bayCheck = GenerationConstraints.validateBaySelection(frameConfig.maxBays, bayEntries);
+        const $capacity = $('#bayCapacityStatus');
+        if (!bayCheck.valid) {
+            $capacity.text('Capacity invalid: ' + bayCheck.usedSlots + ' / ' + frameConfig.maxBays + ' slots')
+                .removeClass('text-info text-muted').addClass('text-danger');
+            $('#generationDiagnostics')
+                .removeClass('d-none alert-success alert-warning')
+                .addClass('alert alert-danger')
+                .text(bayCheck.errors.join(' '));
+            return;
         }
+
+        const selectedBays = bayCheck.selectedKeys;
+        const usedSlots = bayCheck.usedSlots;
+        const available = frameConfig.maxBays === 999 ? '∞' : bayCheck.remainingSlots;
+        $capacity.text('Available Bays: ' + available)
+            .removeClass('text-danger text-muted').addClass('text-info');
 
         const mapData = this.buildLayoutData(
             selectedFrame, selectedBays, canvasWidth, archetype, this.activeDeck, crewQuartersTier
         );
         mapData.autoRepair = MapPacker.repairLayout(mapData, MapGeometry.buildWalls.bind(MapGeometry));
+        mapData.validation = MapPacker.validateLayout(mapData);
+        this.updateGenerationDiagnostics(mapData);
         this.lastMapData = mapData;
 
         const renderCanvas = MapRenderer.renderToCanvas(mapData, { showHull: mapData.showHull });
