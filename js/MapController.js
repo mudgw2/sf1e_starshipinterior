@@ -46,6 +46,7 @@ const MapController = {
             this.bindExport();
             this.bindMapNavigation();
             this.bindPresentationControls();
+            this.bindMapInfoControls();
             this.bindStatBlockParser();
             this.bindDeckControls();
             this.bindRegenerateControl();
@@ -92,6 +93,22 @@ const MapController = {
     bindPresentationControls: function() {
         $(document).off('change.mapPresentation', '#chkShowHull, #chkShowGrid, #chkShowRoomLabels')
             .on('change.mapPresentation', '#chkShowHull, #chkShowGrid, #chkShowRoomLabels', () => this.renderPresentation());
+    },
+
+    bindMapInfoControls: function() {
+        const dialog = document.getElementById('mapInfoDialog');
+        if (!dialog) return;
+        $(document).off('click.mapInfo', '#btnMapInfo').on('click.mapInfo', '#btnMapInfo', () => {
+            if (typeof dialog.showModal === 'function') dialog.showModal();
+            else dialog.setAttribute('open', '');
+        });
+        $(document).off('click.mapInfo', '#btnCloseMapInfo').on('click.mapInfo', '#btnCloseMapInfo', () => {
+            if (typeof dialog.close === 'function') dialog.close();
+            else dialog.removeAttribute('open');
+        });
+        dialog.addEventListener('click', event => {
+            if (event.target === dialog && typeof dialog.close === 'function') dialog.close();
+        });
     },
 
     bindPanEvents: function() {
@@ -502,7 +519,7 @@ const MapController = {
             const target = panel.querySelector('[data-map-info="' + key + '"]');
             if (target) target.textContent = String(value);
         });
-        panel.classList.remove('d-none');
+
     },
 
     updateGenerationDiagnostics: function(mapData) {
