@@ -37,7 +37,7 @@ const ConfigDataLoader = {
 
         const errors = validator.validate(options.baseFrames || [], components, layouts);
         if (errors.length) {
-            throw new Error('Configuration validation failed:\\n' + errors.map(message => '• ' + message).join('\\n'));
+            throw new Error('Configuration validation failed:\n' + errors.map(message => '• ' + message).join('\n'));
         }
         if (!components || !components.mandatory_rooms || !components.expansion_bays ||
             !Object.keys(components.expansion_bays).length) {
