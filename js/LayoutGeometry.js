@@ -1,12 +1,9 @@
 const LayoutGeometry = {
     optionalRoomDefinitions: {
-        meeting_room: { label: 'MEETING ROOM', width: 2, length: 2 },
         galley: { label: 'GALLEY', width: 2, length: 2 },
         mess_hall: { label: 'MESS HALL', width: 2, length: 2 },
-        lounge: { label: 'LOUNGE', width: 2, length: 2 },
         captains_quarters: { label: "CAPTAIN'S QUARTERS", width: 2, length: 4 },
         officer_quarters: { label: 'OFFICER QUARTERS', width: 2, length: 4 },
-        guest_quarters: { label: 'GUEST QUARTERS', width: 2, length: 4 },
         washroom: { label: 'WASHROOM', width: 2, length: 2 },
         utility_room: { label: 'UTILITY ROOM', width: 2, length: 2 },
         storage_room: { label: 'STORAGE ROOM', width: 2, length: 2 },
