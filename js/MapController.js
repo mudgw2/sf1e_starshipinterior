@@ -212,15 +212,15 @@ const MapController = {
             $select.find('option').each(function() {
                 const label = $(this).text().toLowerCase();
                 const value = ($(this).val() || '').toLowerCase();
-                if (label.includes(frameName) || value === frameName.replace(/\\s+/g, '_') ||
-                    value.startsWith(frameName.split(/\\s+/)[0])) {
+                if (label.includes(frameName) || value === frameName.replace(/\s+/g, '_') ||
+                    value.startsWith(frameName.split(/\s+/)[0])) {
                     $select.val($(this).val());
                     matched = true;
                     return false;
                 }
             });
             if (!matched) {
-                const firstWord = frameName.split(/\\s+/)[0];
+                const firstWord = frameName.split(/\s+/)[0];
                 $select.find('option').each(function() {
                     if ($(this).text().toLowerCase().includes(firstWord) ||
                         ($(this).val() || '').toLowerCase().includes(firstWord)) {
