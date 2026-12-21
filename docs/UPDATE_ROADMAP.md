@@ -340,3 +340,12 @@ Not yet verified in a live PHP/Apache browser session:
 - Preserved MapPacker methods as compatibility delegates and retained the existing packing orchestration/fallback scans.
 - Added focused regression tests for spatial lookup, overlap boundaries, candidate ordering, and aft crew-quarter preference.
 - Automated tests and browser layout verification remain pending.
+
+
+## Patch batch — semantic room placement weighting
+- Added deterministic placement roles for cargo, engineering, and crew quarters.
+- Cargo holds prefer clustering around previously placed cargo rooms.
+- Engineering rooms prefer the power core's vertical position.
+- Crew quarters target the hull's vertical center and maintain a 48-pixel clearance from the power core during initial packing and repair; bridge clearance remains.
+- Added focused regression tests for room roles, cargo grouping, engineering proximity, crew centralization, and power-core clearance.
+- Preferences remain subject to hull dimensions, collision checks, and corridor-side placement constraints.
