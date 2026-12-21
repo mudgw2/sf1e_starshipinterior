@@ -269,22 +269,38 @@ const MapController = {
             return;
         }
         $container.empty();
-        Object.keys(bays).sort().forEach(key => {
-            const bay = bays[key];
-            const minGrid = bay.min_grid || [2, 2];
-            const costSlots = bay.bays_required || 1;
-            const $div = $('<div>').addClass('mb-2 d-flex align-items-center justify-content-between pe-2');
-            const $left = $('<div>').addClass('d-flex align-items-center flex-grow-1');
-            const $num = $('<input>').addClass('form-control form-control-sm room-qty ms-1').attr({
-                type: 'number', min: 0, max: 99, value: 0, id: 'bay_' + key,
-                'data-key': key, 'data-cost': costSlots
-            }).css({ width: '65px' });
-            const $label = $('<label>').addClass('form-check-label text-light ms-2 text-truncate')
-                .attr('for', 'bay_' + key).text(`${bay.name || key} (${minGrid[0]}×${minGrid[1]})`);
-            $left.append($num, $label);
-            $div.append($left, $('<span>').addClass('badge bg-secondary ms-2').text(`${costSlots} ${costSlots > 1 ? 'Slots' : 'Slot'}`));
-            $container.append($div);
-        });
+        Object.keys(bays).sort((a, b) => String(bays[a].name || a).localeCompare(String(bays[b].name || b)))
+            .forEach(key => {
+                const bay = bays[key];
+                const minGrid = bay.min_grid || [2, 2];
+                const costSlots = bay.bays_required || 1;
+                const category = BayCatalog.categoryFor(key);
+                const $div = $('<div>').addClass('bay-option mb-2 d-flex align-items-center justify-content-between pe-2')
+                    .attr({ 'data-bay-key': key, 'data-category': category, 'data-search': (key + ' ' + (bay.name || key)).toLowerCase() });
+                const $left = $('<div>').addClass('d-flex align-items-center flex-grow-1');
+                const $num = $('<input>').addClass('form-control form-control-sm room-qty ms-1').attr({
+                    type: 'number', min: 0, max: 99, value: 0, id: 'bay_' + key,
+                    'data-key': key, 'data-cost': costSlots
+                }).css({ width: '65px' });
+                const $label = $('<label>').addClass('form-check-label text-light ms-2 text-truncate')
+                    .attr('for', 'bay_' + key).text(`${bay.name || key} (${minGrid[0]}×${minGrid[1]})`);
+                $left.append($num, $label);
+                $div.append($left, $('<span>').addClass('badge bg-secondary ms-2').text(`${costSlots} ${costSlots > 1 ? 'Slots' : 'Slot'}`));
+                $container.append($div);
+            });
+        const applyFilters = () => {
+            const query = $('#baySearch').val() || '';
+            const category = $('#bayCategory').val() || 'all';
+            $container.find('.bay-option').each(function() {
+                const key = $(this).attr('data-bay-key');
+                const definition = bays[key];
+                $(this).toggle(BayCatalog.matches(key, definition, query, category));
+            });
+        };
+        $('#baySearch').off('input.bayFilter').on('input.bayFilter', applyFilters);
+        $('#bayCategory').off('change.bayFilter').on('change.bayFilter', applyFilters);
+        this._applyBayFilters = applyFilters;
+        applyFilters();
         $container.off('change.roomQty').on('change.roomQty', 'input.room-qty', () => this.renderMap());
     },
 
