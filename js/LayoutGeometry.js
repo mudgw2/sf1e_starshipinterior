@@ -81,6 +81,19 @@ const LayoutGeometry = {
             corridors = options.MapPacker.normalizeCorridors(corridors);
 
             const rooms = [];
+            if (strategyGeometry.hub) {
+                const hub = strategyGeometry.hub;
+                rooms.push({
+                    key: 'radial_hub',
+                    label: 'COMMUNAL HUB',
+                    ...hub,
+                    door: {
+                        x: hub.x + hub.w / 2 - 12,
+                        y: hub.y - 6,
+                        w: 24, h: 12, orientation: 'horizontal'
+                    }
+                });
+            }
 
             if (showBridge) {
                 rooms.push({
@@ -98,7 +111,7 @@ const LayoutGeometry = {
                     key: 'power_core', label: 'POWER CORE',
                     x: coreX, y: coreY, w: coreW, h: coreH,
                     door: {
-                        x: mainCorridor.x + mainCorridor.w / 2 - 12,
+                        x: (archetype === 'radial_hub' ? (strategyGeometry.corridors[1].x + strategyGeometry.corridors[1].w / 2) : (mainCorridor.x + mainCorridor.w / 2)) - 12,
                         y: coreY - 6,
                         w: 24, h: 12, orientation: 'horizontal'
                     }
