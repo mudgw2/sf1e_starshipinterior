@@ -410,6 +410,56 @@ const MapPacker = {
             }
         });
 
+        const auxiliaryRect = (rect, label) => {
+            if (!finiteRect(rect)) {
+                errors.push(`${label} has invalid position or dimensions.`);
+                return false;
+            }
+            return true;
+        };
+        (mapData.airlocks || []).forEach((airlock, i) => {
+            auxiliaryRect(airlock, `Airlock ${airlock.side || i + 1}`);
+        });
+        (mapData.airlockChambers || []).forEach((chamber, i) => {
+            const label = `Airlock chamber ${chamber.side || i + 1}`;
+            if (!auxiliaryRect(chamber, label)) return;
+            if (chamber.innerHatch) {
+                const hatch = chamber.innerHatch;
+                if (![hatch.x, hatch.y, hatch.w, hatch.h].every(Number.isFinite) || hatch.w <= 0 || hatch.h <= 0) {
+                    errors.push(`${label} has invalid inner hatch geometry.`);
+                } else {
+                    const touches = hatch.x <= chamber.x + chamber.w + 2 && hatch.x + hatch.w >= chamber.x - 2 &&
+                        hatch.y <= chamber.y + chamber.h + 2 && hatch.y + hatch.h >= chamber.y - 2;
+                    if (!touches) warnings.push(`${label} inner hatch does not touch the chamber boundary.`);
+                }
+            }
+        });
+        (mapData.storageClosets || []).forEach((closet, i) => {
+            const label = `Storage closet ${i + 1}`;
+            if (!auxiliaryRect(closet, label)) return;
+            if (closet.door) {
+                const door = closet.door;
+                if (![door.x, door.y, door.w, door.h].every(Number.isFinite) || door.w <= 0 || door.h <= 0) {
+                    errors.push(`${label} has invalid door geometry.`);
+                } else {
+                    const touches = door.x <= closet.x + closet.w + 2 && door.x + door.w >= closet.x - 2 &&
+                        door.y <= closet.y + closet.h + 2 && door.y + door.h >= closet.y - 2;
+                    if (!touches) warnings.push(`${label} door does not touch the closet boundary.`);
+                }
+            }
+        });
+        (mapData.weaponMounts || []).forEach((mount, i) => {
+            const label = `Weapon mount ${mount.label || i + 1}`;
+            if (!auxiliaryRect(mount, label)) return;
+            if (!Number.isFinite(mount.cx) || !Number.isFinite(mount.cy) ||
+                !Number.isFinite(mount.anchorX) || !Number.isFinite(mount.anchorY)) {
+                warnings.push(`${label} has incomplete hull anchor coordinates.`);
+            }
+            if (!['forward', 'aft', 'port', 'starboard', 'turret'].includes(mount.arc)) {
+                warnings.push(`${label} has an unknown firing arc.`);
+            }
+        });
+
         return { errors, warnings, total: errors.length + warnings.length };
     }
 };
