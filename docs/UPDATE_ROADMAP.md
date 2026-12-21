@@ -14,16 +14,16 @@ Branch: `refactor/application-rebuild-2026-12-21`
 ### Critical
 - [x] Restore a self-contained, validated Foundry export path without the missing `config/paths.php` dependency.
 - [ ] Verify export behavior against a real Foundry VTT v14 import; confirm image path and scene schema.
-- [ ] Make room placement failures explicit and visible.
-- [ ] Validate generated layouts after repair and report errors/warnings to the user.
+- [x] Make room placement failures explicit and visible.
+- [x] Validate generated layouts after repair and report errors/warnings to the user.
 - [ ] Add automated PHP/JSON/JavaScript validation and baseline generation fixtures.
 
 ### High
-- [ ] Remove redundant controller routing hooks.
+- [x] Remove redundant controller routing hooks.
 - [ ] Replace CDN dependencies with locally hosted, pinned free dependencies.
 - [ ] Add configuration validation for frame definitions, component dimensions, bay costs, and layout definitions.
 - [ ] Add generation timing and diagnostic counters.
-- [ ] Prevent repeated full generation for presentation-only changes.
+- [ ] Prevent repeated full generation for presentation-only changes. (planned; requires separate render-state refactor)
 
 ## Phase 2 — Geometry and layout quality
 - [ ] Replace sampled hull containment with robust polygon/rectangle intersection tests.
@@ -65,3 +65,19 @@ A patch is complete only when:
 5. Requested rooms are either placed or explicitly reported as unplaced.
 6. Validation failures are visible and do not masquerade as a successful generation.
 7. Existing PNG export and current UI controls remain functional.
+
+## Patch batch — 2026-12-21
+Implemented on the refactor branch:
+- Added configurable export paths, defaulting to the system temporary directory outside the web root.
+- Hardened Foundry export input validation, image MIME verification, wall validation, output directory checks, and atomic file writes.
+- Added JSON error responses and appropriate HTTP status codes to the export route.
+- Removed the duplicate frame-controller routing hook.
+- Preserved the room packer's array return contract while attaching an `unplacedRooms` diagnostic list.
+- Added visible generation diagnostics for unplaced rooms, unfixable repairs, validation errors, and warnings.
+- Removed the unused html2canvas CDN script; PNG export already uses the native Canvas API.
+
+Not yet verified in a live PHP/Apache browser session:
+- PHP syntax and filesystem permissions.
+- Actual Foundry VTT v14 scene import.
+- Browser generation behavior across all frames and layouts.
+- Whether existing consumers rely on a specific export output directory. Configure `STARSHIP_FOUNDRY_DATA_DIR` and `STARSHIP_EXPORTS_DIR` if required.
