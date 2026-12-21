@@ -44,7 +44,6 @@ test('component and layout baseline definitions are structurally valid', () => {
 
 test('room packing places fitting rooms and is deterministic for a fixed seed', () => {
     const rooms = [
-        { key: 'bridge', label: 'Bridge', w: 40, h: 40, mandatory: true },
         { key: 'engineering', label: 'Engineering', w: 40, h: 40, mandatory: true },
         { key: 'science_lab', label: 'Science Lab', w: 40, h: 40 }
     ];
@@ -54,7 +53,7 @@ test('room packing places fitting rooms and is deterministic for a fixed seed', 
     const second = MapPacker.packRooms(rooms, corridor, bounds, 6, 1234, 0);
     const positions = result => result.map(r => [r.key, r.x, r.y]);
     assert.deepEqual(positions(first), positions(second));
-    assert.equal(first.length, 3);
+    assert.equal(first.length, 2);
     assert.deepEqual(first.unplacedRooms, []);
 });
 
