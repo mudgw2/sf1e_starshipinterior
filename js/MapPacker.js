@@ -27,8 +27,11 @@ const MapPacker = {
 
         const isCrewQuarters = r => RoomPlacement.getRoomRole(r) === 'crew';
         const powerCoreRoom = (rooms || []).find(r => (r.key || '').toLowerCase() === 'power_core') || null;
-        const isNearPowerCore = candidate => isCrewQuarters(candidate) &&
-            RoomPlacement.isWithinClearance(candidate, powerCoreRoom, 48);
+        const isNearPowerCore = candidate => {
+            if (!isCrewQuarters(candidate)) return false;
+            const placedCore = placed.find(r => (r.key || '').toLowerCase() === 'power_core');
+            return RoomPlacement.isWithinClearance(candidate, placedCore || powerCoreRoom, 48);
+        };
         const isNearBridge = (cand, bridge) => {
             if (!bridge) return false;
             const pad = 28;
@@ -87,8 +90,8 @@ const MapPacker = {
             const candidate = { x, y: clampedY, w: room.w, h: room.h };
             if (candidate.x < bounds.x || candidate.x + candidate.w > bounds.x + bounds.w) return false;
             if (candidate.y < bounds.y || candidate.y + candidate.h > bounds.y + bounds.h) return false;
-            if (isCrewQuarters(room) && !allowBridgeAdjacency &&
-                (isNearBridge(candidate, bridgeRoom) || isNearPowerCore({ ...candidate, key: room.key }))) return false;
+            if (isCrewQuarters(room) && isNearPowerCore({ ...candidate, key: room.key })) return false;
+            if (isCrewQuarters(room) && !allowBridgeAdjacency && isNearBridge(candidate, bridgeRoom)) return false;
             if (occupied.query(candidate, useGap).some(o => this.rectsOverlap(candidate, o, useGap))) return false;
 
             placed.push({
@@ -109,7 +112,9 @@ const MapPacker = {
             });
 
             preferredYs = RoomPlacement.rankCandidates(room, preferredYs, {
-                placedRooms: placed, powerCore: powerCoreRoom, bounds
+                placedRooms: placed,
+                powerCore: placed.find(r => (r.key || '').toLowerCase() === 'power_core') || powerCoreRoom,
+                bounds
             });
 
             for (const side of trySides) {
