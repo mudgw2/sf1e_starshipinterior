@@ -49,7 +49,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 ## Phase 4 — UI and usability
 - [x] Add expansion-bay search and category filtering.
 - [x] Show available capacity and reject invalid expansion-bay selections.
-- [ ] Add room-label and grid visibility controls.
+- [x] Add room-label and grid visibility controls.
 - [ ] Show map dimensions, grid dimensions, active deck, and generation diagnostics.
 - [ ] Improve keyboard focus and accessibility.
 - [ ] Keep the viewport-filling desktop layout and responsive smaller-screen behavior.
@@ -227,3 +227,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Kept the borderless interface styling; focus visibility uses an outline and soft halo rather than restoring control borders.
 - Mouse-only focus does not receive the keyboard indicator.
 - Keyboard navigation and screen-reader behavior still require browser verification.
+
+
+## Patch batch — map display controls
+- Added independent Grid and Room Labels checkboxes beside the existing hull visibility control.
+- Visibility changes redraw the existing map presentation without rebuilding room placement or geometry.
+- Added clipped, size-aware room labels to the Canvas renderer.
+- PNG and Foundry image exports use the current hull, grid, and room-label display settings; the existing export behavior keeps grid lines off for exported images.
+- Browser visual verification remains pending.
