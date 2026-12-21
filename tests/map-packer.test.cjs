@@ -778,15 +778,15 @@ test('sample-inspired archetypes rank cargo and communal spaces in distinct zone
     const bounds = { x: 0, y: 0, w: 400, h: 400 };
     const cargoRoom = { key: 'cargo_hold', w: 64, h: 40 };
     const socialRoom = { key: 'optional_mess_hall', w: 64, h: 40 };
-    const cargoCandidates = [240, 280, 320];
+    const cargoCandidates = [280, 300, 320];
     const linearCargo = RoomPlacement.rankCandidates(cargoRoom, cargoCandidates, { bounds, archetype: 'linear' });
     const freighterCargo = RoomPlacement.rankCandidates(cargoRoom, cargoCandidates, { bounds, archetype: 'freighter_zoning' });
-    assert.equal(linearCargo[0], 320);
+    assert.equal(linearCargo[0], 300);
     assert.equal(freighterCargo[0], 320);
 
-    const socialCandidates = [100, 160, 200, 240, 280];
+    const socialCandidates = [120, 140, 180, 220, 260];
     const linearSocial = RoomPlacement.rankCandidates(socialRoom, socialCandidates, { bounds, archetype: 'linear' });
     const radialSocial = RoomPlacement.rankCandidates(socialRoom, socialCandidates, { bounds, archetype: 'radial_hub' });
-    assert.equal(linearSocial[0], 160);
-    assert.equal(radialSocial[0], 200);
+    assert.equal(linearSocial[0], 120);
+    assert.equal(radialSocial[0], 180);
 });
