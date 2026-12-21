@@ -27,7 +27,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [x] Prevent repeated full generation for presentation-only changes (hull visibility and viewport resize).
 
 ## Phase 2 — Geometry and layout quality
-- [ ] Replace sampled hull containment with robust polygon/rectangle intersection tests.
+- [x] Replace sampled hull containment with polygon/rectangle containment checks, including concave-edge intrusion detection.
 - [x] Validate room-to-corridor and door connectivity (door-to-room and door-to-corridor intersection checks).
 - [x] Validate airlock chambers, inner hatches, storage closet doors, and weapon mount geometry/anchors.
 - [x] Cache immutable hull points by unique hull definition for reuse across geometry calculations.
@@ -163,3 +163,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Froze cached arrays and their point objects to prevent one geometry operation from corrupting later calculations that share the cache.
 - Added regression coverage for cache reuse, immutability, and separation of different hull definitions.
 - Browser profiling remains pending; this removes repeated path parsing but does not claim a measured frame-time improvement.
+
+
+## Patch batch — polygon-based hull containment
+- Replaced the 7×7 sampled rectangle test with four-corner polygon containment plus polygon-edge intersection checks.
+- Detects concave hull vertices and edges intruding into a rectangle even when its corners are inside the hull.
+- Rejects invalid/non-positive rectangle and hull dimensions.
+- Added regression tests for concave-notch rejection and valid convex containment.
+- Browser generation across all frame families and layouts remains pending.
