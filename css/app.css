@@ -175,3 +175,24 @@ select {
         max-height: none;
     }
 }
+
+
+/* Keyboard accessibility: retain the borderless visual design while providing
+   a high-contrast focus indicator for keyboard and assistive-technology users. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, .22) !important;
+    position: relative;
+    z-index: 5;
+}
+
+/* Keep controls legible when focused without relying on Bootstrap's removed borders. */
+:where(.form-control, .form-select, .form-check-input):focus-visible {
+    outline: 2px solid #7dd3fc !important;
+    outline-offset: 2px !important;
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus:not(:focus-visible) {
+    outline: none;
+}
