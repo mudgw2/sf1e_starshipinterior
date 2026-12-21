@@ -43,6 +43,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
   - [x] Extract the existing PNG export action into a dedicated module.
   - [x] Add/extract a browser-side Foundry export action alongside PNG export.
 - [x] Extract the build/repair/validation generation pipeline into a dedicated module, keeping UI state and rendering in MapController.
+- [x] Extract frame metadata resolution and crew-quarter sizing into a dedicated tested module.
 - [x] Preserve current public interfaces during each extraction.
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
 
@@ -277,3 +278,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Preserved the existing `buildLayoutData()` method and map-data return shape; the controller now supplies callbacks and arguments to the extracted pipeline.
 - Added regression tests for phase ordering, metrics, returned map data, and required dependencies.
 - Browser generation and full automated test execution remain pending.
+
+
+## Patch batch — frame configuration extraction
+- Added `js/FrameConfiguration.js` to resolve frame metadata, grid dimensions, expansion-bay capacity, frame family, deck count, crew limits, mounts, and drone status.
+- Moved crew-quarter grid sizing and tier adjustments into the same pure module.
+- Kept `MapController.getFrameConfig()` and `crewQuartersGrid()` as compatibility delegates; existing callers and `buildLayoutData()` retain their interfaces.
+- Added regression coverage for component grid overrides, frame defaults, unlimited bay capacity, drone detection, and crew-quarter sizing thresholds.
+- Browser generation and automated test execution remain pending.
