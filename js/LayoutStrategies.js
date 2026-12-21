@@ -10,7 +10,7 @@ const LayoutStrategies = {
         if (archetype === 'freighter_zoning') {
             // Commercial freighters use an offset circulation spine. This
             // creates a broad cargo/service side and a narrower habitation side.
-            const offset = Math.round(frame.w * 0.11);
+            const offset = Math.min(gridScale, Math.round(frame.w * 0.06));
             main = { ...main, x: centeredX + offset };
             corridors[0] = main;
         } else if (archetype === 'radial_hub') {
