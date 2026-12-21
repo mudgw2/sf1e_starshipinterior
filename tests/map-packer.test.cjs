@@ -803,6 +803,57 @@ test('radial room ranking distributes room groups across upper and lower hub ban
 });
 
 
+test('radial hub validates every doorway and reports disconnected entrances', () => {
+    const room = {
+        key: 'radial_hub', x: 100, y: 100, w: 160, h: 160,
+        doors: [
+            { x: 168, y: 94, w: 24, h: 12 },
+            { x: 168, y: 254, w: 24, h: 12 },
+            { x: 94, y: 168, w: 12, h: 24 },
+            { x: 254, y: 168, w: 12, h: 24 }
+        ]
+    };
+    const corridors = [
+        { x: 176, y: 0, w: 8, h: 100 },
+        { x: 176, y: 260, w: 8, h: 100 },
+        { x: 0, y: 176, w: 100, h: 8 },
+        { x: 260, y: 176, w: 100, h: 8 }
+    ];
+    const reachable = new Set([0, 1, 2, 3]);
+    const valid = DoorGeometry.validateRoomDoor(room, corridors, reachable);
+    assert.deepEqual(valid.errors, []);
+    assert.deepEqual(valid.warnings, []);
+
+    const disconnected = DoorGeometry.validateRoomDoor(room, corridors.slice(0, 3), new Set([0, 1, 2]));
+    assert.equal(disconnected.warnings.length, 1,
+        'the starboard entrance should be reported when it has no reachable corridor');
+});
+
+test('repair normalizes all radial hub entrances after a room is moved', () => {
+    const room = {
+        key: 'radial_hub', x: 120, y: 120, w: 160, h: 160,
+        doors: [
+            { x: 188, y: 114, w: 24, h: 12, orientation: 'horizontal' },
+            { x: 188, y: 274, w: 24, h: 12, orientation: 'horizontal' },
+            { x: 114, y: 188, w: 12, h: 24, orientation: 'vertical' },
+            { x: 274, y: 188, w: 12, h: 24, orientation: 'vertical' }
+        ],
+        door: null
+    };
+    const map = {
+        frame: { x: 0, y: 0, w: 500, h: 500 },
+        rooms: [room],
+        corridors: [],
+        gridScale: 32
+    };
+    MapPacker.repairLayout(map);
+    assert.equal(room.doors.length, 4);
+    assert.ok(Math.abs(room.doors[0].y - room.y) <= 6);
+    assert.ok(Math.abs(room.doors[1].y + room.doors[1].h - (room.y + room.h)) <= 6);
+    assert.ok(Math.abs(room.doors[2].x - room.x) <= 6);
+    assert.ok(Math.abs(room.doors[3].x + room.doors[3].w - (room.x + room.w)) <= 6);
+});
+
 test('radial hub adds connected upper and lower cross-aisles without room overlap', () => {
     const rooms = [
         { key: 'medical_bay', w: 28, h: 28 },
