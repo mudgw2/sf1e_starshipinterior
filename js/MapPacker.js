@@ -33,6 +33,13 @@ const MapPacker = {
         const bridgeRoom = (rooms || []).find(r => (r.key || '').toLowerCase() === 'bridge') || null;
         const packableRooms = (rooms || []).filter(r => (r.key || '').toLowerCase() !== 'bridge');
 
+        // Prevent pathological configurations (notably unlimited-bay frames) from
+        // creating thousands of rooms and monopolizing the browser's main thread.
+        const MAX_PACKABLE_ROOMS = 60;
+        if (packableRooms.length > MAX_PACKABLE_ROOMS) {
+            throw new Error(`This layout contains ${packableRooms.length} rooms to place. The generator limit is ${MAX_PACKABLE_ROOMS}; reduce the expansion bay quantities.`);
+        }
+
         const sorted = packableRooms.slice().sort((a, b) => {
             const am = a.mandatory ? 0 : 1;
             const bm = b.mandatory ? 0 : 1;
@@ -253,24 +260,29 @@ const MapPacker = {
                 let found = false;
                 const maxX = Math.max(0, Math.floor((frame.w - room.w) / step));
                 const maxY = Math.max(0, Math.floor((frame.h - room.h) / step));
-                const candidates = [];
+                // Scan the repair grid without allocating and sorting every candidate.
+                // Large hulls can contain tens of thousands of grid positions; sorting that
+                // array for each overlapping room can freeze the browser.
+                let bestCandidate = null;
+                let bestScore = Infinity;
                 for (let yi = 0; yi <= maxY; yi++) {
                     for (let xi = 0; xi <= maxX; xi++) {
-                        candidates.push({ x: frame.x + xi * step, y: frame.y + yi * step });
+                        const candidate = { x: frame.x + xi * step, y: frame.y + yi * step };
+                        if (collides(candidate)) continue;
+
+                        const score = isCrewQuarters(room)
+                            ? (maxY - yi) * (maxX + 1) + Math.abs(candidate.x - original.x) / step
+                            : Math.abs(candidate.x - original.x) + Math.abs(candidate.y - original.y);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            bestCandidate = candidate;
+                        }
                     }
                 }
-                candidates.sort((a, b) => {
-                    if (isCrewQuarters(room)) return b.y - a.y;
-                    return (Math.abs(a.x - original.x) + Math.abs(a.y - original.y)) -
-                        (Math.abs(b.x - original.x) + Math.abs(b.y - original.y));
-                });
-                for (const candidate of candidates) {
-                    if (!collides(candidate)) {
-                        room.x = candidate.x;
-                        room.y = candidate.y;
-                        found = true;
-                        break;
-                    }
+                if (bestCandidate) {
+                    room.x = bestCandidate.x;
+                    room.y = bestCandidate.y;
+                    found = true;
                 }
                 if (!found) {
                     if (isAnchor) report.unfixable.push(`${label}: overlaps another anchored room; automatic repair would break the bridge/core placement.`);
