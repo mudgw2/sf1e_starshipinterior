@@ -45,6 +45,7 @@ const MapController = {
             this.bindPanEvents();
             this.bindExport();
             this.bindMapNavigation();
+            this.bindPresentationControls();
             this.bindStatBlockParser();
             this.bindDeckControls();
             this.bindRegenerateControl();
@@ -76,6 +77,21 @@ const MapController = {
     isShowHullEnabled: function() {
         const $chk = $('#chkShowHull');
         return $chk.length ? $chk.is(':checked') : true;
+    },
+
+    isShowGridEnabled: function() {
+        const $chk = $('#chkShowGrid');
+        return $chk.length ? $chk.is(':checked') : true;
+    },
+
+    isShowRoomLabelsEnabled: function() {
+        const $chk = $('#chkShowRoomLabels');
+        return $chk.length ? $chk.is(':checked') : true;
+    },
+
+    bindPresentationControls: function() {
+        $(document).off('change.mapPresentation', '#chkShowHull, #chkShowGrid, #chkShowRoomLabels')
+            .on('change.mapPresentation', '#chkShowHull, #chkShowGrid, #chkShowRoomLabels', () => this.renderPresentation());
     },
 
     bindPanEvents: function() {
@@ -669,7 +685,11 @@ const MapController = {
         this.lastMapData = mapData;
 
         phaseStartedAt = now();
-        const renderCanvas = MapRenderer.renderToCanvas(mapData, { showHull: mapData.showHull });
+        const renderCanvas = MapRenderer.renderToCanvas(mapData, {
+            showHull: this.isShowHullEnabled(),
+            showGrid: this.isShowGridEnabled(),
+            showLabels: this.isShowRoomLabelsEnabled()
+        });
         $canvas.empty();
         const $wrap = $('<div>').addClass('map-render-wrapper').css({
             position: 'relative',
@@ -705,7 +725,11 @@ const MapController = {
         this._isRendering = true;
         try {
             const showHull = this.isShowHullEnabled();
-            const renderCanvas = MapRenderer.renderToCanvas(this.lastMapData, { showHull });
+            const renderCanvas = MapRenderer.renderToCanvas(this.lastMapData, {
+                showHull,
+                showGrid: this.isShowGridEnabled(),
+                showLabels: this.isShowRoomLabelsEnabled()
+            });
             const dimensions = this.lastMapData.canvasDimensions;
             const $wrap = $('<div>').addClass('map-render-wrapper').css({
                 position: 'relative',
