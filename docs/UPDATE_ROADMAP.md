@@ -419,3 +419,11 @@ Not yet verified in a live PHP/Apache browser session:
 - The export response now includes the actual scene pixel dimensions and server-counted door segments alongside image dimensions and wall totals.
 - This complements (rather than trusts) the browser-side preflight report; malformed requests cannot bypass the wall-boundary check by calling the PHP route directly.
 - The check validates the generated geometry envelope only. Foundry VTT v14 document-schema compatibility, relative image-path behavior, and a clean-world import remain unverified until tested against a real v14 scene.
+
+
+## Patch batch — archetype-driven functional room zoning
+- The existing Linear Symmetrical, Cross Shaped, and Compact Linear choices now pass their identity into room placement rather than only changing corridor width/topology.
+- Room roles now include crew quarters (including captain/officer quarters), cargo/storage, engineering, communal spaces, and utility/service rooms.
+- Candidate ranking gives each archetype a distinct bow-to-aft zoning profile: cross-shaped layouts bias crew and communal spaces forward of the cross passage; linear layouts favor a more even crew midship zone; compact-linear layouts use a tighter forward crew/communal grouping.
+- Cargo remains grouped and aft-biased; engineering remains aligned near the Power Core when available.
+- This is a placement-priority improvement, not yet a hard adjacency or corridor-avoidance constraint. Follow-up work should validate the generated layouts and refine cross-passage room clearance.
