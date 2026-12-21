@@ -398,7 +398,7 @@ const MapController = {
             $div.append($left, $('<span>').addClass('badge bg-secondary ms-2').text(`${costSlots} ${costSlots > 1 ? 'Slots' : 'Slot'}`));
             $container.append($div);
         });
-        $container.off('change input').on('change input', 'input.room-qty', () => this.renderMap());
+        $container.off('change.roomQty').on('change.roomQty', 'input.room-qty', () => this.renderMap());
     },
 
     buildLayoutData: function(frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier) {
@@ -680,6 +680,9 @@ const MapController = {
     },
 
     renderMap: function() {
+        if (this._isRendering) return;
+        this._isRendering = true;
+        try {
         const $canvas = $('#mapCanvas');
         if (!$canvas.length) return;
         if (!this.componentsData || !this.layoutsData) {
@@ -747,6 +750,12 @@ const MapController = {
         this.setMapZoom(this.mapZoom);
 
         this.updateRoomLegend(mapData);
+        } catch (error) {
+            console.error('Ship map rendering failed:', error);
+            $canvas.empty().append($('<div>').addClass('p-4 text-danger').text('Map generation failed: ' + (error.message || 'unknown rendering error')));
+        } finally {
+            this._isRendering = false;
+        }
     },
 
     repairLayout: function(mapData) {
