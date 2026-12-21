@@ -127,3 +127,12 @@ Not yet verified in a live PHP/Apache browser session:
 - Invalid dimensions are errors; incomplete anchors or disconnected hatch/door geometry are warnings.
 - Added regression tests for valid and malformed auxiliary geometry.
 - Full ship-frame browser generation and live Foundry validation remain pending.
+
+
+## Patch batch — spatially indexed collision checks
+- Added a uniform-grid spatial index to limit room collision queries to nearby rectangles.
+- Applied it to initial room packing and the layout repair pass.
+- Kept exact rectangle intersection checks after broad-phase lookup, preserving existing gap and collision semantics.
+- Added regression coverage for unique nearby query results and non-overlapping packed rooms.
+- Expected benefit increases with room count; small layouts retain minimal indexing overhead.
+- Browser profiling and full regression execution remain pending.
