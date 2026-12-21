@@ -42,8 +42,8 @@ Branch: `refactor/application-rebuild-2026-12-21`
   - [x] Extract pan, zoom, fit-to-viewport, and navigation event binding into MapNavigation.
   - [x] Extract the existing PNG export action into a dedicated module.
   - [x] Add/extract a browser-side Foundry export action alongside PNG export.
-- [ ] Separate layout generation from UI state.
-- [ ] Preserve current public interfaces during each extraction.
+- [x] Extract the build/repair/validation generation pipeline into a dedicated module, keeping UI state and rendering in MapController.
+- [x] Preserve current public interfaces during each extraction.
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
 
 ## Phase 4 — UI and usability
@@ -269,3 +269,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Room doors must intersect the primary connected corridor component, not merely an unrelated corridor rectangle.
 - Added regression tests for isolated corridors, unreachable room doors, and rooms connected through a junction.
 - Browser visual verification and full automated test execution remain pending.
+
+
+## Patch batch — layout generation pipeline extraction
+- Added `js/LayoutGeneration.js` to own the ordered build, repair, and validation phases and their generation metrics.
+- Kept input gathering, capacity/geometry preflight, rendering, UI state, and diagnostics in `MapController`.
+- Preserved the existing `buildLayoutData()` method and map-data return shape; the controller now supplies callbacks and arguments to the extracted pipeline.
+- Added regression tests for phase ordering, metrics, returned map data, and required dependencies.
+- Browser generation and full automated test execution remain pending.
