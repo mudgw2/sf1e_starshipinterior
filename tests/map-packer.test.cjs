@@ -525,8 +525,8 @@ test('layout geometry builds a basic frame without DOM or controller state', () 
     });
     assert.equal(result.frame.w, 320);
     assert.equal(result.frame.h, 512);
-    assert.equal(result.rooms.length, 1);
-    assert.equal(result.rooms[0].key, 'bridge');
+    assert.equal(result.rooms.length, 2);
+    assert.deepEqual(result.rooms.map(room => room.key), ['bridge', 'power_core']);
     assert.equal(result.canvasDimensions.width >= 320, true);
     assert.equal(result.showHull, true);
 });
