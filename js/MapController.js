@@ -721,6 +721,9 @@ const MapController = {
         if (!$canvas.length) return;
 
         this._isRendering = true;
+        const now = () => (window.performance && typeof window.performance.now === 'function'
+            ? window.performance.now() : Date.now());
+        const generationStartedAt = now();
         try {
         if (!this.componentsData || !this.layoutsData) {
             $canvas.empty().append($('<div>').addClass('p-4 text-warning').text('Map data could not be loaded. Check data/components.json and data/layouts.json, then reload.'));
@@ -761,14 +764,31 @@ const MapController = {
         $capacity.text('Available Bays: ' + available)
             .removeClass('text-danger text-muted').addClass('text-info');
 
+        let phaseStartedAt = now();
         const mapData = this.buildLayoutData(
             selectedFrame, selectedBays, canvasWidth, archetype, this.activeDeck, crewQuartersTier
         );
+        const layoutMs = now() - phaseStartedAt;
+
+        phaseStartedAt = now();
         mapData.autoRepair = MapPacker.repairLayout(mapData, MapGeometry.buildWalls.bind(MapGeometry));
+        const repairMs = now() - phaseStartedAt;
+
+        phaseStartedAt = now();
         mapData.validation = MapPacker.validateLayout(mapData);
-        this.updateGenerationDiagnostics(mapData);
+        const validationMs = now() - phaseStartedAt;
+        mapData.generationStats = {
+            layoutMs, repairMs, validationMs, renderMs: 0, totalMs: 0,
+            roomCount: (mapData.rooms || []).length,
+            corridorCount: (mapData.corridors || []).length,
+            wallCount: (mapData.walls || []).length,
+            placementFailureCount: (mapData.placementFailures || []).length,
+            validationErrorCount: (mapData.validation?.errors || []).length,
+            validationWarningCount: (mapData.validation?.warnings || []).length
+        };
         this.lastMapData = mapData;
 
+        phaseStartedAt = now();
         const renderCanvas = MapRenderer.renderToCanvas(mapData, { showHull: mapData.showHull });
         $canvas.empty();
         const $wrap = $('<div>').addClass('map-render-wrapper').css({
@@ -783,9 +803,14 @@ const MapController = {
         this.setMapZoom(this.mapZoom);
 
         this.updateRoomLegend(mapData);
+        mapData.generationStats.renderMs = now() - phaseStartedAt;
+        mapData.generationStats.totalMs = now() - generationStartedAt;
+        this.updateGenerationDiagnostics(mapData);
         } catch (error) {
             console.error('Ship map rendering failed:', error);
-            $canvas.empty().append($('<div>').addClass('p-4 text-danger').text('Map generation failed: ' + (error.message || 'unknown rendering error')));
+            const message = 'Map generation failed: ' + (error.message || 'unknown rendering error');
+            this.showGenerationToast('danger', message, 9000);
+            $canvas.empty().append($('<div>').addClass('p-4 text-danger').text(message));
         } finally {
             this._isRendering = false;
         }
@@ -840,8 +865,12 @@ const MapController = {
             : warnings.length
                 ? 'Layout generated with notes: ' + warnings.join(' ')
                 : 'Layout validated: ' + (mapData.rooms || []).length + ' rooms placed; no geometry errors detected.';
+        const stats = mapData.generationStats;
+        const summary = stats
+            ? ' (' + Math.round(stats.totalMs) + ' ms; ' + stats.corridorCount + ' corridors; ' + stats.wallCount + ' walls).'
+            : '';
 
-        this.showGenerationToast(type, message);
+        this.showGenerationToast(type, message + summary);
     },
     repairLayout: function(mapData) {
         return MapPacker.repairLayout(mapData, MapGeometry.buildWalls.bind(MapGeometry));
