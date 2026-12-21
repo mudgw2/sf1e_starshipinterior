@@ -33,7 +33,7 @@ const MapController = {
 
         try {
             const configuration = await ConfigDataLoader.load({
-                scriptPattern: /(?:^|\\/)MapController\\.js(?:\\?|$)/i,
+                scriptPattern: /(?:^|\/)MapController\.js(?:\?|$)/i,
                 baseFrames: window.baseFramesData || [],
                 validator: ConfigValidator
             });
