@@ -334,3 +334,29 @@ test('corridor normalization preserves perpendicular junctions', () => {
         { x: 0, y: 34, w: 112, h: 32 }
     ]);
 });
+
+
+test('room placement stays deterministic and respects assigned vertical bands', () => {
+    const rooms = [
+        { key: 'bridge', x: 160, y: 0, w: 128, h: 96 },
+        { key: 'life_support', label: 'Life Support', w: 64, h: 64, preferSide: 'left' },
+        { key: 'medical_bay', label: 'Medical Bay', w: 64, h: 64, preferSide: 'right' },
+        { key: 'cargo_hold', label: 'Cargo Hold', w: 64, h: 64, preferSide: 'left' },
+        { key: 'computer_core', label: 'Computer Core', w: 64, h: 64, preferSide: 'right' }
+    ];
+    const bounds = { x: 0, y: 0, w: 448, h: 640 };
+    const corridor = { x: 192, y: 128, w: 64, h: 384 };
+    const first = MapPacker.packRooms(rooms, corridor, bounds, 8, 4242, 0);
+    const second = MapPacker.packRooms(rooms, corridor, bounds, 8, 4242, 0);
+    assert.deepEqual(
+        first.map(({ key, x, y }) => ({ key, x, y })),
+        second.map(({ key, x, y }) => ({ key, x, y }))
+    );
+    assert.equal(first.unplacedRooms.length, 0);
+    const centers = first.map(room => room.y + room.h / 2);
+    assert.ok(new Set(centers).size >= 3, 'rooms should not collapse into the same vertical band');
+    for (const room of first) {
+        assert.ok(room.x >= bounds.x && room.x + room.w <= bounds.x + bounds.w);
+        assert.ok(room.y >= bounds.y && room.y + room.h <= bounds.y + bounds.h);
+    }
+});
