@@ -16,12 +16,13 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [ ] Verify export behavior against a real Foundry VTT v14 import; confirm image path and scene schema.
 - [x] Make room placement failures explicit and visible.
 - [x] Validate generated layouts after repair and report errors/warnings to the user.
-- [x] Add automated PHP/JSON/JavaScript static validation in GitHub Actions.\n- [ ] Add baseline generation fixtures and browser-level regression tests.
+- [x] Add automated PHP/JSON/JavaScript static validation in GitHub Actions.
+- [ ] Add baseline generation fixtures and browser-level regression tests.
 
 ### High
 - [x] Remove redundant controller routing hooks.
 - [ ] Replace CDN dependencies with locally hosted, pinned free dependencies.
-- [ ] Add configuration validation for frame definitions, component dimensions, bay costs, and layout definitions.
+- [x] Add startup configuration validation for frame definitions, component dimensions, bay costs, and layout definitions.
 - [ ] Add generation timing and diagnostic counters.
 - [ ] Prevent repeated full generation for presentation-only changes. (planned; requires separate render-state refactor)
 
@@ -81,4 +82,24 @@ Not yet verified in a live PHP/Apache browser session:
 - Actual Foundry VTT v14 scene import.
 - Browser generation behavior across all frames and layouts.
 - Whether existing consumers rely on a specific export output directory. Configure `STARSHIP_FOUNDRY_DATA_DIR` and `STARSHIP_EXPORTS_DIR` if required.
-\n\n## Patch batch — automated validation\n- Added `.github/workflows/validate.yml` to lint every tracked PHP source file, parse every JSON file under `data/`, and syntax-check each JavaScript file with Node.js.\n- Runs on pushes and pull requests targeting `main` and the refactor branch, and supports manual dispatch.\n- This is static validation only; it does not claim to test browser rendering, map generation behavior, or Foundry import.\n\n\n## Patch batch — baseline regression tests\n- Added `tests/map-packer.test.cjs` using Node's built-in test runner; no third-party test dependency is required.\n- Tests ship-frame data structure, expansion-bay and layout definitions, deterministic room packing, explicit unplaced-room reporting, overlap detection, and simple overlap repair.\n- GitHub Actions now runs these regression tests as part of validation.\n- Browser rendering, complete frame/layout generation, and Foundry import remain separate unverified integration tests.\n
+
+
+## Patch batch — automated validation
+- Added `.github/workflows/validate.yml` to lint every tracked PHP source file, parse every JSON file under `data/`, and syntax-check each JavaScript file with Node.js.
+- Runs on pushes and pull requests targeting `main` and the refactor branch, and supports manual dispatch.
+- This is static validation only; it does not claim to test browser rendering, map generation behavior, or Foundry import.
+
+
+## Patch batch — baseline regression tests
+- Added `tests/map-packer.test.cjs` using Node's built-in test runner; no third-party test dependency is required.
+- Tests ship-frame data structure, expansion-bay and layout definitions, deterministic room packing, explicit unplaced-room reporting, overlap detection, and simple overlap repair.
+- GitHub Actions now runs these regression tests as part of validation.
+- Browser rendering, complete frame/layout generation, and Foundry import remain separate unverified integration tests.
+
+## Patch batch — startup configuration validation
+- Added a dependency-free configuration validator and run it once after the three configuration sources load.
+- Checks frame names/sizes/crew ranges/mount arrays, mandatory room dimensions, expansion bay dimensions and slot costs, optional frame grid overrides, and required layout definitions/hallway styles.
+- Invalid configuration now stops initialization and reports the specific configuration errors instead of allowing generation to proceed with malformed data.
+- Added passing/failing validator fixtures to the Node regression suite.
+- Corrected the malformed GitHub Actions regression-test step so the workflow invokes the test runner as a real step.
+- Static CI validation is configured; the branch has not been browser-tested in this session.
