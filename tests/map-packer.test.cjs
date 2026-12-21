@@ -1,0 +1,101 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const source = fs.readFileSync(path.join(root, 'js/MapPacker.js'), 'utf8');
+const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+vm.runInContext(source + '\n;globalThis.__MapPacker = MapPacker;', context);
+const MapPacker = context.__MapPacker;
+
+test('ship frame baseline data is structurally valid', () => {
+    const frames = JSON.parse(fs.readFileSync(path.join(root, 'data/starship_base_frames.json'), 'utf8'));
+    assert.ok(Array.isArray(frames) && frames.length > 0, 'expected at least one ship frame');
+    const names = new Set();
+    for (const frame of frames) {
+        assert.equal(typeof frame.name, 'string');
+        assert.ok(frame.name.trim().length > 0);
+        assert.ok(!names.has(frame.name), 'duplicate frame name: ' + frame.name);
+        names.add(frame.name);
+        for (const field of ['hp', 'hpIncrement', 'ct', 'expansionBays', 'minCrew', 'maxCrew', 'costBP']) {
+            assert.ok(Number.isFinite(frame[field]) && frame[field] >= 0, frame.name + ': invalid ' + field);
+        }
+        assert.ok(frame.mounts && ['forward', 'port', 'starboard', 'aft', 'turret'].every(k => Array.isArray(frame.mounts[k])));
+    }
+});
+
+test('component and layout baseline definitions are structurally valid', () => {
+    const components = JSON.parse(fs.readFileSync(path.join(root, 'data/components.json'), 'utf8'));
+    const layouts = JSON.parse(fs.readFileSync(path.join(root, 'data/layouts.json'), 'utf8'));
+    assert.ok(Object.keys(components.expansion_bays || {}).length > 0);
+    for (const [key, bay] of Object.entries(components.expansion_bays)) {
+        assert.ok(typeof bay.name === 'string' && bay.name.length > 0, key + ': missing name');
+        assert.ok(Array.isArray(bay.min_grid) && bay.min_grid.length === 2);
+        assert.ok(bay.min_grid.every(v => Number.isInteger(v) && v > 0), key + ': invalid min_grid');
+        assert.ok(Number.isInteger(bay.bays_required) && bay.bays_required > 0, key + ': invalid bay cost');
+    }
+    assert.ok(Object.keys(layouts).length > 0);
+    for (const [key, layout] of Object.entries(layouts)) {
+        assert.ok(layout.name && layout.description && layout.hallway_style, key + ': incomplete layout');
+    }
+});
+
+test('room packing places fitting rooms and is deterministic for a fixed seed', () => {
+    const rooms = [
+        { key: 'bridge', label: 'Bridge', w: 40, h: 40, mandatory: true },
+        { key: 'engineering', label: 'Engineering', w: 40, h: 40, mandatory: true },
+        { key: 'science_lab', label: 'Science Lab', w: 40, h: 40 }
+    ];
+    const corridor = { x: 90, y: 0, w: 20, h: 200 };
+    const bounds = { x: 0, y: 0, w: 200, h: 200 };
+    const first = MapPacker.packRooms(rooms, corridor, bounds, 6, 1234, 0);
+    const second = MapPacker.packRooms(rooms, corridor, bounds, 6, 1234, 0);
+    const positions = result => result.map(r => [r.key, r.x, r.y]);
+    assert.deepEqual(positions(first), positions(second));
+    assert.equal(first.length, 3);
+    assert.deepEqual(first.unplacedRooms, []);
+});
+
+test('room packing explicitly reports a room that cannot fit', () => {
+    const packed = MapPacker.packRooms(
+        [{ key: 'oversized', label: 'Oversized room', w: 500, h: 500 }],
+        { x: 90, y: 0, w: 20, h: 200 },
+        { x: 0, y: 0, w: 200, h: 200 },
+        6, 7, 0
+    );
+    assert.equal(packed.length, 0);
+    assert.equal(packed.unplacedRooms.length, 1);
+    assert.equal(packed.unplacedRooms[0].key, 'oversized');
+});
+
+test('layout validation detects overlapping rooms', () => {
+    const report = MapPacker.validateLayout({
+        frame: { x: 0, y: 0, w: 300, h: 200 },
+        rooms: [
+            { key: 'bridge', x: 10, y: 10, w: 80, h: 60 },
+            { key: 'engineering', x: 50, y: 30, w: 80, h: 60 }
+        ],
+        corridors: [],
+        walls: []
+    });
+    assert.ok(report.errors.some(message => message.includes('overlaps')));
+});
+
+test('layout repair resolves a simple room overlap and preserves valid bounds', () => {
+    const map = {
+        frame: { x: 0, y: 0, w: 300, h: 200 },
+        gridScale: 32,
+        rooms: [
+            { key: 'bridge', label: 'Bridge', x: 10, y: 10, w: 60, h: 50 },
+            { key: 'science_lab', label: 'Science Lab', x: 10, y: 10, w: 60, h: 50 }
+        ],
+        corridors: [],
+        walls: []
+    };
+    const report = MapPacker.repairLayout(map);
+    assert.equal(report.unfixable.length, 0);
+    const validation = MapPacker.validateLayout(map);
+    assert.equal(validation.errors.length, 0, validation.errors.join('; '));
+});
