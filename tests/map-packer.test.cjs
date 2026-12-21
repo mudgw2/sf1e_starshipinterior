@@ -166,3 +166,31 @@ test('layout validation reports malformed auxiliary geometry', () => {
     assert.ok(report.errors.length >= 2, report.errors.join('; '));
     assert.ok(report.warnings.some(message => message.includes('unknown firing arc')));
 });
+
+
+test('spatial index returns unique nearby rectangles and excludes distant rectangles', () => {
+    const index = MapPacker.createSpatialIndex(100);
+    const near = { x: 90, y: 90, w: 30, h: 30 };
+    const far = { x: 500, y: 500, w: 20, h: 20 };
+    index.insert(near);
+    index.insert(far);
+    const results = index.query({ x: 110, y: 110, w: 10, h: 10 }, 5);
+    assert.equal(results.length, 1);
+    assert.equal(results[0], near);
+});
+
+test('indexed room packing preserves non-overlapping placement', () => {
+    const rooms = Array.from({ length: 24 }, (_, i) => ({
+        key: 'room_' + i, w: 30 + (i % 3) * 5, h: 28 + (i % 4) * 4
+    }));
+    const packed = MapPacker.packRooms(
+        rooms, { x: 180, y: 0, w: 24, h: 600 },
+        { x: 0, y: 0, w: 400, h: 600 }, 6, 9182, 0
+    );
+    for (let i = 0; i < packed.length; i++) {
+        for (let j = i + 1; j < packed.length; j++) {
+            assert.equal(MapPacker.rectsOverlap(packed[i], packed[j], 6), false,
+                packed[i].key + ' overlaps ' + packed[j].key);
+        }
+    }
+});
