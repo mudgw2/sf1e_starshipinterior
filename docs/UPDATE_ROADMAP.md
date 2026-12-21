@@ -28,7 +28,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 
 ## Phase 2 — Geometry and layout quality
 - [ ] Replace sampled hull containment with robust polygon/rectangle intersection tests.
-- [ ] Validate room-to-corridor and door connectivity.
+- [x] Validate room-to-corridor and door connectivity (door-to-room and door-to-corridor intersection checks).
 - [ ] Validate airlocks, weapon mounts, closets, and corridor intersections.
 - [ ] Cache hull points and reusable geometry per generation.
 - [ ] Improve packing with a spatial index while preserving deterministic seeded behavior.
@@ -111,3 +111,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Added regression tests for valid selections, capacity overflow, invalid quantities/costs, zero-capacity frames, and unlimited-capacity frames.
 - Restored layout validation and generation diagnostics in the render path so room-placement and geometry issues are surfaced after generation.
 - Browser interaction and full CI validation remain pending; no live browser test is claimed.
+
+
+## Patch batch — room door connectivity validation
+- Extended post-repair geometry validation to check that each valid room door touches its room boundary and intersects at least one valid corridor rectangle.
+- Disconnected doors are reported as warnings rather than hard errors, preserving visibility without incorrectly rejecting layouts where a door may be intentionally decorative.
+- Added regression tests for disconnected and connected door/corridor geometry.
+- Full browser generation and live CI execution remain unverified.
