@@ -239,7 +239,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/LayoutGeneration.js?v=20261221-layout-generation"></script>
 <script src="js/FrameConfiguration.js?v=20261221-frame-configuration"></script>
 <script src="js/LayoutGeometry.js?v=20261221-optional-rooms"></script>
-<script src="js/MapRenderer.js?v=20261221-ordinary-room-style"></script>
+<script src="js/MapRenderer.js?v=20261221-optional-room-furniture"></script>
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
 <script src="js/MapFoundryExport.js?v=20261221-foundry-export"></script>
