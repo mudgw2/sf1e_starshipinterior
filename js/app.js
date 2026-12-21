@@ -1,3 +1,58 @@
+// Display generation failures in a selectable Bootstrap toast instead of
+// writing them into the map viewport, where they cannot be copied reliably.
+function showGenerationErrorToast(message) {
+    const container = document.getElementById('generationToastContainer');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast show bg-danger text-white border-0 mb-2';
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const header = document.createElement('div');
+    header.className = 'toast-header bg-danger text-white border-0';
+    const title = document.createElement('strong');
+    title.className = 'me-auto';
+    title.textContent = 'Generate Map Failed';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn-close btn-close-white';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', () => toast.remove());
+    header.append(title, close);
+
+    const body = document.createElement('div');
+    body.className = 'toast-body d-flex align-items-start gap-2';
+    const text = document.createElement('div');
+    text.className = 'generation-error-message flex-grow-1';
+    text.textContent = String(message || 'An unknown error occurred.');
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'btn btn-sm btn-outline-light flex-shrink-0';
+    copy.innerHTML = '<i class="bi bi-clipboard me-1"></i>Copy';
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(text.textContent);
+            copy.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied';
+        } catch (error) {
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            copy.textContent = 'Select and copy';
+        }
+    });
+    body.append(text, copy);
+    toast.append(header, body);
+    container.appendChild(toast);
+
+    window.setTimeout(() => {
+        if (toast.isConnected) toast.remove();
+    }, 12000);
+}
+
 $(document).ready(function() {
     // Bind Generate Map before asynchronous data initialization. The control
     // remains responsive and reports initialization/generation failures.
@@ -30,14 +85,7 @@ $(document).ready(function() {
             }
         } catch (error) {
             console.error('Generate Map failed:', error);
-            const canvas = document.getElementById('mapCanvas');
-            if (canvas) {
-                canvas.replaceChildren();
-                const message = document.createElement('div');
-                message.className = 'p-3 text-danger';
-                message.textContent = 'Generate Map failed: ' + (error?.message || 'unknown error');
-                canvas.appendChild(message);
-            }
+            showGenerationErrorToast(error?.message || 'Unknown error while generating the map.');
         } finally {
             button.disabled = false;
             button.removeAttribute('aria-busy');
@@ -57,14 +105,11 @@ $(document).ready(function() {
         }
     }).catch(function(error) {
         console.error('Starship map initialization failed:', error);
-        const canvas = document.getElementById('mapCanvas');
-        if (canvas) {
-            canvas.innerHTML = '';
-            const message = document.createElement('div');
-            message.className = 'p-4 text-warning';
-            message.textContent = 'The ship map could not initialize: ' + (error && error.message ? error.message : 'required application data or scripts failed to load') + '. Check data/components.json and data/layouts.json, then reload.';
-            canvas.appendChild(message);
-        }
+        showGenerationErrorToast(
+            'The ship map could not initialize: ' +
+            (error && error.message ? error.message : 'required application data or scripts failed to load') +
+            '. Check data/components.json and data/layouts.json, then reload.'
+        );
     });
 
     $(document).on('change', '#shipFrame, #layoutArchetype, #crewQuarters', function() {
