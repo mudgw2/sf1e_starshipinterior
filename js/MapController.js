@@ -79,29 +79,8 @@ const MapController = {
     },
 
     bindPanEvents: function() {
-        const $canvas = $('#mapCanvas');
-        if (!$canvas.length) return;
-        $canvas.css({ cursor: 'grab', overflow: 'auto', userSelect: 'none' });
-        $canvas.off('mousedown');
-        $(document).off('mousemove.mapPan mouseup.mapPan');
-        $canvas.on('mousedown', (e) => {
-            if ($(e.target).closest('button,select,input').length) return;
-            this.isDragging = true;
-            $canvas.css('cursor', 'grabbing');
-            this.startX = e.clientX; this.startY = e.clientY;
-            this.scrollLeft = $canvas.scrollLeft(); this.scrollTop = $canvas.scrollTop();
-        });
-        $(document).on('mousemove.mapPan', (e) => {
-            if (!this.isDragging) return;
-            e.preventDefault();
-            $canvas.scrollLeft(this.scrollLeft - (e.clientX - this.startX));
-            $canvas.scrollTop(this.scrollTop - (e.clientY - this.startY));
-        });
-        $(document).on('mouseup.mapPan', () => {
-            if (this.isDragging) { this.isDragging = false; $canvas.css('cursor', 'grab'); }
-        });
+        return MapNavigation.bindPanEvents(this);
     },
-
     bindExport: function() {
         $(document).off('click', '#btnExportPNG').on('click', '#btnExportPNG', () => this.exportPNG());
         // Generate Map is bound by app.js before asynchronous initialization so
@@ -109,62 +88,17 @@ const MapController = {
     },
 
     bindMapNavigation: function() {
-        $(document).off('click', '#btnMapZoomIn').on('click', '#btnMapZoomIn', () => this.setMapZoom(this.mapZoom + 0.15));
-        $(document).off('click', '#btnMapZoomOut').on('click', '#btnMapZoomOut', () => this.setMapZoom(this.mapZoom - 0.15));
-        $(document).off('click', '#mapZoomLevel').on('click', '#mapZoomLevel', () => this.setMapZoom(1));
-        $(document).off('click', '#btnMapZoomReset').on('click', '#btnMapZoomReset', () => this.setMapZoom(1));
-        $(document).off('click', '#btnMapFit').on('click', '#btnMapFit', () => this.fitMapToViewport());
-
-        const $viewport = $('#mapCanvas');
-        $viewport.off('wheel.mapZoom').on('wheel.mapZoom', (e) => {
-            const original = e.originalEvent;
-            if (!original || !(original.ctrlKey || original.metaKey)) return;
-            e.preventDefault();
-            const oldZoom = this.mapZoom;
-            const nextZoom = this.clampMapZoom(oldZoom + (original.deltaY < 0 ? 0.1 : -0.1));
-            if (nextZoom === oldZoom) return;
-            const rect = $viewport[0].getBoundingClientRect();
-            const px = original.clientX - rect.left + $viewport.scrollLeft();
-            const py = original.clientY - rect.top + $viewport.scrollTop();
-            const ratio = nextZoom / oldZoom;
-            this.setMapZoom(nextZoom, false);
-            $viewport.scrollLeft(Math.max(0, px * ratio - (original.clientX - rect.left)));
-            $viewport.scrollTop(Math.max(0, py * ratio - (original.clientY - rect.top)));
-        });
+        return MapNavigation.bindMapNavigation(this);
     },
-
     clampMapZoom: function(zoom) {
-        return Math.max(this.minMapZoom, Math.min(this.maxMapZoom, Math.round(zoom * 100) / 100));
+        return MapNavigation.clampMapZoom(this, zoom);
     },
-
     setMapZoom: function(zoom, updateLabel = true) {
-        this.mapZoom = this.clampMapZoom(zoom);
-        const $wrap = $('#mapCanvas .map-render-wrapper');
-        if ($wrap.length && this.lastMapData) {
-            const width = this.lastMapData.canvasDimensions.width;
-            const height = this.lastMapData.canvasDimensions.height;
-            $wrap.css({ width: `${width * this.mapZoom}px`, height: `${height * this.mapZoom}px` });
-            $wrap.children('canvas').css({
-                transform: `scale(${this.mapZoom})`,
-                transformOrigin: 'top left'
-            });
-        }
-        if (updateLabel) $('#mapZoomLevel').text(`${Math.round(this.mapZoom * 100)}%`);
-        $('#btnMapZoomOut').prop('disabled', this.mapZoom <= this.minMapZoom);
-        $('#btnMapZoomIn').prop('disabled', this.mapZoom >= this.maxMapZoom);
+        return MapNavigation.setMapZoom(this, zoom, updateLabel);
     },
-
     fitMapToViewport: function() {
-        if (!this.lastMapData) return;
-        const $viewport = $('#mapCanvas');
-        const dimensions = this.lastMapData.canvasDimensions;
-        const availableWidth = Math.max(1, $viewport.innerWidth() - 12);
-        const availableHeight = Math.max(1, $viewport.innerHeight() - 12);
-        const fit = Math.min(availableWidth / dimensions.width, availableHeight / dimensions.height, 1);
-        this.setMapZoom(this.clampMapZoom(fit));
-        $viewport.scrollLeft(0).scrollTop(0);
+        return MapNavigation.fitMapToViewport(this);
     },
-
     bindRegenerateControl: function() {
         $(document).off('click', '#btnRegenerateLayout').on('click', '#btnRegenerateLayout', () => {
             this.layoutRevision++;
