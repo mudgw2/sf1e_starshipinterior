@@ -305,3 +305,32 @@ test('geometry preflight ignores unselected bays and validates malformed dimensi
     assert.equal(malformed.valid, false);
     assert.match(malformed.errors[0], /must be positive grid values/);
 });
+
+
+test('corridor normalization merges overlapping and adjacent collinear segments', () => {
+    const input = [
+        { x: 10, y: 0, w: 32, h: 40 },
+        { x: 10, y: 36, w: 32, h: 24 },
+        { x: 42, y: 10, w: 20, h: 12 },
+        { x: 60, y: 10, w: 16, h: 12 },
+        { x: 100, y: 100, w: 0, h: 20 }
+    ];
+    const normalized = MapPacker.normalizeCorridors(input);
+    assert.deepEqual(normalized, [
+        { x: 10, y: 0, w: 32, h: 60 },
+        { x: 42, y: 10, w: 34, h: 12 }
+    ]);
+    assert.equal(input.length, 5, 'normalization must not mutate source data');
+});
+
+test('corridor normalization preserves perpendicular junctions', () => {
+    const normalized = MapPacker.normalizeCorridors([
+        { x: 40, y: 0, w: 32, h: 100 },
+        { x: 0, y: 34, w: 112, h: 32 }
+    ]);
+    assert.equal(normalized.length, 2);
+    assert.deepEqual(normalized, [
+        { x: 40, y: 0, w: 32, h: 100 },
+        { x: 0, y: 34, w: 112, h: 32 }
+    ]);
+});
