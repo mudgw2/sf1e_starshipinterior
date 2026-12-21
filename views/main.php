@@ -250,7 +250,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
 <script src="js/MapFoundryExport.js?v=20261221-foundry-validation-report"></script>
-<script src="js/MapController.js?v=20261221-map-info-dialog"></script>
+<script src="js/MapController.js?v=20261221-room-legend-color-match"></script>
 <script src="js/app.js?v=20261221-init-retry"></script>
 </body>
 </html>
