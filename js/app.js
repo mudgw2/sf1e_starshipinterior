@@ -81,7 +81,8 @@ $(window).on('resize', function() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function() {
         if (typeof MapController !== 'undefined' && MapController.isInitialized && !MapController._isRendering) {
-            MapController.renderMap();
+            // Viewport changes affect presentation, not generated ship geometry.
+            MapController.renderPresentation();
         }
     }, 300);
 });
