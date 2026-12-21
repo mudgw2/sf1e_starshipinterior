@@ -46,7 +46,7 @@ normalizeCorridors: function(corridors) {
             }
         }
         return result;
-    },,
+    },
 
     getReachableCorridorIndices: function(corridors, isValidRect) {
         const reachable = new Set();
