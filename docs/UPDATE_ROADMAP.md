@@ -390,3 +390,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Added regression cases for flush side branches and overlapping corridor seams.
 - Bumped the WallGeometry script cache token so browsers load the corrected wall builder.
 - Automated test execution and browser rendering remain unverified; inspect offset-room connectors and side branches after syncing.
+
+
+## Patch batch — power core corridor doorway alignment
+- Removed the minimum corridor-length extension when the corridor terminates at the power core, so its endpoint is calculated from the exact room boundary rather than extending past it.
+- Increased the power core doorway opening slightly and extended its marker across both sides of the room/corridor boundary to avoid a visible hairline separation.
+- Added regression coverage for an uninterrupted corridor-to-power-core doorway.
+- Browser rendering remains pending.
