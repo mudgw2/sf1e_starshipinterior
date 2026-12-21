@@ -1,6 +1,16 @@
 $(document).ready(function() {
+    // Initialize controls and load definitions without running the synchronous
+    // layout/packing/geometry pipeline during page startup. Map generation is
+    // performed only when the user explicitly requests it.
     MapController.init().then(function() {
-        MapController.renderMap();
+        const canvas = document.getElementById('mapCanvas');
+        if (canvas) {
+            canvas.replaceChildren();
+            const message = document.createElement('div');
+            message.className = 'p-4 text-secondary';
+            message.textContent = 'Configuration loaded. Select your ship options, then choose Generate Map.';
+            canvas.appendChild(message);
+        }
     }).catch(function(error) {
         console.error('Starship map initialization failed:', error);
         const canvas = document.getElementById('mapCanvas');
