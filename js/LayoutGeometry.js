@@ -81,6 +81,27 @@ const LayoutGeometry = {
 
             let corridors = [{ x: corridorX, y: corridorY, w: corridorW, h: corridorH }];
 
+            if (archetype === 'radial_hub') {
+                // Sample 3: central communal hub with four-way circulation.
+                // The main spine passes through a broad midship hub; lateral
+                // spokes connect the hub to both room wings.
+                const hubH = Math.min(4 * gridScale, Math.max(2 * gridScale, Math.floor(corridorH * 0.22)));
+                const hubY = corridorY + Math.floor((corridorH - hubH) / 2);
+                corridors.push({
+                    x: fX + gridScale, y: hubY,
+                    w: frameW - 2 * gridScale, h: hubH
+                });
+                const spokeW = gridScale;
+                const spokeH = Math.max(gridScale, Math.floor(corridorH * 0.16));
+                corridors.push({
+                    x: fX + 2 * gridScale, y: hubY - spokeH,
+                    w: spokeW, h: spokeH
+                });
+                corridors.push({
+                    x: fX + frameW - 3 * gridScale, y: hubY + hubH,
+                    w: spokeW, h: spokeH
+                });
+            }
             if (archetype === 'compact') {
                 const crossY = corridorY + Math.floor(corridorH / 2) - gridScale;
                 corridors.push({
@@ -239,7 +260,7 @@ const LayoutGeometry = {
             };
             const mainCorridor = corridors[0];
             const packed = options.MapPacker.packRooms(
-                toPlace, mainCorridor, bounds, Math.floor(gridScale * 0.35), options.layoutSeed, options.layoutRevision
+                toPlace, mainCorridor, bounds, Math.floor(gridScale * 0.35), options.layoutSeed, options.layoutRevision, archetype
             );
             const placementFailures = packed.unplacedRooms || [];
             packed.forEach(r => rooms.push(r));
