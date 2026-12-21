@@ -172,7 +172,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapGeometry.js?v=20261221-polygon-containment"></script>
 <script src="js/MapPacker.js?v=20261221-spatial-index"></script>
 <script src="js/MapRenderer.js?v=20261221-expansion-bays-fix"></script>
-<script src="js/MapController.js?v=20261221-presentation-render"></script>
+<script src="js/MapController.js?v=20261221-config-loader"></script>
 <script src="js/app.js?v=20261221-init-retry"></script>
 </body>
 </html>
