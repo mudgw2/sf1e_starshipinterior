@@ -17,7 +17,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
     <title>Starfinder 1e Starship Interior Generator</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="css/app.css?v=20261221-borderless">
+    <link rel="stylesheet" href="css/app.css?v=20261221-viewport-fill">
 </head>
 <body class="p-3">
 
