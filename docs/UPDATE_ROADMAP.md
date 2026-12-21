@@ -325,3 +325,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Updated `MapPacker` to delegate door operations while preserving existing packing, repair, and validation results.
 - Loaded the module before MapPacker and added focused regression tests for door placement, normalization, connectivity, invalid geometry, and detached markers.
 - Automated test execution and browser layout verification remain pending.
+
+
+## Patch batch — corridor geometry extraction
+- Added `js/CorridorGeometry.js` for corridor normalization/merging and primary-network connectivity traversal.
+- Preserved `MapPacker.normalizeCorridors()` and `DoorGeometry.getReachableCorridorIndices()` as compatibility delegates.
+- Added regression coverage for invalid corridor filtering, collinear merging, network reachability, and disconnected segments.
+- Automated tests and browser layout verification remain pending.
