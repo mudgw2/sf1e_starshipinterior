@@ -213,3 +213,39 @@ test('hull point parsing is cached and shared geometry is immutable', () => {
         'different hull definitions must not share point arrays'
     );
 });
+
+
+test('hull rectangle containment rejects concave boundary intrusions between corners', () => {
+    const geometrySource = fs.readFileSync(path.join(root, 'js/MapGeometry.js'), 'utf8');
+    const geometryContext = vm.createContext({ console, Math, Number, Map, Object, Array });
+    vm.runInContext(geometrySource + '\\n;globalThis.__MapGeometry = MapGeometry;', geometryContext);
+    const geometry = geometryContext.__MapGeometry;
+
+    // A rectangular hull with a narrow inward notch. The test rectangle's
+    // corners remain inside, but the notch vertex intrudes into its interior.
+    geometry.getHullPoints = () => [
+        { x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 },
+        { x: 0, y: 100 }, { x: 0, y: 70 }, { x: 45, y: 70 },
+        { x: 45, y: 40 }, { x: 55, y: 40 }, { x: 55, y: 70 },
+        { x: 0, y: 70 }
+    ];
+    const frame = { x: 0, y: 0, w: 100, h: 100 };
+    assert.equal(
+        geometry.rectInsideHull({ x: 40, y: 45, w: 20, h: 20 }, frame, 0, 0, 'Medium', 'explorer', 'linear'),
+        false
+    );
+});
+
+test('hull rectangle containment accepts a rectangle fully within a convex hull', () => {
+    const geometrySource = fs.readFileSync(path.join(root, 'js/MapGeometry.js'), 'utf8');
+    const geometryContext = vm.createContext({ console, Math, Number, Map, Object, Array });
+    vm.runInContext(geometrySource + '\\n;globalThis.__MapGeometry = MapGeometry;', geometryContext);
+    const geometry = geometryContext.__MapGeometry;
+    geometry.getHullPoints = () => [
+        { x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }
+    ];
+    assert.equal(
+        geometry.rectInsideHull({ x: 20, y: 20, w: 30, h: 30 }, { x: 0, y: 0, w: 100, h: 100 }, 0, 0, 'Medium', 'explorer', 'linear'),
+        true
+    );
+});
