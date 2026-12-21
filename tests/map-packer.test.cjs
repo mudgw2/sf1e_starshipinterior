@@ -530,3 +530,23 @@ test('layout geometry builds a basic frame without DOM or controller state', () 
     assert.equal(result.canvasDimensions.width >= 320, true);
     assert.equal(result.showHull, true);
 });
+
+
+test('auxiliary structures module exposes airlock, storage, and mount builders', () => {
+    const source = fs.readFileSync(path.join(root, 'js/AuxiliaryStructures.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Array, Object, Error });
+    vm.runInContext(source + '\n;globalThis.__AuxiliaryStructures = AuxiliaryStructures;', context);
+    const auxiliary = context.__AuxiliaryStructures;
+    assert.equal(typeof auxiliary.buildAirlocks, 'function');
+    assert.equal(typeof auxiliary.buildStorageClosets, 'function');
+    assert.equal(typeof auxiliary.buildWeaponMounts, 'function');
+    const mounts = auxiliary.buildWeaponMounts(
+        { x: 0, y: 0, w: 100, h: 200 },
+        { forward: ['light', 'heavy'], aft: [], port: [], starboard: [], turret: [] },
+        20, 20, 'Medium', 'standard', 'linear',
+        { getHullEdgePoint: (frame, px, py, size, family, archetype, axis, percent, edge) => ({ x: percent, y: edge === 'min' ? 0 : 200, angle: 0 }) }
+    );
+    assert.equal(mounts.length, 2);
+    assert.equal(mounts[0].arc, 'forward');
+    assert.equal(mounts[1].label, 'heavy');
+});
