@@ -666,3 +666,29 @@ test('corridor geometry finds primary-network connectivity and disconnected corr
     assert.deepEqual([...context.__CorridorGeometry.getReachableCorridorIndices(corridors, valid)], [0, 1]);
     assert.deepEqual(context.__CorridorGeometry.getDisconnectedCorridorIndices(corridors, valid), [2]);
 });
+
+
+test('spatial index returns unique nearby candidates and preserves exact overlap checks', () => {
+    const source = fs.readFileSync(path.join(root, 'js/SpatialIndex.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Set, Map, Array, Object });
+    vm.runInContext(source + '\\n;globalThis.__SpatialIndex = SpatialIndex;', context);
+    const index = context.__SpatialIndex.create(32);
+    const a = { x: 0, y: 0, w: 20, h: 20 };
+    const b = { x: 100, y: 100, w: 20, h: 20 };
+    index.insert(a); index.insert(b);
+    assert.equal(index.query({ x: 5, y: 5, w: 5, h: 5 }).length, 1);
+    assert.equal(context.__SpatialIndex.rectsOverlap(a, { x: 19, y: 0, w: 10, h: 10 }, 0), true);
+    assert.equal(context.__SpatialIndex.rectsOverlap(a, { x: 20, y: 0, w: 10, h: 10 }, 0), false);
+});
+
+test('room placement candidate ordering is deterministic and prefers crew quarters aft', () => {
+    const source = fs.readFileSync(path.join(root, 'js/RoomPlacement.js'), 'utf8');
+    const context = vm.createContext({ console, Math, Number, Map, Array, Object });
+    vm.runInContext(source + '\\n;globalThis.__RoomPlacement = RoomPlacement;', context);
+    const bounds = { x: 0, y: 0, w: 400, h: 400 };
+    const args = { room: { key: 'crew_quarters', h: 60 }, bounds, index: 0, count: 4, revision: 1, slotStep: 99, gap: 8, isCrewQuarters: r => r.key === 'crew_quarters' };
+    const first = context.__RoomPlacement.getPreferredVerticalCandidates(args);
+    assert.deepEqual(first, context.__RoomPlacement.getPreferredVerticalCandidates(args));
+    assert.ok(first[0] > 250, 'crew quarters should prefer the aft/bottom area');
+    assert.deepEqual(context.__RoomPlacement.getPreferredSides({ preferSide: 'left' }, 0, 0), ['left', 'right']);
+});
