@@ -168,13 +168,7 @@ const MapPacker = {
                 ...room,
                 x: candidate.x,
                 y: candidate.y,
-                door: {
-                    x: side === 'left' ? corridor.x - 3 : corridor.x + corridor.w - 3,
-                    y: candidate.y + room.h / 2 - 10,
-                    w: 6,
-                    h: 20,
-                    orientation: 'vertical'
-                }
+                door: DoorGeometry.createRoomDoor(candidate, corridor, side)
             });
             occupied.insert(candidate);
             return true;
@@ -405,19 +399,7 @@ const MapPacker = {
                 }
             }
 
-            if (room.door && [room.door.x, room.door.y, room.door.w, room.door.h].every(Number.isFinite)) {
-                const d = room.door;
-                const horizontal = d.orientation === 'horizontal' || (d.orientation !== 'vertical' && d.w >= d.h);
-                if (horizontal) {
-                    d.x = clamp(d.x, room.x, room.x + room.w - d.w);
-                    const edgeY = Math.abs(d.y - room.y) <= Math.abs(d.y - (room.y + room.h)) ? room.y : room.y + room.h;
-                    d.y = edgeY - d.h / 2;
-                } else {
-                    d.y = clamp(d.y, room.y, room.y + room.h - d.h);
-                    const edgeX = Math.abs(d.x - room.x) <= Math.abs(d.x - (room.x + room.w)) ? room.x : room.x + room.w;
-                    d.x = edgeX - d.w / 2;
-                }
-            }
+            if (room.door) DoorGeometry.normalizeRoomDoor(room, room.door, clamp);
             if (Math.abs(room.x - original.x) > 0.01 || Math.abs(room.y - original.y) > 0.01) report.corrected.push(`${label}: repositioned to fit without overlapping.`);
             fixed.insert(room);
         });
@@ -443,26 +425,7 @@ const MapPacker = {
             return { errors, warnings, total: 1 };
         }
 
-        // Build the connected corridor component rooted at the primary corridor.
-        // Touching or overlapping corridor rectangles form a continuous walkable network.
-        const corridorTouches = (a, b) =>
-            a.x <= b.x + b.w + 1 && a.x + a.w + 1 >= b.x &&
-            a.y <= b.y + b.h + 1 && a.y + a.h + 1 >= b.y;
-        const reachableCorridors = new Set();
-        if (corridors.length && finiteRect(corridors[0])) {
-            const queue = [0];
-            reachableCorridors.add(0);
-            while (queue.length) {
-                const current = queue.shift();
-                for (let i = 0; i < corridors.length; i++) {
-                    if (reachableCorridors.has(i) || !finiteRect(corridors[i])) continue;
-                    if (corridorTouches(corridors[current], corridors[i])) {
-                        reachableCorridors.add(i);
-                        queue.push(i);
-                    }
-                }
-            }
-        }
+        const reachableCorridors = DoorGeometry.getReachableCorridorIndices(corridors, finiteRect);
         corridors.forEach((corridor, i) => {
             if (finiteRect(corridor) && corridors.length && !reachableCorridors.has(i)) {
                 warnings.push(`Corridor ${i + 1}: disconnected from the primary corridor network.`);
@@ -481,27 +444,9 @@ const MapPacker = {
                 room.y + room.h > frame.y + frame.h + eps) {
                 errors.push(`${label}: extends outside the rectangular hull frame.`);
             }
-            if (room.door) {
-                const d = room.door;
-                if (![d.x, d.y, d.w, d.h].every(Number.isFinite) || d.w <= 0 || d.h <= 0) {
-                    errors.push(`${label}: invalid door geometry.`);
-                } else {
-                    const doorTouchesRoom = d.x <= room.x + room.w + 2 && d.x + d.w >= room.x - 2 &&
-                        d.y <= room.y + room.h + 2 && d.y + d.h >= room.y - 2;
-                    if (!doorTouchesRoom) {
-                        warnings.push(`${label}: door marker does not touch the room boundary.`);
-                    } else {
-                        const doorTouchesMainNetwork = [...reachableCorridors].some(index => {
-                            const corridor = corridors[index];
-                            return d.x < corridor.x + corridor.w && d.x + d.w > corridor.x &&
-                                d.y < corridor.y + corridor.h && d.y + d.h > corridor.y;
-                        });
-                        if (!doorTouchesMainNetwork) {
-                            warnings.push(`${label}: door does not connect to the primary corridor network.`);
-                        }
-                    }
-                }
-            }
+            const doorCheck = DoorGeometry.validateRoomDoor(room, corridors, reachableCorridors);
+            if (doorCheck.error) errors.push(`${label}: ${doorCheck.error}`);
+            if (doorCheck.warning) warnings.push(`${label}: ${doorCheck.warning}`);
         });
 
         for (let i = 0; i < rooms.length; i++) {
