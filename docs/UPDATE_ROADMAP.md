@@ -427,3 +427,12 @@ Not yet verified in a live PHP/Apache browser session:
 - Candidate ranking gives each archetype a distinct bow-to-aft zoning profile: cross-shaped layouts bias crew and communal spaces forward of the cross passage; linear layouts favor a more even crew midship zone; compact-linear layouts use a tighter forward crew/communal grouping.
 - Cargo remains grouped and aft-biased; engineering remains aligned near the Power Core when available.
 - This is a placement-priority improvement, not yet a hard adjacency or corridor-avoidance constraint. Follow-up work should validate the generated layouts and refine cross-passage room clearance.
+
+
+## Patch batch — sample-inspired layout archetypes
+- Applied the three supplied floor-plan references as distinct layout strategies rather than copying their room outlines.
+- Linear Symmetrical now explicitly represents the central-spine pattern from sample 1: a continuous bow-to-aft passage with room rows and functional spaces zoned along the deck.
+- Added Functional Freighter, inspired by sample 2: bridge and habitation forward, specialist support amidships, and cargo/industrial spaces grouped aft.
+- Added Radial Hub, inspired by sample 3: a widened communal hub around midship with lateral circulation spokes joining the central spine and room wings.
+- Added medical and science room roles to functional zoning; existing Linear, Cross Shaped, and Compact Linear choices remain available.
+- The archetypes guide candidate ranking and corridor topology; placement still respects hull bounds, room collisions, door access, and power-core/bridge clearances. Complex radial room adjacency and multi-deck sample-specific zoning remain follow-up refinements.
