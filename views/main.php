@@ -223,7 +223,7 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/StatBlockParser.js?v=20261221-stat-block-parser"></script>
 <script src="js/BayCatalog.js?v=20261221-bay-filters"></script>
 <script src="js/HullGeometry.js?v=20261221-hull-geometry"></script>
-<script src="js/WallGeometry.js?v=20261221-corridor-union-perimeter"></script>
+<script src="js/WallGeometry.js?v=20261221-multi-doorways"></script>
 <script src="js/MapGeometry.js?v=20261221-polygon-containment"></script>
 <script src="js/AuxiliaryStructures.js?v=20261221-auxiliary-structures"></script>
 <script src="js/CorridorGeometry.js?v=20261221-corridor-geometry-fix1"></script>
@@ -234,8 +234,8 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/MapPacker.js?v=20261221-radial-cross-aisles"></script>
 <script src="js/LayoutGeneration.js?v=20261221-layout-generation"></script>
 <script src="js/FrameConfiguration.js?v=20261221-frame-configuration"></script>
-<script src="js/LayoutGeometry.js?v=20261221-radial-hub-room"></script>
-<script src="js/MapRenderer.js?v=20261221-optional-room-furniture"></script>
+<script src="js/LayoutGeometry.js?v=20261221-radial-four-entrances"></script>
+<script src="js/MapRenderer.js?v=20261221-multi-door-render"></script>
 <script src="js/MapNavigation.js?v=20261221-map-navigation"></script>
 <script src="js/MapExport.js?v=20261221-map-export"></script>
 <script src="js/MapFoundryExport.js?v=20261221-foundry-validation-report"></script>
