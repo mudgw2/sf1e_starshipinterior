@@ -45,7 +45,9 @@ const MapPacker = {
         };
 
         const bridgeRoom = (rooms || []).find(r => (r.key || '').toLowerCase() === 'bridge') || null;
-        const packableRooms = (rooms || []).filter(r => (r.key || '').toLowerCase() !== 'bridge');
+        const fixedHub = (rooms || []).find(r => (r.key || '').toLowerCase() === 'radial_hub') || null;
+        const packableRooms = (rooms || []).filter(r => !['bridge', 'radial_hub'].includes((r.key || '').toLowerCase()));
+        if (fixedHub) occupied.insert(fixedHub);
 
         // Prevent pathological configurations (notably unlimited-bay frames) from
         // creating thousands of rooms and monopolizing the browser's main thread.
