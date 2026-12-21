@@ -1,8 +1,43 @@
 $(document).ready(function() {
-    // Initialize controls and load definitions without running the synchronous
-    // layout/packing/geometry pipeline during page startup. Map generation is
-    // performed only when the user explicitly requests it.
-    MapController.init().then(function() {
+    // Bind Generate Map before asynchronous data initialization. The control
+    // remains responsive and reports initialization/generation failures.
+    let mapInitPromise = null;
+    $(document).off('click.mapGenerate', '#btnGenerateMap').on('click.mapGenerate', '#btnGenerateMap', async function(event) {
+        event.preventDefault();
+        const button = this;
+        if (button.disabled) return;
+        const original = button.innerHTML;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.textContent = 'Generating…';
+        try {
+            if (!MapController.isInitialized) {
+                if (!mapInitPromise) mapInitPromise = MapController.init();
+                await mapInitPromise;
+            }
+            MapController.renderMap();
+            if (!MapController.lastMapData) {
+                throw new Error('The renderer did not produce map data. Check the browser console for the first error.');
+            }
+        } catch (error) {
+            console.error('Generate Map failed:', error);
+            const canvas = document.getElementById('mapCanvas');
+            if (canvas) {
+                canvas.replaceChildren();
+                const message = document.createElement('div');
+                message.className = 'p-3 text-danger';
+                message.textContent = 'Generate Map failed: ' + (error?.message || 'unknown error');
+                canvas.appendChild(message);
+            }
+        } finally {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            button.innerHTML = original;
+        }
+    });
+
+    // Initialize controls and load definitions without generating a map.
+    mapInitPromise = MapController.init().then(function() {
         const canvas = document.getElementById('mapCanvas');
         if (canvas) {
             canvas.replaceChildren();
