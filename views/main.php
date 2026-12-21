@@ -229,9 +229,9 @@ $expansionBays = is_array($componentsData['expansion_bays'] ?? null)
 <script src="js/CorridorGeometry.js?v=20261221-corridor-geometry-fix1"></script>
 <script src="js/LayoutStrategies.js?v=20261221-radial-hub-room"></script>
 <script src="js/SpatialIndex.js?v=20261221-spatial-index"></script>
-<script src="js/RoomPlacement.js?v=20261221-sample-archetypes"></script>
+<script src="js/RoomPlacement.js?v=20261221-radial-quadrants"></script>
 <script src="js/DoorGeometry.js?v=20261221-door-geometry"></script>
-<script src="js/MapPacker.js?v=20261221-radial-hub-reservation"></script>
+<script src="js/MapPacker.js?v=20261221-radial-quadrant-index"></script>
 <script src="js/LayoutGeneration.js?v=20261221-layout-generation"></script>
 <script src="js/FrameConfiguration.js?v=20261221-frame-configuration"></script>
 <script src="js/LayoutGeometry.js?v=20261221-radial-hub-room"></script>
