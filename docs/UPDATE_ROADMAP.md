@@ -397,3 +397,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Increased the power core doorway opening slightly and extended its marker across both sides of the room/corridor boundary to avoid a visible hairline separation.
 - Added regression coverage for an uninterrupted corridor-to-power-core doorway.
 - Browser rendering remains pending.
+
+
+## Patch batch — Foundry export preflight validation
+- Added client-side validation before a Foundry export request is sent.
+- Rejects invalid canvas dimensions, grid sizes beyond Foundry's 500-square limit, malformed image data URIs, excessive wall counts, and non-finite wall coordinates.
+- Removes zero-length wall segments before serialization and preserves door markers and grid-coordinate scaling.
+- Added regression tests for each preflight condition.
+- Server-side validation remains authoritative; a real Foundry v14 import is still required to verify scene schema and image-path behavior.
