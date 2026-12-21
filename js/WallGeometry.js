@@ -111,6 +111,10 @@ const WallGeometry = {
             });
         });
 
+        // Build corridor walls from the perimeter of the corridor UNION,
+        // not from each rectangle independently. This removes internal seams
+        // where corridors overlap or meet and leaves the full width of every
+        // side passage open.
         const subtractIntervals = (start, end, cuts) => {
             const sorted = cuts
                 .map(([a, b]) => [Math.max(start, Math.min(a, b)), Math.min(end, Math.max(a, b))])
@@ -122,76 +126,60 @@ const WallGeometry = {
                 if (last && a <= last[1] + 1) last[1] = Math.max(last[1], b);
                 else merged.push([a, b]);
             });
-            const segments = [];
+            const result = [];
             let cursor = start;
             merged.forEach(([a, b]) => {
-                if (a > cursor + 2) segments.push([cursor, a]);
+                if (a > cursor + 2) result.push([cursor, a]);
                 cursor = Math.max(cursor, b);
             });
-            if (end > cursor + 2) segments.push([cursor, end]);
-            return segments;
+            if (end > cursor + 2) result.push([cursor, end]);
+            return result;
         };
 
-        // Corridor side walls must have openings not only for room doors, but
-        // also wherever a branch corridor joins the side of another corridor.
-        // Without these junction cuts, the rectangles connect logically while
-        // the rendered wall line still blocks passage.
-        corridors.forEach((c, corridorIndex) => {
-            if (c.isSpur) return;
-            [
-                { axis: 'vertical', value: c.x },
-                { axis: 'vertical', value: c.x + c.w }
-            ].forEach(boundary => {
+        const solidCorridors = (corridors || []).filter(c =>
+            c && !c.isSpur && [c.x, c.y, c.w, c.h].every(Number.isFinite) && c.w > 0 && c.h > 0
+        );
+        solidCorridors.forEach((c, index) => {
+            const edges = [
+                { axis: 'v', value: c.x, start: c.y, end: c.y + c.h },
+                { axis: 'v', value: c.x + c.w, start: c.y, end: c.y + c.h },
+                { axis: 'h', value: c.y, start: c.x, end: c.x + c.w },
+                { axis: 'h', value: c.y + c.h, start: c.x, end: c.x + c.w }
+            ];
+
+            edges.forEach(edge => {
                 const cuts = [];
-                rooms.forEach(room => {
-                    const door = room.door;
-                    if (!door) return;
-                    const verticalDoor = door.orientation === 'vertical' || door.w <= door.h;
-                    if (!verticalDoor) return;
-                    if (Math.abs((door.x + door.w / 2) - boundary.value) <= 10) {
-                        cuts.push([door.y, door.y + door.h]);
+                solidCorridors.forEach((other, otherIndex) => {
+                    if (otherIndex === index) return;
+                    // A wall is internal whenever another corridor occupies
+                    // space across that edge, including exact edge-to-edge joins.
+                    if (edge.axis === 'v') {
+                        if (other.x < edge.value + 0.5 && other.x + other.w > edge.value - 0.5) {
+                            cuts.push([other.y, other.y + other.h]);
+                        }
+                    } else if (other.y < edge.value + 0.5 && other.y + other.h > edge.value - 0.5) {
+                        cuts.push([other.x, other.x + other.w]);
                     }
                 });
-                corridors.forEach((other, otherIndex) => {
-                    if (otherIndex === corridorIndex || other.isSpur) return;
-                    const crossesBoundary = other.x < boundary.value + 1 &&
-                        other.x + other.w > boundary.value - 1;
-                    if (crossesBoundary) cuts.push([other.y, other.y + other.h]);
-                });
-                subtractIntervals(c.y, c.y + c.h, cuts).forEach(([a, b]) => {
-                    walls.push({
-                        x1: boundary.value, y1: a,
-                        x2: boundary.value, y2: b,
-                        thickness: t
-                    });
-                });
-            });
-            [
-                { axis: 'horizontal', value: c.y },
-                { axis: 'horizontal', value: c.y + c.h }
-            ].forEach(boundary => {
-                const cuts = [];
+
+                // Door openings are cut only when the door rectangle actually
+                // intersects this perimeter edge; no projected/remote cuts.
                 rooms.forEach(room => {
-                    const door = room.door;
-                    if (!door) return;
-                    const horizontalDoor = door.orientation === 'horizontal' || door.w > door.h;
-                    if (!horizontalDoor) return;
-                    if (Math.abs((door.y + door.h / 2) - boundary.value) <= 10) {
-                        cuts.push([door.x, door.x + door.w]);
+                    const d = room.door;
+                    if (!d) return;
+                    if (edge.axis === 'v') {
+                        const intersectsEdge = d.x <= edge.value + 1 && d.x + d.w >= edge.value - 1;
+                        if (intersectsEdge) cuts.push([d.y, d.y + d.h]);
+                    } else {
+                        const intersectsEdge = d.y <= edge.value + 1 && d.y + d.h >= edge.value - 1;
+                        if (intersectsEdge) cuts.push([d.x, d.x + d.w]);
                     }
                 });
-                corridors.forEach((other, otherIndex) => {
-                    if (otherIndex === corridorIndex || other.isSpur) return;
-                    const crossesBoundary = other.y < boundary.value + 1 &&
-                        other.y + other.h > boundary.value - 1;
-                    if (crossesBoundary) cuts.push([other.x, other.x + other.w]);
-                });
-                subtractIntervals(c.x, c.x + c.w, cuts).forEach(([a, b]) => {
-                    walls.push({
-                        x1: a, y1: boundary.value,
-                        x2: b, y2: boundary.value,
-                        thickness: t
-                    });
+
+                subtractIntervals(edge.start, edge.end, cuts).forEach(([a, b]) => {
+                    walls.push(edge.axis === 'v'
+                        ? { x1: edge.value, y1: a, x2: edge.value, y2: b, thickness: t }
+                        : { x1: a, y1: edge.value, x2: b, y2: edge.value, thickness: t });
                 });
             });
         });
