@@ -6,6 +6,8 @@ const RoomPlacement = {
         if (key.includes('crew_quarters') || key.includes('captains_quarters') || key.includes('officer_quarters')) return 'crew';
         if (key.includes('galley') || key.includes('mess_hall') || key.includes('observation_lounge')) return 'social';
         if (key.includes('washroom') || key.includes('utility_room')) return 'service';
+        if (key.includes('medical') || key.includes('medbay') || key.includes('sickbay')) return 'medical';
+        if (key.includes('science') || key.includes('laboratory') || key.includes('research')) return 'science';
         return 'general';
     },
     isWithinClearance: function(a, b, clearance) {
@@ -25,24 +27,37 @@ const RoomPlacement = {
         const core = context.powerCore || placed.find(r => (r.key || '').toLowerCase() === 'power_core');
         const bounds = context.bounds;
         const archetype = context.archetype || 'linear';
-        const centerY = bounds ? bounds.y + bounds.h / 2 : null;
-
-        // Each archetype gets a different functional arrangement along the
-        // ship's bow-to-aft axis. The bridge is forward (top); engineering
-        // and cargo are kept aft, while crew and communal spaces occupy
-        // the more accessible forward/midship zones.
         const zoning = {
+            // Sample 1: long central spine, repeated cabin rows and paired
+            // functional spaces distributed along a conventional deck axis.
             linear: {
-                cargo: 0.78, engineering: 0.84, crew: 0.48,
-                social: 0.34, service: 0.60, general: 0.52
+                cargo: 0.80, engineering: 0.86, crew: 0.50,
+                social: 0.36, service: 0.66, medical: 0.38,
+                science: 0.46, general: 0.54
+            },
+            // Sample 2: freighter zoning — bridge forward, habitation and
+            // support midship, cargo/industrial spaces grouped toward the stern.
+            freighter_zoning: {
+                cargo: 0.84, engineering: 0.90, crew: 0.43,
+                social: 0.34, service: 0.72, medical: 0.48,
+                science: 0.56, general: 0.62
+            },
+            // Sample 3: communal hub amidships, with living and specialist
+            // rooms distributed around the central gathering point.
+            radial_hub: {
+                cargo: 0.82, engineering: 0.90, crew: 0.50,
+                social: 0.50, service: 0.76, medical: 0.38,
+                science: 0.62, general: 0.50
             },
             compact: {
                 cargo: 0.78, engineering: 0.84, crew: 0.24,
-                social: 0.30, service: 0.70, general: 0.72
+                social: 0.30, service: 0.70, medical: 0.42,
+                science: 0.50, general: 0.72
             },
             linear_narrow: {
                 cargo: 0.76, engineering: 0.86, crew: 0.38,
-                social: 0.30, service: 0.62, general: 0.56
+                social: 0.30, service: 0.62, medical: 0.40,
+                science: 0.48, general: 0.56
             }
         };
         const ratios = zoning[archetype] || zoning.linear;
@@ -50,11 +65,9 @@ const RoomPlacement = {
             ? bounds.y + bounds.h * (ratios[role] ?? 0.52) - room.h / 2
             : null;
 
-        // Engineering is anchored close to the power core when one exists.
         if (role === 'engineering' && core) {
             targetY = core.y + (core.h - room.h) / 2;
         }
-        // Keep cargo rooms together, but bias the group toward the aft zone.
         if (role === 'cargo' && cargo.length) {
             const cargoCenter = cargo.reduce((sum, r) => sum + r.y + r.h / 2, 0) / cargo.length;
             const aftTarget = bounds ? bounds.y + bounds.h * ratios.cargo : cargoCenter;
