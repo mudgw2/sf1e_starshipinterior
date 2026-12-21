@@ -129,10 +129,10 @@ $starshipBaseFrames = ShipController::getFramesData();
 <script>
     window.baseFramesData = <?= json_encode($starshipBaseFrames, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
-<script src="js/MapGeometry.js?v=20261221-renderloop-fix"></script>
-<script src="js/MapPacker.js?v=20261221-renderloop-fix"></script>
-<script src="js/MapRenderer.js?v=20261221-renderloop-fix"></script>
-<script src="js/MapController.js?v=20261221-renderloop-fix"></script>
-<script src="js/app.js?v=20261221-renderloop-fix"></script>
+<script src="js/MapGeometry.js?v=20261221-expansion-bays-fix"></script>
+<script src="js/MapPacker.js?v=20261221-expansion-bays-fix"></script>
+<script src="js/MapRenderer.js?v=20261221-expansion-bays-fix"></script>
+<script src="js/MapController.js?v=20261221-expansion-bays-fix"></script>
+<script src="js/app.js?v=20261221-expansion-bays-fix"></script>
 </body>
 </html>
