@@ -46,6 +46,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [x] Extract frame metadata resolution and crew-quarter sizing into a dedicated tested module.
 - [x] Extract auxiliary structure generation into a dedicated module.
 - [x] Extract hull polygon, boundary, edge, containment, and padding calculations into a dedicated module.
+- [x] Extract room-door creation, repair normalization, and corridor-network reachability/door connectivity checks into a dedicated module.
 - [x] Extract frame, mandatory-room, corridor, room-packing, and auxiliary-geometry assembly into a dedicated module.
 - [x] Preserve current public interfaces during each extraction.
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
@@ -317,3 +318,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Kept `MapGeometry.clipWallAgainstCorridors()` and `MapGeometry.buildWalls()` as compatibility delegates.
 - Loaded the wall module before MapGeometry and added regression tests for door openings, corridor clipping, and spur handling.
 - Automated test execution and browser/Foundry wall rendering verification remain pending.
+
+
+## Patch batch — room door geometry extraction
+- Added `js/DoorGeometry.js` for room-door creation, repair normalization, primary-corridor reachability, and door-to-network validation.
+- Updated `MapPacker` to delegate door operations while preserving existing packing, repair, and validation results.
+- Loaded the module before MapPacker and added focused regression tests for door placement, normalization, connectivity, invalid geometry, and detached markers.
+- Automated test execution and browser layout verification remain pending.
