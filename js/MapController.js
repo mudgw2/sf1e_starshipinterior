@@ -67,7 +67,7 @@ const MapController = {
     populateLayoutSelection: function() {
         const $select = $('#layoutArchetype');
         if (!$select.length || !this.layoutsData) return;
-        const mappings = { linear_symmetrical: 'linear', cross_shaped: 'compact', linear_narrow: 'linear_narrow' };
+        const mappings = { linear_symmetrical: 'linear', cross_shaped: 'compact', linear_narrow: 'linear_narrow', freighter_zoning: 'freighter_zoning', radial_hub: 'radial_hub' };
         $select.empty();
         Object.entries(this.layoutsData).forEach(([key, layout]) => {
             $('<option>').val(mappings[key] || 'linear').text(layout.name || key).appendTo($select);
