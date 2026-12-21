@@ -9,6 +9,10 @@ const DoorGeometry = {
         };
     },
 
+    getRoomDoors: function(room) {
+        return Array.isArray(room?.doors) ? room.doors : (room?.door ? [room.door] : []);
+    },
+
     normalizeRoomDoor: function(room, door, clamp) {
         if (![door.x, door.y, door.w, door.h].every(Number.isFinite)) return door;
         const horizontal = door.orientation === 'horizontal' || (door.orientation !== 'vertical' && door.w >= door.h);
@@ -24,25 +28,42 @@ const DoorGeometry = {
         return door;
     },
 
+    normalizeRoomDoors: function(room, clamp) {
+        this.getRoomDoors(room).forEach(door => this.normalizeRoomDoor(room, door, clamp));
+        if (room.door && Array.isArray(room.doors) && !room.doors.includes(room.door)) {
+            this.normalizeRoomDoor(room, room.door, clamp);
+        }
+        return this.getRoomDoors(room);
+    },
+
     getReachableCorridorIndices: function(corridors, isValidRect) {
         return CorridorGeometry.getReachableCorridorIndices(corridors, isValidRect);
     },
 
     validateRoomDoor: function(room, corridors, reachableCorridors) {
-        const door = room.door;
-        if (!door) return {};
-        if (![door.x, door.y, door.w, door.h].every(Number.isFinite) || door.w <= 0 || door.h <= 0) {
-            return { error: 'invalid door geometry.' };
-        }
-        const touchesRoom = door.x <= room.x + room.w + 2 && door.x + door.w >= room.x - 2 &&
-            door.y <= room.y + room.h + 2 && door.y + door.h >= room.y - 2;
-        if (!touchesRoom) return { warning: 'door marker does not touch the room boundary.' };
-        const connects = [...reachableCorridors].some(index => {
-            const corridor = corridors[index];
-            return door.x < corridor.x + corridor.w && door.x + door.w > corridor.x &&
-                door.y < corridor.y + corridor.h && door.y + door.h > corridor.y;
+        const doors = this.getRoomDoors(room);
+        const errors = [];
+        const warnings = [];
+        doors.forEach((door, index) => {
+            const label = doors.length > 1 ? `door ${index + 1}` : 'door';
+            if (!door || ![door.x, door.y, door.w, door.h].every(Number.isFinite) || door.w <= 0 || door.h <= 0) {
+                errors.push(`${label} has invalid geometry.`);
+                return;
+            }
+            const touchesRoom = door.x <= room.x + room.w + 2 && door.x + door.w >= room.x - 2 &&
+                door.y <= room.y + room.h + 2 && door.y + door.h >= room.y - 2;
+            if (!touchesRoom) {
+                warnings.push(`${label} marker does not touch the room boundary.`);
+                return;
+            }
+            const connects = [...reachableCorridors].some(index => {
+                const corridor = corridors[index];
+                return door.x < corridor.x + corridor.w && door.x + door.w > corridor.x &&
+                    door.y < corridor.y + corridor.h && door.y + door.h > corridor.y;
+            });
+            if (!connects) warnings.push(`${label} does not connect to the primary corridor network.`);
         });
-        return connects ? {} : { warning: 'door does not connect to the primary corridor network.' };
+        return { errors, warnings };
     }
 };
 
