@@ -85,7 +85,7 @@ const MapGeometry = {
         const path = this.getHullPath(size, family, archetype);
         if (this._hullPointCache.has(path)) return this._hullPointCache.get(path);
 
-        const numbers = (path.match(/-?\\d+(?:\\.\\d+)?/g) || []).map(Number);
+        const numbers = (path.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
         const points = [];
         for (let i = 0; i + 1 < numbers.length; i += 2) {
             points.push(Object.freeze({ x: numbers[i], y: numbers[i + 1] }));
