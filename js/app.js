@@ -58,13 +58,14 @@ $(document).ready(function() {
         }
     });
 
-    $(document).on('change', '#chkShowHull, #shipFrame, #layoutArchetype, #crewQuarters', function() {
+    $(document).on('change', '#shipFrame, #layoutArchetype, #crewQuarters', function() {
         if (this.id === 'shipFrame') MapController.activeDeck = 1;
         MapController.renderMap();
     });
 
-    $(document).on('change', '#shipName', function() {
-        if (MapController.lastMapData) MapController.renderMap();
+    // Hull visibility is presentation-only; reuse the generated geometry.
+    $(document).on('change', '#chkShowHull', function() {
+        MapController.renderPresentation();
     });
 });
 
