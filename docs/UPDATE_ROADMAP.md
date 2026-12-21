@@ -367,3 +367,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Galley and Mess Hall continue using the existing dining/preparation furniture treatment.
 - Added focused renderer regression tests for the new room-specific furniture branches.
 - Automated validation and browser rendering verification are pending.
+
+
+## Patch batch — offset room placement and short corridor connectors
+- Added deterministic horizontal offsets to a subset of packed rooms, creating staggered rather than uniformly aligned room rows.
+- Offset rooms receive short 32-pixel-wide connector corridors with door markers at the room boundary; connector segments are merged into the primary corridor network before wall construction.
+- Kept direct-to-main-corridor placement as the fallback when an offset does not fit or its connector would intersect another room.
+- Added regression coverage for connector geometry and room-door reachability.
+- Browser visual inspection and full CI execution remain pending.
