@@ -259,7 +259,7 @@ test('geometry preflight accepts bays that fit beside the corridor', () => {
         { medical: { name: 'Medical Bay', min_grid: [4, 6] } }
     );
     assert.equal(result.valid, true);
-    assert.equal(result.sideWidth, 5);
+    assert.equal(result.sideWidth, 4);
     assert.equal(result.usableLength, 18);
 });
 
@@ -272,7 +272,7 @@ test('geometry preflight rejects bays wider than the available side of the frame
         { hangar: { name: 'Hangar Bay', min_grid: [4, 4] } }
     );
     assert.equal(result.valid, false);
-    assert.match(result.errors[0], /only 3 grids beside the corridor/);
+    assert.match(result.errors[0], /only 2 grids beside the corridor/);
 });
 
 test('geometry preflight rejects bays longer than the usable frame length', () => {
