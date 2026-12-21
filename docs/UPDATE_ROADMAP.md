@@ -31,7 +31,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [x] Validate room-to-corridor and door connectivity (door-to-room and door-to-corridor intersection checks).
 - [x] Validate airlock chambers, inner hatches, storage closet doors, and weapon mount geometry/anchors.
 - [x] Cache immutable hull points by unique hull definition for reuse across geometry calculations.
-- [ ] Improve packing with a spatial index while preserving deterministic seeded behavior.
+- [x] Improve packing with a spatial index while preserving deterministic seeded behavior.
 - [x] Report expansion-bay capacity errors before expensive generation.
 - [x] Report expansion-bay geometric constraints before expensive generation.
 
@@ -243,3 +243,11 @@ Not yet verified in a live PHP/Apache browser session:
 - Added total generation time and layout, repair, validation, and render phase timings.
 - Metrics are populated after map generation and do not trigger additional layout work.
 - Browser verification remains pending.
+
+
+## Patch batch — corridor network normalization
+- Merge overlapping or directly adjacent collinear corridor segments before wall generation and auxiliary corridor processing.
+- Remove invalid zero/negative-size corridor rectangles from the normalized network.
+- Preserve perpendicular corridor crossings as intentional junctions; no geometric union is applied across different axes.
+- Added regression tests for vertical/horizontal merging, invalid segments, source immutability, and preserved perpendicular junctions.
+- Browser geometry inspection and full CI execution remain pending.
