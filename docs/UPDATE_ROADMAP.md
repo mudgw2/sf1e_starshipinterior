@@ -360,3 +360,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Browser generation and visual verification remain pending.
 
 - Follow-up correction: excluded Meeting Room, Guest Quarters, and Lounge from the ordinary-room menu because the Expansion Bay catalog already provides Conference & Meeting Rooms, Guest Quarters, and Recreation Suite (Lounge). The ordinary-room menu therefore avoids duplicating those bay facilities.
+
+
+## Patch batch — optional room furniture details
+- Added simple furniture/fixture linework for Captain's Quarters, Officer Quarters, Washroom, Utility Room, Storage Room, and Observation Lounge.
+- Galley and Mess Hall continue using the existing dining/preparation furniture treatment.
+- Added focused renderer regression tests for the new room-specific furniture branches.
+- Automated validation and browser rendering verification are pending.
