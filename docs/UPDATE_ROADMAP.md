@@ -36,7 +36,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [ ] Report geometric constraints before expensive generation.
 
 ## Phase 3 — Maintainable JavaScript architecture
-- [ ] Extract data loading and validation from MapController.
+- [x] Extract configuration data loading and validation from MapController.
 - [ ] Extract configuration and stat-block parsing.
 - [ ] Extract map navigation and export.
 - [ ] Separate layout generation from UI state.
@@ -171,3 +171,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Rejects invalid/non-positive rectangle and hull dimensions.
 - Added regression tests for concave-notch rejection and valid convex containment.
 - Browser generation across all frame families and layouts remains pending.
+
+
+## Patch batch — configuration data loader extraction
+- Added `ConfigDataLoader` to resolve JSON paths relative to the controller script, fetch configuration, parse JSON, and validate definitions.
+- Reduced `MapController.init()` to consuming the validated configuration and initializing UI bindings.
+- Added isolated regression tests for URL resolution, HTTP errors, malformed JSON, validation failures, and missing script discovery.
+- Browser initialization and deployment verification remain pending.
