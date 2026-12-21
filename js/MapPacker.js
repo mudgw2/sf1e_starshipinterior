@@ -138,8 +138,13 @@ const MapPacker = {
 
             for (const side of trySides) {
                 let placedRoom = false;
-                const offsetPattern = (idx + rev) % 3;
-                const offsets = offsetPattern === 1 ? [32, 0] : offsetPattern === 2 ? [64, 0] : [0];
+                const offsetPattern = (idx + rev) % (archetype === 'radial_hub' ? 4 : 3);
+                const offsets = archetype === 'radial_hub'
+                    ? (offsetPattern === 0 ? [32, 0]
+                        : offsetPattern === 1 ? [64, 0]
+                        : offsetPattern === 2 ? [96, 0]
+                        : [0])
+                    : (offsetPattern === 1 ? [32, 0] : offsetPattern === 2 ? [64, 0] : [0]);
                 for (const offset of offsets) {
                     for (let yi = 0; yi < preferredYs.length; yi++) {
                         if (tryPlaceAt(room, side, preferredYs[yi], g, false, offset)) {
