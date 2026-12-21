@@ -1,5 +1,34 @@
 const LayoutGeometry = {
-    buildLayoutData: function(frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier, options = {}) {
+    optionalRoomDefinitions: {
+        meeting_room: { label: 'MEETING ROOM', width: 2, length: 2 },
+        galley: { label: 'GALLEY', width: 2, length: 2 },
+        mess_hall: { label: 'MESS HALL', width: 2, length: 2 },
+        lounge: { label: 'LOUNGE', width: 2, length: 2 },
+        captains_quarters: { label: "CAPTAIN'S QUARTERS", width: 2, length: 4 },
+        officer_quarters: { label: 'OFFICER QUARTERS', width: 2, length: 4 },
+        guest_quarters: { label: 'GUEST QUARTERS', width: 2, length: 4 },
+        washroom: { label: 'WASHROOM', width: 2, length: 2 },
+        utility_room: { label: 'UTILITY ROOM', width: 2, length: 2 },
+        storage_room: { label: 'STORAGE ROOM', width: 2, length: 2 },
+        observation_lounge: { label: 'OBSERVATION LOUNGE', width: 2, length: 2 }
+    },
+
+    getOptionalRooms: function(selectedKeys, gridScale = 32) {
+        if (!Array.isArray(selectedKeys)) return [];
+        return [...new Set(selectedKeys)].filter(key => this.optionalRoomDefinitions[key]).map(key => {
+            const definition = this.optionalRoomDefinitions[key];
+            return {
+                key: 'optional_' + key,
+                label: definition.label,
+                w: definition.width * gridScale,
+                h: definition.length * gridScale,
+                preferSide: null,
+                optional: true
+            };
+        });
+    },
+
+    buildLayoutData: function(frameKey, selectedBayKeys, canvasWidth, archetype, deck, crewQuartersTier, optionalRoomKeys = [], options = {}) {
         const frameConfig = options.getFrameConfig(frameKey);
         const gridScale = 32;
         const wallT = 6;
@@ -139,10 +168,17 @@ const LayoutGeometry = {
                 if (['Medium', 'Large', 'Huge', 'Gargantuan', 'Colossal', 'Supercolossal'].includes(frameConfig.size)) {
                     pushMandatory('engineering', 'ENGINEERING', 3, 2, 2);
                 }
-                if (['Large', 'Huge', 'Gargantuan', 'Colossal', 'Supercolossal'].includes(frameConfig.size)) {
-                    pushMandatory('mess_hall', 'MESS HALL', 3, 2, 1);
-                }
             }
+
+            const optionalRooms = curDeck === 1 ? this.getOptionalRooms(optionalRoomKeys, gridScale) : [];
+            optionalRooms.forEach(room => {
+                toPlace.push({
+                    ...room,
+                    preferSide: sideToggle ? 'left' : 'right',
+                    deckPreference: 1
+                });
+                sideToggle = !sideToggle;
+            });
 
             if (Array.isArray(selectedBayKeys)) {
                 selectedBayKeys.forEach(rawKey => {
