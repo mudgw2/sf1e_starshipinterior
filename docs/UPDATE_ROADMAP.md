@@ -251,3 +251,12 @@ Not yet verified in a live PHP/Apache browser session:
 - Preserve perpendicular corridor crossings as intentional junctions; no geometric union is applied across different axes.
 - Added regression tests for vertical/horizontal merging, invalid segments, source immutability, and preserved perpendicular junctions.
 - Browser geometry inspection and full CI execution remain pending.
+
+
+## Patch batch — balanced room placement candidates
+- Replaced randomized candidate shuffling with deterministic nearest-band ranking.
+- Rooms now prefer their assigned vertical band, reducing avoidable clustering while preserving side preference and collision checks.
+- Crew quarters retain an aft/bottom-deck preference.
+- Seeded layout revisions retain repeatable variation through their existing phase offset.
+- Added regression coverage for deterministic output, spatial distribution, and hull-bound placement.
+- Browser visual verification and full test execution remain pending.
