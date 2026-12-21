@@ -24,7 +24,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [ ] Replace CDN dependencies with locally hosted, pinned free dependencies.
 - [x] Add startup configuration validation for frame definitions, component dimensions, bay costs, and layout definitions.
 - [x] Add generation timing and diagnostic counters.
-- [ ] Prevent repeated full generation for presentation-only changes. (planned; requires separate render-state refactor)
+- [x] Prevent repeated full generation for presentation-only changes (hull visibility and viewport resize).
 
 ## Phase 2 — Geometry and layout quality
 - [ ] Replace sampled hull containment with robust polygon/rectangle intersection tests.
@@ -144,3 +144,9 @@ Not yet verified in a live PHP/Apache browser session:
 - Included elapsed time and corridor/wall counts in the Bootstrap generation toast.
 - Map-rendering exceptions now also produce a danger toast in addition to the inline canvas error.
 - Browser profiling and full frame/layout regression remain pending.
+
+
+## Patch batch — presentation-only viewport resize
+- Changed the debounced browser resize handler to redraw the existing map presentation instead of rerunning layout generation, repair, and validation.
+- Preserves the current generated geometry and avoids changing the layout seed or placement when the browser viewport changes.
+- Full browser interaction testing remains pending.
