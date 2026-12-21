@@ -131,7 +131,8 @@ const MapController = {
 
     bindExport: function() {
         $(document).off('click', '#btnExportPNG').on('click', '#btnExportPNG', () => this.exportPNG());
-        $(document).off('click', '#btnGenerateMap').on('click', '#btnGenerateMap', () => this.renderMap());
+        // Generate Map is bound by app.js before asynchronous initialization so
+        // it can wait for data loading and report errors instead of silently failing.
     },
 
     bindMapNavigation: function() {
