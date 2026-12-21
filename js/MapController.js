@@ -681,10 +681,11 @@ const MapController = {
 
     renderMap: function() {
         if (this._isRendering) return;
-        this._isRendering = true;
-        try {
         const $canvas = $('#mapCanvas');
         if (!$canvas.length) return;
+
+        this._isRendering = true;
+        try {
         if (!this.componentsData || !this.layoutsData) {
             $canvas.empty().append($('<div>').addClass('p-4 text-warning').text('Map data could not be loaded. Check data/components.json and data/layouts.json, then reload.'));
             return;
