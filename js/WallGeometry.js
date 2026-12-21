@@ -57,7 +57,11 @@ const WallGeometry = {
         const walls = [];
         const t = wallT || 5;
 
+        const getRoomDoors = room => (Array.isArray(room.doors) ? room.doors : (room.door ? [room.door] : []))
+            .filter(d => d && Number.isFinite(d.x) && Number.isFinite(d.y) && d.w > 0 && d.h > 0);
+
         rooms.forEach(room => {
+            const doors = getRoomDoors(room);
             const edges = [
                 { x1: room.x, y1: room.y, x2: room.x + room.w, y2: room.y },
                 { x1: room.x, y1: room.y + room.h, x2: room.x + room.w, y2: room.y + room.h },
@@ -65,49 +69,35 @@ const WallGeometry = {
                 { x1: room.x + room.w, y1: room.y, x2: room.x + room.w, y2: room.y + room.h }
             ];
             edges.forEach(edge => {
-                if (room.door) {
-                    const d = room.door;
-                    const isH = Math.abs(edge.y1 - edge.y2) < 1;
-                    if (isH) {
-                        const doorOnTop = Math.abs(d.y - room.y) < 8;
-                        const doorOnBot = Math.abs(d.y - (room.y + room.h)) < 8;
-                        const thisIsTop = Math.abs(edge.y1 - room.y) < 1;
-                        const thisIsBot = Math.abs(edge.y1 - (room.y + room.h)) < 1;
-                        let rawSegs = [{ ...edge, thickness: t }];
-                        if ((doorOnTop && thisIsTop) || (doorOnBot && thisIsBot)) {
-                            rawSegs = [];
-                            if (d.x > edge.x1 + 2) {
-                                rawSegs.push({ x1: edge.x1, y1: edge.y1, x2: d.x, y2: edge.y2, thickness: t });
+                const isH = Math.abs(edge.y1 - edge.y2) < 1;
+                const edgeDoors = doors.filter(d => isH
+                    ? (Math.abs(d.y - edge.y1) < 8 || Math.abs(d.y + d.h - edge.y1) < 8)
+                    : (Math.abs(d.x - edge.x1) < 8 || Math.abs(d.x + d.w - edge.x1) < 8));
+                let segments = [{ ...edge, thickness: t }];
+                edgeDoors.forEach(d => {
+                    const next = [];
+                    segments.forEach(seg => {
+                        if (isH) {
+                            if (d.x >= Math.max(seg.x1, seg.x2) || d.x + d.w <= Math.min(seg.x1, seg.x2)) {
+                                next.push(seg);
+                                return;
                             }
-                            if (d.x + d.w < edge.x2 - 2) {
-                                rawSegs.push({ x1: d.x + d.w, y1: edge.y1, x2: edge.x2, y2: edge.y2, thickness: t });
+                            if (d.x > seg.x1 + 2) next.push({ ...seg, x2: d.x });
+                            if (d.x + d.w < seg.x2 - 2) next.push({ ...seg, x1: d.x + d.w });
+                        } else {
+                            if (d.y >= Math.max(seg.y1, seg.y2) || d.y + d.h <= Math.min(seg.y1, seg.y2)) {
+                                next.push(seg);
+                                return;
                             }
+                            if (d.y > seg.y1 + 2) next.push({ ...seg, y2: d.y });
+                            if (d.y + d.h < seg.y2 - 2) next.push({ ...seg, y1: d.y + d.h });
                         }
-                        rawSegs.forEach(seg => {
-                            walls.push(...this.clipWallAgainstCorridors(seg, corridors, room.door));
-                        });
-                    } else {
-                        const doorOnLeft = Math.abs(d.x - room.x) < 8;
-                        const doorOnRight = Math.abs(d.x - (room.x + room.w)) < 8;
-                        const thisIsLeft = Math.abs(edge.x1 - room.x) < 1;
-                        const thisIsRight = Math.abs(edge.x1 - (room.x + room.w)) < 1;
-                        let rawSegs = [{ ...edge, thickness: t }];
-                        if ((doorOnLeft && thisIsLeft) || (doorOnRight && thisIsRight)) {
-                            rawSegs = [];
-                            if (d.y > edge.y1 + 2) {
-                                rawSegs.push({ x1: edge.x1, y1: edge.y1, x2: edge.x2, y2: d.y, thickness: t });
-                            }
-                            if (d.y + d.h < edge.y2 - 2) {
-                                rawSegs.push({ x1: edge.x1, y1: d.y + d.h, x2: edge.x2, y2: edge.y2, thickness: t });
-                            }
-                        }
-                        rawSegs.forEach(seg => {
-                            walls.push(...this.clipWallAgainstCorridors(seg, corridors, room.door));
-                        });
-                    }
-                } else {
-                    walls.push(...this.clipWallAgainstCorridors({ ...edge, thickness: t }, corridors, null));
-                }
+                    });
+                    segments = next;
+                });
+                segments.forEach(seg => {
+                    walls.push(...this.clipWallAgainstCorridors(seg, corridors, null));
+                });
             });
         });
 
@@ -165,15 +155,15 @@ const WallGeometry = {
                 // Door openings are cut only when the door rectangle actually
                 // intersects this perimeter edge; no projected/remote cuts.
                 rooms.forEach(room => {
-                    const d = room.door;
-                    if (!d) return;
-                    if (edge.axis === 'v') {
-                        const intersectsEdge = d.x <= edge.value + 1 && d.x + d.w >= edge.value - 1;
-                        if (intersectsEdge) cuts.push([d.y, d.y + d.h]);
-                    } else {
-                        const intersectsEdge = d.y <= edge.value + 1 && d.y + d.h >= edge.value - 1;
-                        if (intersectsEdge) cuts.push([d.x, d.x + d.w]);
-                    }
+                    getRoomDoors(room).forEach(d => {
+                        if (edge.axis === 'v') {
+                            const intersectsEdge = d.x <= edge.value + 1 && d.x + d.w >= edge.value - 1;
+                            if (intersectsEdge) cuts.push([d.y, d.y + d.h]);
+                        } else {
+                            const intersectsEdge = d.y <= edge.value + 1 && d.y + d.h >= edge.value - 1;
+                            if (intersectsEdge) cuts.push([d.x, d.x + d.w]);
+                        }
+                    });
                 });
 
                 subtractIntervals(edge.start, edge.end, cuts).forEach(([a, b]) => {
