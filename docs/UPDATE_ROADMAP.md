@@ -41,7 +41,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 - [ ] Extract map navigation and export.
   - [x] Extract pan, zoom, fit-to-viewport, and navigation event binding into MapNavigation.
   - [x] Extract the existing PNG export action into a dedicated module.
-  - [ ] Add/extract a browser-side Foundry export action (the current UI exposes PNG only).
+  - [x] Add/extract a browser-side Foundry export action alongside PNG export.
 - [ ] Separate layout generation from UI state.
 - [ ] Preserve current public interfaces during each extraction.
 - [ ] Add unit tests for packing, geometry, and configuration parsing.
@@ -208,5 +208,7 @@ Not yet verified in a live PHP/Apache browser session:
 - Moved PNG rendering, filename creation, download-link handling, and export error reporting into `js/MapExport.js`.
 - Kept `MapController.exportPNG()` as a compatibility delegate and preserved the existing button binding and PNG-only workflow.
 - Added regression tests for filename sanitization and fallback names.
-- The existing Foundry scene endpoint remains server-side; no browser-side Foundry export control currently exists, so no new UI action was invented.
+- Added a browser-side Foundry export action that renders the current map as PNG, serializes wall segments, posts to the existing validated `export_scene` endpoint, and reports the generated files through a Bootstrap toast.
+- Added regression tests for grid dimensions, wall coordinate scaling, and door markers.
+- Server-side Foundry schema, image path configuration, and import into a live Foundry VTT v14 world remain unverified. The endpoint writes files to the configured Foundry data directory; this patch does not automate copying into a world's `scenes` folder.
 - Browser download and Foundry import testing remain pending.
