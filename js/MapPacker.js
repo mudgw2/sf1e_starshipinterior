@@ -201,19 +201,26 @@ const MapPacker = {
                 preferredYs.push(y);
             }
 
-            if (isCrewQuarters(room)) {
-                preferredYs.sort((a, b) => b - a);
-            } else if (preferredYs.length > 1 && rev) {
-                const offset = (rev + idx * 7) % preferredYs.length;
-                preferredYs.push(...preferredYs.splice(0, offset));
-            }
-            for (let i = preferredYs.length - 1; i > 0; i--) {
-                const j = Math.floor(random() * (i + 1));
-                [preferredYs[i], preferredYs[j]] = [preferredYs[j], preferredYs[i]];
-            }
-            if (isCrewQuarters(room)) {
-                preferredYs.sort((a, b) => b - a);
-            }
+            // Prefer positions near the room's assigned vertical band instead of
+            // shuffling candidates. This keeps layouts visually balanced while the
+            // seeded phase still provides repeatable variation between revisions.
+            const targetY = isCrewQuarters(room)
+                ? bounds.y + bounds.h - room.h - Math.min(bounds.h * 0.08, room.h * 0.15)
+                : baseY;
+            const candidateRank = new Map();
+            preferredYs.forEach((y, order) => {
+                const key = Math.round(y * 100) / 100;
+                const prior = candidateRank.get(key);
+                if (prior === undefined || order < prior) candidateRank.set(key, order);
+            });
+            preferredYs.length = 0;
+            candidateRank.forEach((order, y) => preferredYs.push(y));
+            preferredYs.sort((a, b) => {
+                const scoreA = Math.abs(a - targetY);
+                const scoreB = Math.abs(b - targetY);
+                if (Math.abs(scoreA - scoreB) > 0.01) return scoreA - scoreB;
+                return candidateRank.get(a) - candidateRank.get(b);
+            });
 
             for (const side of trySides) {
                 let placedRoom = false;
