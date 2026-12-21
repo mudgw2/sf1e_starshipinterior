@@ -201,6 +201,16 @@ const MapPacker = {
             });
         });
 
+        // Preserve the array return contract while exposing rooms that could not be placed.
+        placed.unplacedRooms = sorted
+            .filter((room, index) => !placedIndices.has(index))
+            .map(room => ({
+                key: room.key || '',
+                label: room.label || room.key || 'Unnamed room',
+                width: room.w,
+                height: room.h
+            }));
+
         return placed;
     },
 
