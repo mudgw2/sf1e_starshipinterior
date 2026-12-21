@@ -755,3 +755,18 @@ test('room packing offsets selected rooms and creates connected short corridor s
         }), room.key + ' door should connect to the corridor network');
     }
 });
+
+
+test('layout archetypes apply distinct functional room-zoning priorities', () => {
+    const room = { key: 'crew_quarters', w: 64, h: 40 };
+    const candidates = [20, 80, 160, 240, 320];
+    const context = { placedRooms: [], bounds: { x: 0, y: 0, w: 400, h: 400 } };
+    const rankedLinear = context.bounds
+        ? RoomPlacement.rankCandidates(room, candidates, { ...context, archetype: 'linear' })
+        : [];
+    const rankedCross = RoomPlacement.rankCandidates(room, candidates, { ...context, archetype: 'compact' });
+    const rankedNarrow = RoomPlacement.rankCandidates(room, candidates, { ...context, archetype: 'linear_narrow' });
+    assert.equal(rankedLinear[0], 160);
+    assert.equal(rankedCross[0], 80);
+    assert.equal(rankedNarrow[0], 160);
+});
