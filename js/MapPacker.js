@@ -443,6 +443,32 @@ const MapPacker = {
             return { errors, warnings, total: 1 };
         }
 
+        // Build the connected corridor component rooted at the primary corridor.
+        // Touching or overlapping corridor rectangles form a continuous walkable network.
+        const corridorTouches = (a, b) =>
+            a.x <= b.x + b.w + 1 && a.x + a.w + 1 >= b.x &&
+            a.y <= b.y + b.h + 1 && a.y + a.h + 1 >= b.y;
+        const reachableCorridors = new Set();
+        if (corridors.length && finiteRect(corridors[0])) {
+            const queue = [0];
+            reachableCorridors.add(0);
+            while (queue.length) {
+                const current = queue.shift();
+                for (let i = 0; i < corridors.length; i++) {
+                    if (reachableCorridors.has(i) || !finiteRect(corridors[i])) continue;
+                    if (corridorTouches(corridors[current], corridors[i])) {
+                        reachableCorridors.add(i);
+                        queue.push(i);
+                    }
+                }
+            }
+        }
+        corridors.forEach((corridor, i) => {
+            if (finiteRect(corridor) && corridors.length && !reachableCorridors.has(i)) {
+                warnings.push(`Corridor ${i + 1}: disconnected from the primary corridor network.`);
+            }
+        });
+
         rooms.forEach((room, i) => {
             const label = room.label || room.key || `Room ${i + 1}`;
             if (!finiteRect(room)) {
@@ -465,13 +491,13 @@ const MapPacker = {
                     if (!doorTouchesRoom) {
                         warnings.push(`${label}: door marker does not touch the room boundary.`);
                     } else {
-                        const doorTouchesCorridor = corridors.some(corridor =>
-                            finiteRect(corridor) &&
-                            d.x < corridor.x + corridor.w && d.x + d.w > corridor.x &&
-                            d.y < corridor.y + corridor.h && d.y + d.h > corridor.y
-                        );
-                        if (!doorTouchesCorridor) {
-                            warnings.push(`${label}: door is not connected to any corridor.`);
+                        const doorTouchesMainNetwork = [...reachableCorridors].some(index => {
+                            const corridor = corridors[index];
+                            return d.x < corridor.x + corridor.w && d.x + d.w > corridor.x &&
+                                d.y < corridor.y + corridor.h && d.y + d.h > corridor.y;
+                        });
+                        if (!doorTouchesMainNetwork) {
+                            warnings.push(`${label}: door does not connect to the primary corridor network.`);
                         }
                     }
                 }
