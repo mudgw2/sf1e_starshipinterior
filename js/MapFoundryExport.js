@@ -75,9 +75,8 @@ const MapFoundryExport = {
             if (seen.has(forward) || seen.has(reverse)) duplicateCount++;
             else { seen.add(forward); seen.add(reverse); }
 
-            if ([wall.x1, wall.y1, wall.x2, wall.y2].some(value =>
-                value < 0 || value > width && (value === wall.x1 || value === wall.x2) ||
-                value > height && (value === wall.y1 || value === wall.y2))) {
+            const points = [[wall.x1, wall.y1], [wall.x2, wall.y2]];
+            if (points.some(([x, y]) => x < 0 || y < 0 || x > width || y > height)) {
                 outOfBoundsCount++;
             }
         });
