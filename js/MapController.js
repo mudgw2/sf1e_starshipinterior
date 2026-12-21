@@ -632,6 +632,7 @@ const MapController = {
             const packed = MapPacker.packRooms(
                 toPlace, mainCorridor, bounds, Math.floor(gridScale * 0.35), this.layoutSeed, this.layoutRevision
             );
+            const placementFailures = packed.unplacedRooms || [];
             packed.forEach(r => rooms.push(r));
 
             const frame = { x: fX, y: fY, w: frameW, h: frameH };
@@ -649,6 +650,7 @@ const MapController = {
 
             return {
                 rooms, corridors, allCorridors, walls, airlocks, airlockChambers, storageClosets, weaponMounts,
+                placementFailures,
                 frame, containerW: cW, cqTier, mDeck, curDeck, totDecks
             };
         };
@@ -784,6 +786,39 @@ const MapController = {
             $canvas.empty().append($('<div>').addClass('p-4 text-danger').text('Map generation failed: ' + (error.message || 'unknown rendering error')));
         } finally {
             this._isRendering = false;
+        }
+    },
+
+
+    updateGenerationDiagnostics: function(mapData) {
+        const $status = $('#generationDiagnostics');
+        if (!$status.length) return;
+
+        const issues = [
+            ...(mapData.placementFailures || []).map(room => room.label + ': could not be placed.'),
+            ...(mapData.autoRepair?.unfixable || []),
+            ...(mapData.validation?.errors || [])
+        ];
+        const warnings = [
+            ...(mapData.autoRepair?.corrected || []),
+            ...(mapData.validation?.warnings || [])
+        ];
+
+        if (issues.length) {
+            $status
+                .removeClass('d-none alert-success alert-warning')
+                .addClass('alert alert-danger')
+                .text('Layout needs attention: ' + issues.join(' '));
+        } else if (warnings.length) {
+            $status
+                .removeClass('d-none alert-success alert-danger')
+                .addClass('alert alert-warning')
+                .text('Layout generated with notes: ' + warnings.join(' '));
+        } else {
+            $status
+                .removeClass('d-none alert-danger alert-warning')
+                .addClass('alert alert-success')
+                .text('Layout validated: ' + (mapData.rooms || []).length + ' rooms placed; no geometry errors detected.');
         }
     },
 
