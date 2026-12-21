@@ -22,6 +22,7 @@ const MapPacker = {
         };
 
         const placed = [];
+        const connectorCorridors = [];
         const occupied = this.createSpatialIndex(128);
         const g = Math.max(gap || 8, 6);
 
@@ -84,8 +85,9 @@ const MapPacker = {
         const slotStep = usableH / n;
         const placedIndices = new Set();
 
-        const tryPlaceAt = (room, side, y, useGap, allowBridgeAdjacency = false) => {
-            const x = side === 'left' ? corridor.x - room.w : corridor.x + corridor.w;
+        const tryPlaceAt = (room, side, y, useGap, allowBridgeAdjacency = false, offset = 0) => {
+            const baseX = side === 'left' ? corridor.x - room.w : corridor.x + corridor.w;
+            const x = side === 'left' ? baseX - offset : baseX + offset;
             const clampedY = Math.max(bounds.y, Math.min(y, bounds.y + bounds.h - room.h));
             const candidate = { x, y: clampedY, w: room.w, h: room.h };
             if (candidate.x < bounds.x || candidate.x + candidate.w > bounds.x + bounds.w) return false;
@@ -94,13 +96,26 @@ const MapPacker = {
             if (isCrewQuarters(room) && !allowBridgeAdjacency && isNearBridge(candidate, bridgeRoom)) return false;
             if (occupied.query(candidate, useGap).some(o => this.rectsOverlap(candidate, o, useGap))) return false;
 
-            placed.push({
-                ...room,
-                x: candidate.x,
-                y: candidate.y,
-                door: DoorGeometry.createRoomDoor(candidate, corridor, side)
-            });
+            let connector = null;
+            if (offset > 0) {
+                const connectorY = candidate.y + candidate.h / 2 - 16;
+                connector = side === 'left'
+                    ? { x: candidate.x + candidate.w, y: connectorY, w: offset, h: 32 }
+                    : { x: corridor.x + corridor.w, y: connectorY, w: offset, h: 32 };
+                if (connector.x < bounds.x || connector.x + connector.w > bounds.x + bounds.w) return false;
+                if (occupied.query(connector, 2).some(other => this.rectsOverlap(connector, other, 2))) return false;
+            }
+
+            const door = offset > 0
+                ? {
+                    x: side === 'left' ? candidate.x + candidate.w - 3 : candidate.x - 3,
+                    y: candidate.y + candidate.h / 2 - 10,
+                    w: 6, h: 20, orientation: 'vertical'
+                }
+                : DoorGeometry.createRoomDoor(candidate, corridor, side);
+            placed.push({ ...room, x: candidate.x, y: candidate.y, door });
             occupied.insert(candidate);
+            if (connector) connectorCorridors.push(connector);
             return true;
         };
 
@@ -119,12 +134,17 @@ const MapPacker = {
 
             for (const side of trySides) {
                 let placedRoom = false;
-                for (let yi = 0; yi < preferredYs.length; yi++) {
-                    if (tryPlaceAt(room, side, preferredYs[yi], g, false)) {
-                        placedIndices.add(idx);
-                        placedRoom = true;
-                        break;
+                const offsetPattern = (idx + rev) % 3;
+                const offsets = offsetPattern === 1 ? [32, 0] : offsetPattern === 2 ? [64, 0] : [0];
+                for (const offset of offsets) {
+                    for (let yi = 0; yi < preferredYs.length; yi++) {
+                        if (tryPlaceAt(room, side, preferredYs[yi], g, false, offset)) {
+                            placedIndices.add(idx);
+                            placedRoom = true;
+                            break;
+                        }
                     }
+                    if (placedRoom) break;
                 }
                 if (placedRoom) break;
             }
@@ -192,6 +212,7 @@ const MapPacker = {
                 height: room.h
             }));
 
+        placed.corridors = connectorCorridors;
         return placed;
     },
 
