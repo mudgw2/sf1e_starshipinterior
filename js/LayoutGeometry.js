@@ -70,13 +70,13 @@ const LayoutGeometry = {
 
             if (showBridge && showCore) {
                 corridorY = bridgeY + bridgeH;
-                corridorH = Math.max(gridScale, coreY - corridorY);
+                corridorH = Math.max(1, coreY - corridorY);
             } else if (showBridge) {
                 corridorY = bridgeY + bridgeH;
                 corridorH = Math.max(gridScale, fY + frameH - gridScale - corridorY);
             } else {
                 corridorY = fY + gridScale;
-                corridorH = Math.max(gridScale, coreY - corridorY);
+                corridorH = Math.max(1, coreY - corridorY);
             }
 
             let corridors = [{ x: corridorX, y: corridorY, w: corridorW, h: corridorH }];
@@ -123,9 +123,9 @@ const LayoutGeometry = {
                     key: 'power_core', label: 'POWER CORE',
                     x: coreX, y: coreY, w: coreW, h: coreH,
                     door: {
-                        x: corridorX + corridorW / 2 - 10,
-                        y: coreY - 3,
-                        w: 20, h: 6, orientation: 'horizontal'
+                        x: corridorX + corridorW / 2 - 12,
+                        y: coreY - 6,
+                        w: 24, h: 12, orientation: 'horizontal'
                     }
                 });
             }
