@@ -62,7 +62,7 @@ Branch: `refactor/application-rebuild-2026-12-21`
 ## Phase 5 — Foundry VTT v14 integration
 - [ ] Verify scene JSON against a v14-created reference scene.
 - [ ] Verify wall coordinates, door states, grid units, image dimensions, and image path.
-- [ ] Add an export validation report.
+- [x] Add client-side export diagnostics and server-side wall-boundary validation.
 - [ ] Test import into a clean Foundry v14 world.
 - [ ] Keep PNG-only export available independently of Foundry export.
 
@@ -412,3 +412,10 @@ Not yet verified in a live PHP/Apache browser session:
 - Export success notifications now include wall/door totals and identify any warnings for review.
 - Added regression tests for clean reports, missing walls/doors, duplicate walls, and out-of-bounds walls.
 - This is a client-side geometry sanity check, not a substitute for importing the exported scene into Foundry VTT v14. Foundry schema/path compatibility remains an open verification task.
+
+
+## Patch batch — server-side Foundry geometry guard
+- The export controller now independently rejects wall endpoints outside the generated Foundry scene rectangle before writing either output file.
+- The export response now includes the actual scene pixel dimensions and server-counted door segments alongside image dimensions and wall totals.
+- This complements (rather than trusts) the browser-side preflight report; malformed requests cannot bypass the wall-boundary check by calling the PHP route directly.
+- The check validates the generated geometry envelope only. Foundry VTT v14 document-schema compatibility, relative image-path behavior, and a clean-world import remain unverified until tested against a real v14 scene.
