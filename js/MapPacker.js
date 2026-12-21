@@ -1,37 +1,6 @@
 const MapPacker = {
     createSpatialIndex: function(cellSize = 128) {
-        const size = Math.max(16, Number(cellSize) || 128);
-        const buckets = new Map();
-        const keysFor = rect => {
-            const minX = Math.floor(rect.x / size);
-            const maxX = Math.floor((rect.x + rect.w) / size);
-            const minY = Math.floor(rect.y / size);
-            const maxY = Math.floor((rect.y + rect.h) / size);
-            const keys = [];
-            for (let x = minX; x <= maxX; x++) {
-                for (let y = minY; y <= maxY; y++) keys.push(x + ':' + y);
-            }
-            return keys;
-        };
-        return {
-            insert(rect) {
-                for (const key of keysFor(rect)) {
-                    if (!buckets.has(key)) buckets.set(key, []);
-                    buckets.get(key).push(rect);
-                }
-            },
-            query(rect, padding = 0) {
-                const expanded = {
-                    x: rect.x - padding, y: rect.y - padding,
-                    w: rect.w + padding * 2, h: rect.h + padding * 2
-                };
-                const found = new Set();
-                for (const key of keysFor(expanded)) {
-                    for (const item of buckets.get(key) || []) found.add(item);
-                }
-                return [...found];
-            }
-        };
+        return SpatialIndex.create(cellSize);
     },
 
     normalizeCorridors: function(corridors) {
@@ -39,8 +8,7 @@ const MapPacker = {
     },
 
     rectsOverlap: function(a, b, gap) {
-        const g = gap || 0;
-        return !(a.x + a.w + g <= b.x || b.x + b.w + g <= a.x || a.y + a.h + g <= b.y || b.y + b.h + g <= a.y);
+        return SpatialIndex.rectsOverlap(a, b, gap);
     },
 
     packRooms: function(rooms, corridor, bounds, gap, seed, revision) {
@@ -130,45 +98,10 @@ const MapPacker = {
         };
 
         sorted.forEach((room, idx) => {
-            const preferredLeft = room.preferSide === 'left'
-                ? true
-                : room.preferSide === 'right'
-                    ? false
-                    : ((idx + rev) % 2 === 0);
-            const trySides = preferredLeft ? ['left', 'right'] : ['right', 'left'];
+            const trySides = RoomPlacement.getPreferredSides(room, idx, rev);
 
-            const preferredYs = [];
-            const phase = rev ? (rev % Math.max(n, 1)) : 0;
-            const startRatio = isCrewQuarters(room) ? 0.35 : 0;
-            const baseY = bounds.y + (((idx + phase) % n) + 0.5) * slotStep - room.h / 2;
-            preferredYs.push(baseY);
-            for (let k = 1; k <= n; k++) {
-                preferredYs.push(bounds.y + ((idx + k) % n + 0.5) * slotStep - room.h / 2);
-                preferredYs.push(bounds.y + ((idx - k + n * 10) % n + 0.5) * slotStep - room.h / 2);
-            }
-            for (let y = bounds.y + bounds.h * startRatio; y + room.h <= bounds.y + bounds.h + 4; y += g) {
-                preferredYs.push(y);
-            }
-
-            // Prefer positions near the room's assigned vertical band instead of
-            // shuffling candidates. This keeps layouts visually balanced while the
-            // seeded phase still provides repeatable variation between revisions.
-            const targetY = isCrewQuarters(room)
-                ? bounds.y + bounds.h - room.h - Math.min(bounds.h * 0.08, room.h * 0.15)
-                : baseY;
-            const candidateRank = new Map();
-            preferredYs.forEach((y, order) => {
-                const key = Math.round(y * 100) / 100;
-                const prior = candidateRank.get(key);
-                if (prior === undefined || order < prior) candidateRank.set(key, order);
-            });
-            preferredYs.length = 0;
-            candidateRank.forEach((order, y) => preferredYs.push(y));
-            preferredYs.sort((a, b) => {
-                const scoreA = Math.abs(a - targetY);
-                const scoreB = Math.abs(b - targetY);
-                if (Math.abs(scoreA - scoreB) > 0.01) return scoreA - scoreB;
-                return candidateRank.get(a) - candidateRank.get(b);
+            const preferredYs = RoomPlacement.getPreferredVerticalCandidates({
+                room, bounds, index: idx, count: n, revision: rev, slotStep, gap: g, isCrewQuarters
             });
 
             for (const side of trySides) {
@@ -191,12 +124,7 @@ const MapPacker = {
                 if (placedIndices.has(idx)) return;
                 if (room.w > bounds.w || room.h > bounds.h) return;
 
-                const preferredLeft = room.preferSide === 'left'
-                    ? true
-                    : room.preferSide === 'right'
-                        ? false
-                        : ((idx + rev) % 2 === 0);
-                const sides = preferredLeft ? ['left', 'right'] : ['right', 'left'];
+                const sides = RoomPlacement.getPreferredSides(room, idx, rev);
 
                 for (const side of sides) {
                     let placedRoom = false;
